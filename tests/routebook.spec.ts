@@ -760,3 +760,30 @@ test('the product list stays on a phone screen', async ({ page }) => {
   const opt = await page.locator('.rb-pick-opt').first().boundingBox();
   expect(opt!.height).toBeGreaterThanOrEqual(40);
 });
+
+test('transparent-only makers are hidden, and product chips find LIMEX makers', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({...bootstrap, stops:[
+    stop('a','N1','Milky Bottle Co','good',{makes:'Milky-white HDPE blow-moulded bottles'}),
+    stop('b','N1','Clear PET Co','good',{makes:'PET bottles and preforms'}),
+    stop('c','N1','Clear Jar Co','good',{makes:'transparent plastic jar; spice jar set'}),
+    stop('d','N1','Mixed Jar Co','good',{makes:'transparent jar; white HDPE jar'}),
+  ]})));
+  await page.goto('/#/admin/route-book');
+  // The two transparent-only makers are out of the count and the list.
+  await expect(page.locator('.rb-showing')).toHaveText('2 of 2');
+  await expect(page.getByText('Clear PET Co')).toHaveCount(0);
+  await expect(page.getByText('Mixed Jar Co')).toBeVisible();
+  // One tap on a chip filters to that product.
+  const chips = page.getByTestId('rb-pchips');
+  await expect(chips.getByRole('button', { name: /Plastic jars 1/ })).toBeVisible();
+  await chips.getByRole('button', { name: /Blow-moulded bottles/ }).click();
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 2');
+  await expect(page.getByText('Milky Bottle Co')).toBeVisible();
+  await chips.getByRole('button', { name: /Blow-moulded bottles/ }).click();
+  // They are hidden, not deleted: the status brings them back.
+  await page.getByLabel('Follow-up status').selectOption('transparent');
+  await expect(page.locator('.rb-showing')).toHaveText('2 of 2');
+  await expect(page.getByText('Clear PET Co')).toBeVisible();
+});

@@ -58,6 +58,31 @@ export function suggestedProducts(s: RbStop): Product[] {
   if (/\bjars?\b/.test(t)) categories.push('jars');
   return categories;
 }
+/* Transparent-only makers. LIMEX is a calcium-carbonate compound, so it comes
+ * out opaque: a company whose every listed product is clear (PET bottles and
+ * preforms, transparent jars and cups, stretch film, BOPP tape) has nothing to
+ * use it in. A company that also lists an opaque, coloured, HDPE, woven or
+ * similar line stays, because that line can take LIMEX. A recorded product
+ * profile overrules the text either way. Hidden, never deleted: the
+ * "Transparent only" status shows them again with their history. */
+const CLEAR_RE = /transparent|crystal[- ]clear|see.?through|\bclear (?:plastic |pp |pet )?(?:containers?|jars?|bags?|cups?|glass(?:es)?|films?|bottles?|boxes?)|\bpet (?:bottles?|jars?|preforms?|containers?)|\bpreforms?\b|bopp (?:tapes?|films?)|cling films?|stretch films?|\bpvc films?|polycarbonate sheets?/;
+const OPAQUE_RE = /opaque|milky|white|colou?red|black|pink|blue|green|\bred\b|yellow|\bhdpe\b|\bhm\b|woven|garbage|toys?|ice.?cream|curd|carboy|jerry|printed/;
+const TRANSPARENT_CACHE = new WeakMap<object, { p: string | null | undefined; v: boolean }>();
+export function isTransparentOnly(s: RbStop, m?: RbMark): boolean {
+  const hit = TRANSPARENT_CACHE.get(s);
+  if (hit && hit.p === m?.productProfile) return hit.v;
+  const p = productProfile(s, m);
+  let v: boolean;
+  if (p && p.opacity !== 'unknown') v = p.opacity === 'transparent';
+  else {
+    // GSPMA rows say "pet or hdpe not stated" — that is not a PET product.
+    const t = `${s.makes ?? ''} ${(s.tags ?? []).map((x) => x.t).join(' ')}`.toLowerCase()
+      .replace(/pet or hdpe not stated|opacity not stated[^.]*/g, '');
+    v = CLEAR_RE.test(t) && !OPAQUE_RE.test(t);
+  }
+  TRANSPARENT_CACHE.set(s, { p: m?.productProfile, v });
+  return v;
+}
 export const categoriesOf = (s: RbStop, m?: RbMark) => productProfile(s,m)?.categories ?? suggestedProducts(s);
 /** Invalid directory rows are retained so their history can still be corrected. */
 export const isProductNamedRecord = (s: RbStop): boolean => /^(?:12|18|24|36|48|72|96)\s*mm\s*bopp tape$|^ldpe stretch film$/i.test(s.name.trim());

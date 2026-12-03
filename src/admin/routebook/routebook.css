@@ -475,3 +475,14 @@
 .rb-research summary { cursor:pointer; font-weight:600; }
 .rb-research li { margin: 10px 0; }
 .rb-photo-empty { display:block; padding:14px; }
+
+/* One-tap product chips: find makers of each LIMEX-usable product. They wrap,
+   so every product is on screen on a phone too. */
+.rb-pchips { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .1rem 0 .7rem; }
+.rb-pchips-l { flex-basis: 100%; font-size: .74rem; color: var(--adm-muted); }
+@media (min-width: 720px) { .rb-pchips-l { flex-basis: auto; } }
+.rb-pchip { display: inline-flex; align-items: center; gap: .35rem; min-height: 36px; padding: .3rem .7rem; border: 1px solid var(--rb-line); border-radius: 999px; background: var(--adm-surface); color: var(--adm-text); font-size: .78rem; cursor: pointer; }
+.rb-pchip b { font-family: var(--rb-mono); font-weight: 500; font-size: .7rem; color: var(--adm-muted); }
+.rb-pchip:hover { background: var(--adm-surface-2); }
+.rb-pchip.is-on { background: var(--adm-accent-soft); border-color: var(--adm-accent); color: var(--adm-accent); }
+.rb-pchip.is-on b { color: var(--adm-accent); }
