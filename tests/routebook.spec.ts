@@ -117,7 +117,7 @@ test.describe("LIMEX Route Book", () => {
     await expect(page.getByTestId("rb-page")).toBeVisible();
     await expect(page.locator(".rb-head p")).toContainText("4 companies");
     await showWholeBook(page);
-    await expect(page.getByTestId("rb-leg")).toHaveCount(1);
+    await expect(page.getByTestId("rb-area")).toHaveCount(1);
   });
 
   test("when local storage is full the offline copy moves to IndexedDB and still opens offline", async ({ page }) => {
@@ -156,7 +156,7 @@ test.describe("LIMEX Route Book", () => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const card = page.getByTestId("rb-stop").first();
     await card.getByTestId("rb-tick").click();
     await expect(card).toHaveClass(/is-ticked/);
@@ -179,7 +179,7 @@ test.describe("LIMEX Route Book", () => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const beta = page.locator("[data-testid='rb-stop'][data-id='N1-beta']");
     await openActions(beta);
     await beta.getByTestId("rb-remove").click();
@@ -246,7 +246,7 @@ test.describe("LIMEX Route Book", () => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const card = page.getByTestId("rb-stop").first();
 
     await openActions(card);
@@ -267,7 +267,7 @@ test.describe("LIMEX Route Book", () => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const card = page.getByTestId("rb-stop").first();
 
     await openActions(card);
@@ -586,7 +586,7 @@ test('product, area and source combine and reset together', async ({ page }) => 
   await page.getByLabel('Area',{exact:true}).selectOption('Naroda');
   await expect(page.locator('.rb-showing')).toHaveText('1 of 3');
   await page.getByTestId('rb-tab-route').click();
-  await expect(page.getByTestId('rb-leg')).toHaveCount(1);
+  await expect(page.getByTestId('rb-area')).toHaveCount(1);
   await page.getByLabel('Source',{exact:true}).selectOption('GPT');
   await expect(page.locator('.rb-showing')).toHaveText('1 of 1');
   await page.getByTestId('rb-clear').click();

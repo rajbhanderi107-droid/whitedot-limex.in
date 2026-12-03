@@ -1,88 +1,91 @@
-/* The book as a drive: families → legs → stops. Collapsed legs don't
- * render their cards, which keeps 1,400+ companies snappy on a phone. */
+/* The book by place: one heading per area, worked out from each company's
+ * address (areas.ts). The research legs it used to show — 330 of them, with
+ * the same GIDC split across a dozen batches — are no longer headings; every
+ * company in Odhav is under "Odhav", whichever batch found it.
+ *
+ * Collapsed areas don't render their cards, and an open area renders in pages
+ * of PAGE, which keeps 4,000 companies snappy on a phone. */
 
 import { memo, useMemo, useState } from "react";
-import { ChevronRight, Navigation, Star, StickyNote, Check } from "lucide-react";
-import type { RbLeg, RbFamily } from "./types.js";
+import { ChevronRight, Navigation, StickyNote, Check, MapPin } from "lucide-react";
 import type { Row } from "./logic.js";
-import { PARKED, isTicked, outOf, routeURL, filtersActive } from "./logic.js";
-import { useRb, patchLegMark, patchMany } from "./store.js";
+import { PARKED, isTicked, routeURL, filtersActive } from "./logic.js";
+import { useRb, patchMany } from "./store.js";
 import { useUI, toast } from "./ctx.js";
 import { StopCard } from "./StopCard.js";
+import { AREA_GROUPS, areaGroupOf, areaOf, areaRank } from "./areas.js";
 
-interface LegProps {
-  leg: RbLeg;
-  rows: Row[];          // all stops in the leg, in order
-  visible: Row[];       // stops passing the current filter
+const PAGE = 40;
+
+interface AreaProps {
+  area: string;
+  rows: Row[];          // every company in the area
+  visible: Row[];       // those passing the current filter
   open: boolean;
   onToggle: () => void;
+  focusId: string | null;  // a deep-linked company; its page is always rendered
 }
 
-const LegSection = memo(function LegSection({ leg, rows, visible, open, onToggle }: LegProps) {
+const AreaSection = memo(function AreaSection({ area, rows, visible, open, onToggle, focusId }: AreaProps) {
   const ui = useUI();
   const st = useRb();
-  const lm = st.legMarks[leg.id];
-  const [noteOpen, setNoteOpen] = useState(false);
-  const [noteDraft, setNoteDraft] = useState(lm?.note ?? "");
+  const [limit, setLimit] = useState(PAGE);
   const done = rows.filter((r) => isTicked(r.m)).length;
   const active = filtersActive(ui.filters) || !!ui.filters.fam;
   const sellable = rows.filter((r) => !PARKED(r.s));
-  const wrapped = sellable.length > 0 && sellable.every((r) => isTicked(r.m) && outOf(r.m));
-  const allTicked = rows.length > 0 && done === rows.length;
-  const nav = visible.length ? routeURL(visible, ui.home) : leg.nav || "";
+  const allTicked = sellable.length > 0 && sellable.every((r) => isTicked(r.m));
+  const openNow = visible.filter((r) => !isTicked(r.m));
+  // Navigate the first stops still to visit; Maps takes a limited number.
+  const nav = openNow.length ? routeURL(openNow, ui.home) : "";
+  // Notes left on the old legs still matter at the gate; show them here.
+  const notes = useMemo(() => {
+    const ids = [...new Set(rows.map((r) => r.s.legId))];
+    return ids.map((id) => ({ id, note: st.legMarks[id]?.note, name: st.index.legById[id]?.name ?? id }))
+      .filter((n): n is { id: string; note: string; name: string } => !!n.note);
+  }, [rows, st.legMarks, st.index.legById]);
 
-  const saveNote = async () => {
-    try { await patchLegMark(leg.id, { note: noteDraft || null }); setNoteOpen(false); toast("Leg note saved"); }
-    catch { toast("Could not save the leg note", undefined, "err"); }
-  };
-  const toggleLegStar = async () => {
-    try { await patchLegMark(leg.id, { starred: !lm?.starred }); }
-    catch { toast("Could not save", undefined, "err"); }
-  };
   const tickAll = () => {
-    const open = visible.filter((r) => !isTicked(r.m));
-    if (!open.length) { toast("Everything showing is already ticked"); return; }
-    const prevs = patchMany(open.map((r) => ({ stopId: r.s.id, ticked: true })));
-    toast(`${open.length} ticked in ${leg.id}`, () => {
-      patchMany(open.map((r, i) => ({ stopId: r.s.id, ticked: prevs[i].ticked, tickedOn: prevs[i].tickedOn })));
+    if (!openNow.length) { toast("Everything showing is already ticked"); return; }
+    const prevs = patchMany(openNow.map((r) => ({ stopId: r.s.id, ticked: true })));
+    toast(`${openNow.length} ticked in ${area}`, () => {
+      patchMany(openNow.map((r, i) => ({ stopId: r.s.id, ticked: prevs[i].ticked, tickedOn: prevs[i].tickedOn })));
     });
   };
 
+  const focusAt = focusId ? visible.findIndex((r) => r.s.id === focusId) : -1;
+  const upTo = Math.max(limit, focusAt + 1);
+  const shown = visible.slice(0, upTo);
   return (
-    <section className={`rb-leg${open ? " is-open" : ""}${allTicked ? " is-done" : ""}${lm?.starred ? " is-star" : ""}${wrapped ? " is-wrapped" : ""}`} data-leg={leg.id} data-testid="rb-leg">
+    <section className={`rb-leg${open ? " is-open" : ""}${allTicked ? " is-done" : ""}`} data-area={area} data-testid="rb-area">
       <header className="rb-leg-head">
         <button type="button" className="rb-leg-toggle" onClick={onToggle} aria-expanded={open}>
           <ChevronRight size={16} className="rb-chev" />
-          <span className="rb-leg-id">{leg.id}</span>
-          <span className="rb-leg-name">{leg.name}</span>
-          {wrapped && <i className="rb-pill rb-pill-ok">wrapped up</i>}
-          {lm?.note && !open && <i className="rb-pill"><StickyNote size={10} /> note</i>}
-          <span className="rb-leg-n">{active ? `${visible.length}/${rows.length}` : `${done}/${rows.length}`}</span>
+          <MapPin size={14} aria-hidden="true" />
+          <span className="rb-leg-name">{area}</span>
+          {notes.length > 0 && !open && <i className="rb-pill"><StickyNote size={10} /> {notes.length === 1 ? "note" : `${notes.length} notes`}</i>}
+          <span className="rb-leg-n">{active ? `${visible.length}/${rows.length}` : `${done}/${rows.length} visited`}</span>
         </button>
         <span className="rb-bar"><i style={{ width: `${rows.length ? (done / rows.length) * 100 : 0}%` }} /></span>
       </header>
       {open && (
         <div className="rb-leg-body">
-          <p className="rb-belt">{leg.belt}</p>
           <div className="rb-leg-tools">
-            {nav && visible.length > 0 && (
+            {nav && (
               <a className="wd-primary-btn rb-nav" href={nav} target="_blank" rel="noopener noreferrer">
-                <Navigation size={13} /> {visible.length === rows.length ? "Start this leg" : `Route these ${visible.length}`}
+                <Navigation size={13} /> Route the next {Math.min(openNow.length, 10)} not visited
               </a>
             )}
-            <button type="button" className={`wd-ghost-btn${lm?.starred ? " on" : ""}`} onClick={toggleLegStar}><Star size={13} /> {lm?.starred ? "Pinned leg" : "Pin leg"}</button>
-            <button type="button" className="wd-ghost-btn" onClick={() => { setNoteDraft(lm?.note ?? ""); setNoteOpen((o) => !o); }}><StickyNote size={13} /> Leg note</button>
-            <button type="button" className="wd-ghost-btn" onClick={tickAll} title="Tick every stop showing in this leg"><Check size={13} /> Tick all showing</button>
+            <button type="button" className="wd-ghost-btn" onClick={tickAll} title="Tick every company showing in this area"><Check size={13} /> Tick all showing</button>
             <button type="button" className="wd-ghost-btn" onClick={() => ui.startQueue(visible.map((r) => r.s.id))}>Call queue</button>
           </div>
-          {noteOpen ? (
-            <div className="rb-legnote-edit">
-              <textarea rows={2} value={noteDraft} onChange={(e) => setNoteDraft(e.target.value)} placeholder="Gate timings, who to ask for, where to park…" maxLength={2000} />
-              <div><button type="button" className="wd-primary-btn" onClick={saveNote}>Save</button> <button type="button" className="wd-ghost-btn" onClick={() => setNoteOpen(false)}>Cancel</button></div>
-            </div>
-          ) : lm?.note ? <p className="rb-legnote">{lm.note}</p> : null}
-          {visible.length ? visible.map((r) => <StopCard key={r.s.id} s={r.s} m={r.m} compact={ui.density === "compact"} />)
-            : <p className="rb-empty">Nothing in this leg matches the current filters.</p>}
+          {notes.map((n) => <p key={n.id} className="rb-legnote"><b>{n.name}:</b> {n.note}</p>)}
+          {shown.length ? shown.map((r) => <StopCard key={r.s.id} s={r.s} m={r.m} compact={ui.density === "compact"} />)
+            : <p className="rb-empty">Nothing in this area matches the current filters.</p>}
+          {visible.length > upTo && (
+            <button type="button" className="wd-ghost-btn rb-more" onClick={() => setLimit(upTo + PAGE * 2)}>
+              Show more — {visible.length - upTo} left in {area}
+            </button>
+          )}
         </div>
       )}
     </section>
@@ -90,45 +93,47 @@ const LegSection = memo(function LegSection({ leg, rows, visible, open, onToggle
 });
 
 interface Props {
-  rowsByLeg: Map<string, Row[]>;
-  visibleByLeg: Map<string, Row[]>;
-  fams: RbFamily[];
-  legsByFam: Map<string, RbLeg[]>;
-  openLegs: Set<string>;
-  toggleLeg: (id: string) => void;
-  shown: number;
+  rows: Row[];          // every company in the book (this region / source)
+  visible: Row[];       // those passing the filters
+  focusId: string | null;
+  openAreas: Set<string>;
+  toggleArea: (area: string) => void;
 }
 
-export function RouteView({ rowsByLeg, visibleByLeg, fams, legsByFam, openLegs, toggleLeg, shown }: Props) {
+const byArea = (list: Row[]) => {
+  const mp = new Map<string, Row[]>();
+  for (const r of list) { const a = areaOf(r); (mp.get(a) ?? mp.set(a, []).get(a)!).push(r); }
+  return mp;
+};
+
+export function RouteView({ rows, visible, focusId, openAreas, toggleArea }: Props) {
   const ui = useUI();
   const active = filtersActive(ui.filters);
-  // Geographic filtering already happens before grouping routes.
-  const famList = fams;
-  if (!shown) return <div className="wd-empty-state"><p>No company matches these filters. Clear a chip or two.</p></div>;
+  const all = useMemo(() => byArea(rows), [rows]);
+  const vis = useMemo(() => byArea(visible), [visible]);
+  const groups = useMemo(() => {
+    const names = [...vis.keys()].sort((a, b) => areaRank(a) - areaRank(b) || a.localeCompare(b));
+    return AREA_GROUPS.map((g) => ({ g, areas: names.filter((a) => areaGroupOf(a) === g) })).filter((x) => x.areas.length);
+  }, [vis]);
+
+  if (!visible.length) return <div className="wd-empty-state"><p>No company matches these filters. Clear a chip or two.</p></div>;
   return (
     <div className="rb-route">
-      {famList.map((f) => {
-        const legs = legsByFam.get(f.id) ?? [];
-        const famVisible = legs.reduce((n, l) => n + (visibleByLeg.get(l.id)?.length ?? 0), 0);
-        if (!famVisible) return null;
-        return (
-          <div key={f.id} className="rb-fam" id={`rb-fam-${f.id}`}>
-            <div className="rb-fam-head">
-              <span className="rb-fam-k">{f.id}</span>
-              <div><h3>{f.name}</h3>{f.blurb && <p>{f.blurb}</p>}</div>
-              <span className="rb-fam-n">{famVisible}</span>
-            </div>
-            {legs.map((l) => {
-              const vis = visibleByLeg.get(l.id) ?? [];
-              if (!vis.length) return null;
-              return (
-                <LegSection key={l.id} leg={l} rows={rowsByLeg.get(l.id) ?? []} visible={vis}
-                  open={openLegs.has(l.id) || (active && vis.length <= 40)} onToggle={() => toggleLeg(l.id)} />
-              );
-            })}
+      {groups.map(({ g, areas }) => (
+        <div key={g} className="rb-fam">
+          <div className="rb-fam-head">
+            <div><h3>{g}</h3><p>{areas.length} {areas.length === 1 ? "area" : "areas"}</p></div>
+            <span className="rb-fam-n">{areas.reduce((n, a) => n + (vis.get(a)?.length ?? 0), 0)}</span>
           </div>
-        );
-      })}
+          {areas.map((a) => {
+            const v = vis.get(a) ?? [];
+            return (
+              <AreaSection key={a} area={a} rows={all.get(a) ?? []} visible={v} focusId={focusId}
+                open={openAreas.has(a) || (active && v.length <= 40)} onToggle={() => toggleArea(a)} />
+            );
+          })}
+        </div>
+      ))}
     </div>
   );
 }
