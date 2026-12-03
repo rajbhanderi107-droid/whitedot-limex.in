@@ -33,7 +33,7 @@ import "./routebook.css";
 type View = "route" | "all" | "plan" | "pipe";
 // Labels say what each tab holds. "Plan a route" is the starred run with its
 // Navigate buttons and past days (the Today page's "Plan today's route" opens
-// it); "By area" is the book grouped by area and drivable leg.
+// it); "By area" is the book grouped by place, from each company's address.
 const VIEWS: [View, string][] = [["all", "Companies"], ["route", "By area"], ["plan", "Plan a route"], ["pipe", "Pipeline"]];
 
 export function RouteBookPage() {
@@ -45,7 +45,8 @@ export function RouteBookPage() {
   const [product, setProduct] = useState<ProductFilter>("all");
   const [sort, setSort] = useState<SortMode>(st.prefs.sort ?? "leg");
   const [editing, setEditing] = useState<string | null>(null);
-  const [openLegs, setOpenLegs] = useState<Set<string>>(new Set());
+  const [openAreas, setOpenAreas] = useState<Set<string>>(new Set());
+  const [focusId, setFocusId] = useState<string | null>(null);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [palette, setPalette] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -69,7 +70,6 @@ export function RouteBookPage() {
   // The product list differs by region, so a region change clears the product filter.
   useEffect(() => { setProduct("all"); }, [region]);
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
-  const rowsByLeg = useMemo(() => { const mp = new Map<string, Row[]>(); for (const r of rows) (mp.get(r.s.legId) ?? mp.set(r.s.legId, []).get(r.s.legId)!).push(r); return mp; }, [rows]);
   // Typing updates the box at once; the 4,000-company filter runs a beat behind
   // at low priority so keystrokes never wait on it.
   const deferredFilters = useDeferredValue(filters);
@@ -90,7 +90,8 @@ export function RouteBookPage() {
     const home = isCanadian(s, getRb().marks[stopId]) ? "CA" : "IN";
     if (getRegion() !== home) setRegion(home);
     setFolder("ALL"); setProduct("all"); setFilters({...emptyFilters(), parked: true}); setView("route");
-    setOpenLegs((o) => new Set(o).add(s.legId));
+    setOpenAreas((o) => new Set(o).add(areaOf({ s, m: getRb().marks[stopId] })));
+    setFocusId(stopId);
     setEditing(null);
     window.setTimeout(() => { const el = document.getElementById(`rb-${stopId}`); el?.scrollIntoView({ block: "center", behavior: "smooth" }); el?.classList.add("is-flash"); window.setTimeout(() => el?.classList.remove("is-flash"), 1600); }, 60);
   }, []);
@@ -212,7 +213,7 @@ export function RouteBookPage() {
 
         <div className="rb-simple-layout">
           <main className="rb-main">
-            {view === "route" && <RouteView rowsByLeg={rowsByLeg} visibleByLeg={visibleByLeg} fams={st.fams} legsByFam={st.index.legsByFam} openLegs={openLegs} toggleLeg={(id) => setOpenLegs((o) => { const n = new Set(o); if (n.has(id)) n.delete(id); else n.add(id); return n; })} shown={visible.length} />}
+            {view === "route" && <RouteView rows={rows} visible={visible} focusId={focusId} openAreas={openAreas} toggleArea={(a) => setOpenAreas((o) => { const n = new Set(o); if (n.has(a)) n.delete(a); else n.add(a); return n; })} />}
             {view === "all" && !visible.length && <div className="rb-bempty"><b>No matching companies</b><span>Try another product or area, or reset the filters.</span><button type="button" className="wd-ghost-btn" onClick={clear}>Reset filters</button></div>}
             {view === "all" && <StopsView rows={visible} sort={sort} setSort={changeSort} />}
             {view === "plan" && <DaysView rows={visible} />}

@@ -131,7 +131,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     // 1. A tick in the Route Book is the only action. Nothing else is pressed.
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     await page.locator("[data-testid='rb-stop'][data-id='N1-alpha']").getByTestId("rb-tick").click();
     await expect.poll(() => mock.marks.get("N1-alpha")?.ticked, { timeout: 5000 }).toBe(true);
 
@@ -163,7 +163,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     await page.locator("[data-testid='rb-stop'][data-id='N1-beta']").getByTestId("rb-star").click();
     await expect.poll(() => mock.marks.get("N1-beta")?.starred, { timeout: 5000 }).toBe(true);
 
@@ -178,7 +178,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     // 1. Promote from the Route Book itself.
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const alpha = page.locator("[data-testid='rb-stop'][data-id='N1-alpha']");
     await openActions(alpha);
     await alpha.getByTestId("rb-makelead").click();
@@ -231,7 +231,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     // Get one company into the Customer Book the normal way.
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const leadAlpha = page.locator("[data-testid='rb-stop'][data-id='N1-alpha']");
     await openActions(leadAlpha);
     await leadAlpha.getByTestId("rb-makelead").click();
@@ -264,7 +264,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     // Get one customer into the book first.
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const leadBeta = page.locator("[data-testid='rb-stop'][data-id='N1-beta']");
     await openActions(leadBeta);
     await leadBeta.getByTestId("rb-makelead").click();
@@ -300,7 +300,7 @@ test.describe("Visit Follow-ups, Lead Book & Customer Book", () => {
     await mockPortal(page);
     await page.goto("/#/admin/route-book");
     await showWholeBook(page);
-    await page.getByTestId("rb-leg").first().locator(".rb-leg-toggle").click();
+    await page.getByTestId("rb-area").first().locator(".rb-leg-toggle").click();
     const leadAlpha = page.locator("[data-testid='rb-stop'][data-id='N1-alpha']");
     await openActions(leadAlpha);
     await leadAlpha.getByTestId("rb-makelead").click();
