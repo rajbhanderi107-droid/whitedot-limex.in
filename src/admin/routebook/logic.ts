@@ -1,4 +1,5 @@
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
+import { isTransparentOnly } from "./products.js";
 /* LIMEX Route Book — pure helpers. No React, no network: everything here
  * takes a stop plus its (optional) mark and answers a question about it, so
  * the same rules drive the cards, the filters, the exports and the tests. */
@@ -193,6 +194,7 @@ export function matchStop(s: RbStop, m: RbMark | undefined, f: Filters, leg?: Rb
   if (isDNC(m) && !f.state.has("dnc")) return false;
   if (isMerged(m) && !f.state.has("merged")) return false;
   if (isRemoved(m) && !f.state.has("removed")) return false;
+  if (isTransparentOnly(s, m) && !f.state.has("transparent")) return false;
   if (f.fam && famId && famId !== f.fam) return false;
   if (f.fit.size && !f.fit.has(s.fit)) return false;
   if (f.q) {
@@ -239,6 +241,7 @@ export function stateHit(k: string, s: RbStop, m?: RbMark): boolean {
     case "dnc": return isDNC(m);
     case "merged": return isMerged(m);
     case "removed": return isRemoved(m);
+    case "transparent": return isTransparentOnly(s, m);
     case "due": return isDue(m);
     case "stale": return needsFollowUp(m);
     case "promoted": return !!m?.companyId;
