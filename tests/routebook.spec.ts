@@ -1,4 +1,6 @@
 import { test, expect, type Page } from "@playwright/test";
+import { clusters, legSuggestions, type Row } from "../src/admin/routebook/logic.js";
+import { blankProductProfile, categoriesOf, productProfile, reviewState } from "../src/admin/routebook/products.js";
 
 /* LIMEX Route Book — runs against a mocked /api/portal/route-book so it
  * needs no backend. Mirrors the shapes in src/admin/routebook/types.ts. */
@@ -786,6 +788,33 @@ test('transparent-only makers are hidden, and product chips find LIMEX makers', 
   await page.getByLabel('Follow-up status').selectOption('transparent');
   await expect(page.locator('.rb-showing')).toHaveText('2 of 4');
   await expect(page.getByText('Clear PET Co')).toBeVisible();
+});
+
+
+test("catalogue evidence qualifies only the supported lines and leaves employee profiles authoritative", () => {
+  const makers = [
+    ["N3-euphoria-packaging", "plastic-bags"],
+    ["A16-securement-packaging-private-limited", "plastic-bags"],
+    ["T6-regent-plast-pvt-ltd", "bottles"],
+    ["A16-savita-extrusion-films-llp", "plastic-bags"],
+  ];
+  for (const [id, product] of makers) {
+    const s = stop(id, "N1", id) as unknown as Row["s"];
+    expect(categoriesOf(s)).toEqual([product]);
+    expect(reviewState(s)).toBe("verified");
+    expect(productProfile(s)?.checkedOn).toBe("2026-12-03");
+    const saved = { productProfile: JSON.stringify({ ...blankProductProfile(), business: "manufacturer", opacity: "transparent" }) } as Row["m"];
+    expect(reviewState(s, saved)).toBe("excluded");
+  }
+});
+
+test("new route suggestions exclude transparent-only and inactive stops", () => {
+  const row = (id: string, makes: string, m?: Row["m"]): Row => ({ s: stop(id, "N1", id, "prime", { makes, tags: [] }) as unknown as Row["s"], m });
+  const candidates = [row("opaque1", "white HDPE bottles"), row("opaque2", "black courier bags"), row("opaque3", "opaque tubs"), row("clear", "transparent PET jars"), row("duplicate", "opaque tubs", { dupOf: "opaque3" } as Row["m"])];
+  const legs = bootstrap.legs as Parameters<typeof legSuggestions>[0];
+  const byLeg = new Map([["N1", candidates]]);
+  expect(legSuggestions(legs, byLeg, new Set())[0].open.map(({ s }) => s.id)).toEqual(["opaque1", "opaque2", "opaque3"]);
+  expect(clusters(candidates)[0].rows.map(({ s }) => s.id)).toEqual(["opaque1", "opaque2", "opaque3"]);
 });
 
 test('only LIMEX targets stay; machinery, not-a-buyer and no-product companies are hidden', async ({ page }) => {

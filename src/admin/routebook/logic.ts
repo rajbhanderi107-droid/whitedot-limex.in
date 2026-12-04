@@ -353,7 +353,7 @@ export function mergePlan(group: Row[]): { keep: Row; rest: Row[]; patches: (Mar
 export interface LegSuggestion { leg: RbLeg; open: Row[]; prime: number; good: number; score: number }
 export function legSuggestions(legs: RbLeg[], rowsByLeg: Map<string, Row[]>, skipFams: Set<string>, take = 3): LegSuggestion[] {
   return legs.filter((l) => !skipFams.has(l.familyId)).map((l) => {
-    const open = (rowsByLeg.get(l.id) ?? []).filter((r) => !PARKED(r.s) && !isTicked(r.m) && !isRemoved(r.m) && !isDNC(r.m));
+    const open = (rowsByLeg.get(l.id) ?? []).filter((r) => !PARKED(r.s) && !isTicked(r.m) && !isRemoved(r.m) && !isDNC(r.m) && !isMerged(r.m) && !isTransparentOnly(r.s, r.m));
     const prime = open.filter((r) => r.s.fit === "prime").length;
     const good = open.filter((r) => r.s.fit === "good").length;
     return { leg: l, open, prime, good, score: prime * 3 + good };
@@ -363,7 +363,7 @@ export function legSuggestions(legs: RbLeg[], rowsByLeg: Map<string, Row[]>, ski
 export function clusters(pool: Row[], take = 10): { pin: string; rows: Row[] }[] {
   const pinMap = new Map<string, Row[]>();
   for (const r of pool) {
-    if (isTicked(r.m) || !(r.s.fit === "prime" || r.s.fit === "good")) continue;
+    if (isTicked(r.m) || isRemoved(r.m) || isDNC(r.m) || isMerged(r.m) || isTransparentOnly(r.s, r.m) || !(r.s.fit === "prime" || r.s.fit === "good")) continue;
     const pin = pinOf(addrOf(r.s, r.m)); if (!pin) continue;
     (pinMap.get(pin) ?? pinMap.set(pin, []).get(pin)!).push(r);
   }
