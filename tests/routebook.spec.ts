@@ -786,7 +786,7 @@ test('transparent-only makers are hidden, and product chips find LIMEX makers', 
   await chips.getByRole('button', { name: /Blow-moulded bottles/ }).click();
   // They are hidden, not deleted: the status brings them back.
   await page.getByLabel('Follow-up status').selectOption('transparent');
-  await expect(page.locator('.rb-showing')).toHaveText('2 of 2');
+  await expect(page.locator('.rb-showing')).toHaveText('2 of 4');
   await expect(page.getByText('Clear PET Co')).toBeVisible();
 });
 
@@ -815,4 +815,22 @@ test("new route suggestions exclude transparent-only and inactive stops", () => 
   const byLeg = new Map([["N1", candidates]]);
   expect(legSuggestions(legs, byLeg, new Set())[0].open.map(({ s }) => s.id)).toEqual(["opaque1", "opaque2", "opaque3"]);
   expect(clusters(candidates)[0].rows.map(({ s }) => s.id)).toEqual(["opaque1", "opaque2", "opaque3"]);
+});
+
+test('only LIMEX targets stay; machinery, not-a-buyer and no-product companies are hidden', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({...bootstrap, stops:[
+    stop('a','N1','White Bottle Co','good',{makes:'Milky-white HDPE blow-moulded bottles',tags:[]}),
+    stop('b','N1','Machine Co','no',{makes:'Packaging machines',tags:[]}),
+    stop('c','N1','Unknown Co','good',{makes:'',tags:[]}),
+    stop('d','N1','Pipe Co','good',{makes:'uPVC pipes and fittings',tags:[]}),
+  ]})));
+  await page.goto('/#/admin/route-book');
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 1');
+  await expect(page.getByText('White Bottle Co')).toBeVisible();
+  await expect(page.getByText('Machine Co')).toHaveCount(0);
+  // Hidden, not deleted.
+  await page.getByLabel('Follow-up status').selectOption('offtarget');
+  await expect(page.locator('.rb-showing')).toHaveText('3 of 4');
 });
