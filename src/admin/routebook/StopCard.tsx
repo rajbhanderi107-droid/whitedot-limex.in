@@ -108,8 +108,10 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
 
         <div className="rb-pills">
           {!hasProfile(m) && <i className={`rb-pill rb-fit-${s.fit}`} title={s.why ?? ""}>{FITLABEL[s.fit]}</i>}
-          <i className={`rb-pill ${precise ? "rb-pill-ok" : "rb-pill-warn"}`}>{precise ? "precise" : "plot needed"}</i>
-          {tags.slice(0, compact ? 2 : 5).map((t) => <i key={t.t} className={`rb-pill${t.c === "big" ? " rb-pill-big" : t.c === "warn" ? " rb-pill-warn" : ""}`}>{t.t}</i>)}
+          {/* "plot needed" was on three of every four cards and told the rep
+              nothing to act on, so only a confirmed pin gets a label. */}
+          {precise && <i className="rb-pill rb-pill-ok">precise</i>}
+          {tags.filter((t) => !/plot (?:needed|not)|address needed/i.test(t.t)).slice(0, compact ? 2 : 5).map((t) => <i key={t.t} className={`rb-pill${t.c === "big" ? " rb-pill-big" : t.c === "warn" ? " rb-pill-warn" : ""}`}>{t.t}</i>)}
           {s.userAdded && <i className="rb-pill rb-pill-big">Yours{s.addedBy ? ` · ${s.addedBy.name.split(" ")[0]}` : ""}</i>}
           {m?.companyId && <Link className="rb-pill rb-pill-crm" to="/admin/companies" title="Promoted to the CRM"><Building2 size={11} /> In CRM</Link>}
           {isLead(m) && <Link className="rb-pill rb-pill-crm" to="/admin/lead-book" title="In the Lead Book"><Handshake size={11} /> Lead</Link>}
