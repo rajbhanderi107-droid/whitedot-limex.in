@@ -1,6 +1,6 @@
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
-import { matchesProduct, isTransparentOnly, PRODUCTS, productList, productFilterOf, type ProductFilter } from "./products.js";
+import { matchesProduct, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter } from "./products.js";
 import { inRegion, useRegion, isCanadian, getRegion, setRegion, CANADA_PRODUCTS } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf } from "./sources.js";
@@ -81,11 +81,11 @@ export function RouteBookPage() {
   const starred = rows.filter((r) => r.m?.starred).length;
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
-  const companyCount = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && !isTransparentOnly(r.s, r.m)).length, [rows]);
+  const companyCount = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)).length, [rows]);
   // One-tap product chips: how many LIMEX-usable makers each product has.
   const productChoices = region === "CA" ? CANADA_PRODUCTS : PRODUCTS;
   const productCounts = useMemo(() => {
-    const live = rows.filter((r) => !r.m?.removed && !r.m?.dupOf && !PARKED(r.s) && !isTransparentOnly(r.s, r.m));
+    const live = rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m));
     return new Map(productChoices.map(([id]) => [id, live.filter((r) => matchesProduct(r.s, r.m, id)).length]));
   }, [rows, productChoices]);
   const chosenProducts = productList(product) as string[];
@@ -132,7 +132,7 @@ export function RouteBookPage() {
   };
   const applyView = (v: RbView) => {
     const saved = fromViewFilters(v.filters);
-    const allowed = ["due", "done", "none", "pin", "removed", "dnc", "merged", "transparent"];
+    const allowed = ["due", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
     const status = [...saved.state, ...saved.status].find(k => allowed.includes(k));
     setFilters({ ...emptyFilters(), parked: true, q: saved.q, fam: areaOptions(allSourceRows).some(a => a.id === saved.fam) ? saved.fam : null,
       state: new Set(status && !["done", "none", "pin"].includes(status) ? [status] : []),
@@ -214,10 +214,10 @@ export function RouteBookPage() {
         </div>
         <CompanyFilters rows={rows} product={product} onProduct={setProduct} q={filters.q}
           onSearch={q => setFilters(f => ({...f,q}))} searchRef={searchRef} searchTestId="rb-search"
-          folder={folder} onFolder={setFolder} onReset={clear} active={active} shown={visible.length} total={companyCount}
+          folder={folder} onFolder={setFolder} onReset={clear} active={active} shown={visible.length} total={statusValue === "offtarget" || statusValue === "transparent" ? undefined : companyCount}
           areas={areaOptions(allSourceRows)} area={filters.fam ?? ""} onArea={fam => setFilters(f => ({...f,fam:fam || null}))}
           status={statusValue} onStatus={setStatus}
-          statuses={[["all","Any visit status"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["transparent","Transparent-only makers"]]} />
+          statuses={[["all","Any visit status"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
 
         <div className="rb-pchips" role="group" aria-label="Find makers by product" data-testid="rb-pchips">
           <span className="rb-pchips-l">Makers for LIMEX:</span>

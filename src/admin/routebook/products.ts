@@ -1,6 +1,6 @@
 import type { RbStop, RbMark } from './types.js';
 import { VERIFIED_PRODUCTS } from './verifiedProducts.js';
-import { canadaCategories, type CanadaProduct } from './region.js';
+import { canadaCategories, isCanadian, type CanadaProduct } from './region.js';
 
 export const PRODUCTS = [
   ['hm-bags', 'HM / HDPE bags'], ['plastic-bags', 'Plastic carry & garbage bags'],
@@ -46,7 +46,7 @@ export function suggestedProducts(s: RbStop): Product[] {
   if (/non[ -]?woven/.test(t)) categories.push('nonwoven-bags');
   if (/(?<!non-)(?<!non )\bwoven\b.*\b(bag|sack|fibc)|\bfibc\b|jumbo bags?/.test(t.replace(/non[ -]?woven/g,''))) categories.push('woven-bags');
   if (/\btoys?\b/.test(t)) categories.push('toys');
-  if (/thin[ -]?wall|takeaway containers?/.test(t)) categories.push('thinwall');
+  if (/thin[ -]?wall|takeaway containers?|\btubs?\b/.test(t)) categories.push('thinwall');
   // Disposable cup and glass makers run the same thin PP/PS cup lines as curd
   // and ice-cream cups, so Raj files them under this product too.
   if (/ice[ -]?cream|curd|dairy.*(tub|cup|container)|yog[hu]+rt.*(tub|cup|container)|disposable (plastic )?(cups?|glass(es)?)|plastic (disposable )?(cups?|glass(es)?)/.test(t)) categories.push('dairy');
@@ -83,6 +83,30 @@ export function isTransparentOnly(s: RbStop, m?: RbMark): boolean {
   TRANSPARENT_CACHE.set(s, { p: m?.productProfile, v });
   return v;
 }
+/* The book keeps only LIMEX targets: companies that make one of the products
+ * LIMEX can go into (the product list above — opaque and milky-white bottles,
+ * jars, thin-wall containers, tubs and cups, bags, woven sacks, toys; the
+ * partner's three in Canada). Everything else is hidden, never deleted, and
+ * the "Not a LIMEX target" status shows it again with its history. Returns
+ * why a company is out, or '' when it stays.
+ *
+ * A company the team is already working — a lead or customer, starred, or
+ * added on the road — always stays, so nothing in progress disappears. */
+export type OffTarget = '' | 'not-buyer' | 'transparent' | 'excluded' | 'no-product' | 'other-product';
+export const OFF_TARGET_LABEL: Record<Exclude<OffTarget, ''>, string> = {
+  'not-buyer': 'Not a buyer', transparent: 'Transparent products only', excluded: 'Trader, machinery or raw material',
+  'no-product': 'No product recorded', 'other-product': 'Products LIMEX does not go into',
+};
+export function offTarget(s: RbStop, m?: RbMark): OffTarget {
+  if (s.userAdded || m?.starred || (m?.stage && m.stage !== 'PROSPECT')) return '';
+  if (s.fit === 'no' || s.fit === 'clear') return 'not-buyer';
+  if (isTransparentOnly(s, m)) return 'transparent';
+  if (reviewState(s, m) === 'excluded') return 'excluded';
+  const cats = isCanadian(s, m) ? canadaCategories(s) : categoriesOf(s, m);
+  if (!cats.length) return (s.makes ?? '').trim() || productProfile(s, m) ? 'other-product' : 'no-product';
+  return '';
+}
+export const isLimexTarget = (s: RbStop, m?: RbMark) => offTarget(s, m) === '';
 export const categoriesOf = (s: RbStop, m?: RbMark) => productProfile(s,m)?.categories ?? suggestedProducts(s);
 /** Invalid directory rows are retained so their history can still be corrected. */
 export const isProductNamedRecord = (s: RbStop): boolean => /^(?:12|18|24|36|48|72|96)\s*mm\s*bopp tape$|^ldpe stretch film$/i.test(s.name.trim());
