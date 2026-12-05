@@ -849,7 +849,7 @@ test('explicit recovery views show matching off-target records', async ({ page }
     marks: statuses.map(([stopId, , mark]) => ({ stopId, ...mark })),
   })));
   await page.goto('/#/admin/route-book', { waitUntil: 'domcontentloaded' });
-  const cards = page.getByTestId('rb-stop');
+  const cards = page.getByRole('list', { name: 'Companies' }).getByRole('listitem');
   await expect(cards).toHaveCount(1);
   await expect(cards).toContainText('Alpha Polymers');
   for (const [id, name] of statuses) {
