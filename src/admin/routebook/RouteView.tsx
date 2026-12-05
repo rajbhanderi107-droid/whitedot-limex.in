@@ -82,7 +82,7 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
           {notes.map((n) => <p key={n.id} className="rb-legnote"><b>{n.name}:</b> {n.note}</p>)}
           {linked && <>
             <p className="rb-legnote">Opened directly · Hidden from the default company list</p>
-            <StopCard s={linked.s} m={linked.m} compact={ui.density === "compact"} />
+            <StopCard key={linked.s.id} s={linked.s} m={linked.m} compact={ui.density === "compact"} />
           </>}
           {shown.length ? shown.map((r) => <StopCard key={r.s.id} s={r.s} m={r.m} compact={ui.density === "compact"} />)
             : !linked && <p className="rb-empty">Nothing in this area matches the current filters.</p>}
