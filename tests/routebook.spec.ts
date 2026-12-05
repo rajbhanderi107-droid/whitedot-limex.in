@@ -882,3 +882,25 @@ test('a visit can open its hidden company without adding it to a route', async (
   await expect(card).toHaveCount(0);
   await expect(page.locator('.rb-showing')).toHaveText('1 of 1');
 });
+
+test('switching between hidden companies resets the open profile editor', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  const hidden = ['first', 'second'].map(id => stop(id, 'N1', id, 'no', { makes: 'Packaging machines', tags: [] }));
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({
+    ...bootstrap, stops: hidden, marks: [{ stopId: 'first', monthlyTonnes: 10 }, { stopId: 'second', monthlyTonnes: 40 }],
+  })));
+  await page.goto('/#/admin/route-book?s=first', { waitUntil: 'domcontentloaded' });
+  const first = page.locator('#rb-first');
+  await expect(first).toBeVisible();
+  await openActions(first);
+  await first.getByTestId('rb-fit-btn').click();
+  await first.getByTestId('rb-tonnes').fill('25');
+  await page.evaluate(() => { window.location.hash = '#/admin/route-book?s=second'; });
+  const second = page.locator('#rb-second');
+  await expect(second).toBeVisible();
+  await expect(second.getByTestId('rb-fitform')).toHaveCount(0);
+  await openActions(second);
+  await second.getByTestId('rb-fit-btn').click();
+  await expect(second.getByTestId('rb-tonnes')).toHaveValue('40');
+});
