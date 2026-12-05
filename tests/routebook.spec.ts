@@ -834,3 +834,73 @@ test('only LIMEX targets stay; machinery, not-a-buyer and no-product companies a
   await page.getByLabel('Follow-up status').selectOption('offtarget');
   await expect(page.locator('.rb-showing')).toHaveText('3 of 4');
 });
+
+test('explicit recovery views show matching off-target records', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  const statuses = [
+    ['removed', 'Removed Machinery', { removed: true }],
+    ['merged', 'Merged Machinery', { dupOf: 'N1-alpha' }],
+    ['dnc', 'Declined Machinery', { dnc: true }],
+  ] as const;
+  const hidden = statuses.map(([id, name]) => stop(id, 'N1', name, 'no', { makes: 'Packaging machines', tags: [] }));
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({
+    ...bootstrap, stops: [bootstrap.stops[0], ...hidden],
+    marks: statuses.map(([stopId, , mark]) => ({ stopId, ...mark })),
+  })));
+  await page.goto('/#/admin/route-book', { waitUntil: 'domcontentloaded' });
+  const cards = page.getByRole('list', { name: 'Companies' }).getByRole('listitem');
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText('Alpha Polymers');
+  for (const [id, name] of statuses) {
+    await page.getByLabel('Follow-up status').selectOption(id);
+    await expect(cards).toHaveCount(1);
+    await expect(cards).toContainText(name);
+  }
+});
+
+test('a visit can open its hidden company without adding it to a route', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  const historical = stop('old-pipe', 'N1', 'Historical Pipe Co', 'good', {
+    makes: 'uPVC pipes and fittings', tags: [], addr: 'Odhav GIDC, Ahmedabad 382415',
+  });
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({
+    ...bootstrap, stops: [bootstrap.stops[0], historical],
+    marks: [{ stopId: historical.id, ticked: true, tickedOn: '2020-01-01', note: 'Historical visit' }],
+  })));
+  await page.goto('/#/admin/visit-followups', { waitUntil: 'domcontentloaded' });
+  await page.getByRole('link', { name: 'In the book' }).click();
+  const card = page.locator('#rb-old-pipe');
+  await expect(card).toBeVisible();
+  await expect(card).toContainText('Historical Pipe Co');
+  const area = page.getByTestId('rb-area').filter({ has: card });
+  await expect(area.getByText('Opened directly', { exact: false })).toBeVisible();
+  await expect(area.getByRole('link', { name: /Route the next/ })).toHaveCount(0);
+  await expect(area.getByRole('button', { name: 'Call queue' })).toHaveCount(0);
+  await page.getByTestId('rb-tab-all').click();
+  await expect(card).toHaveCount(0);
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 1');
+});
+
+test('switching between hidden companies resets the open profile editor', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  const hidden = ['first', 'second'].map(id => stop(id, 'N1', id, 'no', { makes: 'Packaging machines', tags: [] }));
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({
+    ...bootstrap, stops: hidden, marks: [{ stopId: 'first', monthlyTonnes: 10 }, { stopId: 'second', monthlyTonnes: 40 }],
+  })));
+  await page.goto('/#/admin/route-book?s=first', { waitUntil: 'domcontentloaded' });
+  const first = page.locator('#rb-first');
+  await expect(first).toBeVisible();
+  await openActions(first);
+  await first.getByTestId('rb-fit-btn').click();
+  await first.getByTestId('rb-tonnes').fill('25');
+  await page.evaluate(() => { window.location.hash = '#/admin/route-book?s=second'; });
+  const second = page.locator('#rb-second');
+  await expect(second).toBeVisible();
+  await expect(second.getByTestId('rb-fitform')).toHaveCount(0);
+  await openActions(second);
+  await second.getByTestId('rb-fit-btn').click();
+  await expect(second.getByTestId('rb-tonnes')).toHaveValue('40');
+});

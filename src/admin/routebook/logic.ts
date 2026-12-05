@@ -191,11 +191,12 @@ export function fromViewFilters(v: ViewFilters): Filters {
 
 export function matchStop(s: RbStop, m: RbMark | undefined, f: Filters, leg?: RbLeg, famId?: string): boolean {
   if (!f.parked && PARKED(s)) return false;
-  if (isDNC(m) && !f.state.has("dnc")) return false;
-  if (isMerged(m) && !f.state.has("merged")) return false;
-  if (isRemoved(m) && !f.state.has("removed")) return false;
-  // Only LIMEX targets, unless the "Not a LIMEX target" status asks for the rest.
-  if (!isLimexTarget(s, m) && !f.state.has("offtarget") && !f.state.has("transparent")) return false;
+  const inactive = isDNC(m) || isMerged(m) || isRemoved(m);
+  // Explicit recovery views show matching saved records regardless of product fit.
+  const recovering = (isDNC(m) && f.state.has("dnc")) ||
+    (isMerged(m) && f.state.has("merged")) || (isRemoved(m) && f.state.has("removed"));
+  if (inactive && !recovering) return false;
+  if (!recovering && !isLimexTarget(s, m) && !f.state.has("offtarget") && !f.state.has("transparent")) return false;
   if (f.fam && famId && famId !== f.fam) return false;
   if (f.fit.size && !f.fit.has(s.fit)) return false;
   if (f.q) {

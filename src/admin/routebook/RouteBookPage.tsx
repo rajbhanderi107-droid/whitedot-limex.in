@@ -61,7 +61,7 @@ export function RouteBookPage() {
   // The start point is edited on the Settings page; follow it live.
   useEffect(() => { const on = (e: Event) => setHome((e as CustomEvent<string>).detail); window.addEventListener("wd:home", on); return () => window.removeEventListener("wd:home", on); }, []);
   useEffect(() => { const p = new URLSearchParams(params); p.set("view", view); if (filters.q) p.set("q", filters.q); else p.delete("q"); setParams(p, { replace: true }); }, [view, filters.q]); // eslint-disable-line react-hooks/exhaustive-deps
-  const changeView = (v: View) => { setView(v); setPrefs({ view: v }); if(v === "plan" || v === "pipe") { setProduct("all"); setFilters({ ...emptyFilters(), parked: true }); } };
+  const changeView = (v: View) => { setView(v); setFocusId(null); setPrefs({ view: v }); if(v === "plan" || v === "pipe") { setProduct("all"); setFilters({ ...emptyFilters(), parked: true }); } };
   const changeSort = (m: SortMode) => { setSort(m); setPrefs({ sort: m }); };
 
   // Rows and indexes
@@ -103,7 +103,7 @@ export function RouteBookPage() {
     setEditing(null);
     window.setTimeout(() => { const el = document.getElementById(`rb-${stopId}`); el?.scrollIntoView({ block: "center", behavior: "smooth" }); el?.classList.add("is-flash"); window.setTimeout(() => el?.classList.remove("is-flash"), 1600); }, 60);
   }, []);
-  useEffect(() => { const s = params.get("s"); if (s && st.status === "ready") { jumpTo(s); const p = new URLSearchParams(params); p.delete("s"); setParams(p, { replace: true }); } }, [st.status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { const s = params.get("s"); if (s && st.status === "ready") { jumpTo(s); const p = new URLSearchParams(params); p.delete("s"); setParams(p, { replace: true }); } }, [params, st.status, jumpTo, setParams]);
 
   // Keys: "/" focuses search, Esc closes things
   useEffect(() => {
@@ -121,7 +121,7 @@ export function RouteBookPage() {
 
   const statusValue = [...filters.state][0] ?? [...filters.status][0] ?? "all";
   const setStatus = (value: string) => setFilters(f => ({ ...f, state: new Set(["done", "none", "pin"].includes(value) || value === "all" ? [] : [value]), status: new Set(["done", "none", "pin"].includes(value) ? [value] : []) }));
-  const clear = () => { setFilters({ ...emptyFilters(), parked: true }); setProduct("all"); setFolder("ALL"); };
+  const clear = () => { setFocusId(null); setFilters({ ...emptyFilters(), parked: true }); setProduct("all"); setFolder("ALL"); };
   const active = (filtersActive(filters) || !!filters.fam) || product !== "all" || folder !== "ALL";
 
   const doSaveView = async () => {
@@ -231,7 +231,7 @@ export function RouteBookPage() {
 
         <div className="rb-simple-layout">
           <main className="rb-main">
-            {view === "route" && <RouteView rows={rows} visible={visible} focusId={focusId} openAreas={openAreas} toggleArea={(a) => setOpenAreas((o) => { const n = new Set(o); if (n.has(a)) n.delete(a); else n.add(a); return n; })} />}
+            {view === "route" && <RouteView rows={rows} visible={visible} focusId={active ? null : focusId} openAreas={openAreas} toggleArea={(a) => setOpenAreas((o) => { const n = new Set(o); if (n.has(a)) n.delete(a); else n.add(a); return n; })} />}
             {view === "all" && !visible.length && <div className="rb-bempty"><b>No matching companies</b><span>Try another product or area, or reset the filters.</span><button type="button" className="wd-ghost-btn" onClick={clear}>Reset filters</button></div>}
             {view === "all" && <StopsView rows={visible} sort={sort} setSort={changeSort} />}
             {view === "plan" && <DaysView rows={visible} />}

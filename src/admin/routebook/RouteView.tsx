@@ -24,9 +24,10 @@ interface AreaProps {
   open: boolean;
   onToggle: () => void;
   focusId: string | null;  // a deep-linked company; its page is always rendered
+  linked?: Row;           // a linked record excluded by the default filter
 }
 
-const AreaSection = memo(function AreaSection({ area, rows, visible, open, onToggle, focusId }: AreaProps) {
+const AreaSection = memo(function AreaSection({ area, rows, visible, open, onToggle, focusId, linked }: AreaProps) {
   const ui = useUI();
   const st = useRb();
   const [limit, setLimit] = useState(PAGE);
@@ -69,7 +70,7 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
       </header>
       {open && (
         <div className="rb-leg-body">
-          <div className="rb-leg-tools">
+          {visible.length > 0 && <div className="rb-leg-tools">
             {nav && (
               <a className="wd-primary-btn rb-nav" href={nav} target="_blank" rel="noopener noreferrer">
                 <Navigation size={13} /> Route the next {Math.min(openNow.length, 10)} not visited
@@ -77,10 +78,14 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
             )}
             <button type="button" className="wd-ghost-btn" onClick={tickAll} title="Tick every company showing in this area"><Check size={13} /> Tick all showing</button>
             <button type="button" className="wd-ghost-btn" onClick={() => ui.startQueue(visible.map((r) => r.s.id))}>Call queue</button>
-          </div>
+          </div>}
           {notes.map((n) => <p key={n.id} className="rb-legnote"><b>{n.name}:</b> {n.note}</p>)}
+          {linked && <>
+            <p className="rb-legnote">Opened directly · Hidden from the default company list</p>
+            <StopCard key={linked.s.id} s={linked.s} m={linked.m} compact={ui.density === "compact"} />
+          </>}
           {shown.length ? shown.map((r) => <StopCard key={r.s.id} s={r.s} m={r.m} compact={ui.density === "compact"} />)
-            : <p className="rb-empty">Nothing in this area matches the current filters.</p>}
+            : !linked && <p className="rb-empty">Nothing in this area matches the current filters.</p>}
           {visible.length > upTo && (
             <button type="button" className="wd-ghost-btn rb-more" onClick={() => setLimit(upTo + PAGE * 2)}>
               Show more — {visible.length - upTo} left in {area}
@@ -111,12 +116,18 @@ export function RouteView({ rows, visible, focusId, openAreas, toggleArea }: Pro
   const active = filtersActive(ui.filters);
   const all = useMemo(() => byArea(rows), [rows]);
   const vis = useMemo(() => byArea(visible), [visible]);
+  // Render a linked record without adding it to browse counts or bulk route actions.
+  const linked = focusId && !visible.some((r) => r.s.id === focusId)
+    ? rows.find((r) => r.s.id === focusId) : undefined;
+  const linkedArea = linked ? areaOf(linked) : null;
   const groups = useMemo(() => {
-    const names = [...vis.keys()].sort((a, b) => areaRank(a) - areaRank(b) || a.localeCompare(b));
+    const areas = new Set(vis.keys());
+    if (linkedArea) areas.add(linkedArea);
+    const names = [...areas].sort((a, b) => areaRank(a) - areaRank(b) || a.localeCompare(b));
     return AREA_GROUPS.map((g) => ({ g, areas: names.filter((a) => areaGroupOf(a) === g) })).filter((x) => x.areas.length);
-  }, [vis]);
+  }, [vis, linkedArea]);
 
-  if (!visible.length) return <div className="wd-empty-state"><p>No company matches these filters. Clear a chip or two.</p></div>;
+  if (!visible.length && !linked) return <div className="wd-empty-state"><p>No company matches these filters. Clear a chip or two.</p></div>;
   return (
     <div className="rb-route">
       {groups.map(({ g, areas }) => (
@@ -128,7 +139,7 @@ export function RouteView({ rows, visible, focusId, openAreas, toggleArea }: Pro
           {areas.map((a) => {
             const v = vis.get(a) ?? [];
             return (
-              <AreaSection key={a} area={a} rows={all.get(a) ?? []} visible={v} focusId={focusId}
+              <AreaSection key={a} area={a} rows={all.get(a) ?? []} visible={v} focusId={focusId} linked={a === linkedArea ? linked : undefined}
                 open={openAreas.has(a) || (active && v.length <= 40)} onToggle={() => toggleArea(a)} />
             );
           })}
