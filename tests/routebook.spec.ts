@@ -422,10 +422,10 @@ test('clean desk filters real tasks, hides removed companies, and links to the c
   await page.getByRole('button', { name: 'Payment check' }).click();
   await expect(page.locator('.bd-empty')).toContainText('No payment check');
   await page.getByRole('button', { name: 'Open menu', exact: true }).click();
-  // The workspace nav is the five books plus Today — named, not just counted,
-  // so adding a sixth link cannot quietly pass while the wrong one is listed.
+  // Three books — Today, Companies, Deals (Visits, Leads, Customers and Trials
+  // behind one strip) — named, not just counted, so a wrong link cannot pass.
   await expect(page.locator('.adm-drawer .wd-nav a')).toHaveText([
-    'Today', 'Companies', 'Visits', 'Leads', 'Customers', 'Trials', 'Settings',
+    'Today', 'Companies', 'Deals', 'Settings',
   ]);
   await expect(page.locator('.adm-drawer .wd-nav')).not.toContainText('AI Brain');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();

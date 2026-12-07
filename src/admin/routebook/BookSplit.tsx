@@ -5,6 +5,7 @@
  * the panel is never empty while there is something to work on. */
 
 import { useEffect, useState, type ReactNode } from "react";
+import { useDayState } from "../lib/dayState.js";
 import { Star, X, MousePointerClick } from "lucide-react";
 import type { Row } from "./logic.js";
 
@@ -22,9 +23,10 @@ const WIDE = "(min-width: 1101px)";
 const isWide = () => typeof window !== "undefined" && !!window.matchMedia?.(WIDE).matches;
 
 export function BookSplit({ rows, label, summary, detail }: Props) {
-  const [picked, setPicked] = useState<string | null>(null);
+  // The open company and how far down you loaded stay for the day, per book.
+  const [picked, setPicked] = useDayState<string | null>(`book:${label}:open`, null);
   const [wide, setWide] = useState(isWide);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useDayState(`book:${label}:limit`, PAGE);
   useEffect(() => {
     const mq = window.matchMedia?.(WIDE);
     const on = () => setWide(!!mq?.matches);

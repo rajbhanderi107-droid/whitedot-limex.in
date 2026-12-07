@@ -12,7 +12,7 @@ import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
  * whose `stage` is CUSTOMER. Orders are held in metric tonnes, and the whole
  * book exports to Excel and Word the way the weekly forms do. */
 
-import { useMemo, useState, useEffect, useDeferredValue } from "react";
+import { useMemo, useState, useEffect, useDeferredValue, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   BadgeCheck, FileSpreadsheet, FileText, Phone, MapPin, Plus, Trash2, Search, X,
@@ -30,24 +30,28 @@ import { BookSplit, type RowSummary } from "./BookSplit.js";
 import { BookShell, MoreMenu, Empty, Field, useBook } from "./BookBits.js";
 import { exportCustomerBookDocx, exportCustomerBookXlsx, exportCustomerStatement } from "./exports.js";
 import { OrderDialog } from "./OrderDialog.js";
+import { useDayState } from "../lib/dayState.js";
 
 const monthOf = (d: string) => d.slice(0, 7);
 
 export function CustomerBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("cb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("cb:product", "all");
   const { folder, setFolder } = useSourceFolder();
   const rb = useRb();
-  const [focus, setFocus] = useState("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState("cb:focus", "all");
+  const [q, setQ] = useDayState("cb:q", "");
   const dq = useDeferredValue(q);
   const [ordering, setOrdering] = useState<Row | null>(null);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // A region change clears the product filter (not the first render, which
+  // would wipe the one kept for the day).
+  const regionSeen = useRef(region);
+  useEffect(() => { if (regionSeen.current !== region) { regionSeen.current = region; setProduct("all"); } }, [region]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   const customers = useMemo(
     () => rows.filter((r) => isCustomer(r.m) && !r.m?.removed)
