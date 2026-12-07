@@ -276,3 +276,18 @@ test("a new day signs out and clears the screen, but keeps the book and unsent c
   // Starred and visited companies live on the server; unsent changes stay queued.
   expect(kept.outbox).toBe('["unsent"]');
 });
+
+test("a product kept for the day from the other region is cleared, not applied", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript((u) => {
+    localStorage.setItem("wd_admin_token", "mock-jwt");
+    localStorage.setItem("wd_admin_user", JSON.stringify(u));
+    localStorage.setItem("wd_region", "IN");
+    const d = new Date(); const day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    localStorage.setItem("wd_day_state_v1", JSON.stringify({ day, v: { "rb:product": "ca-bags" } }));
+  }, me);
+  await page.goto("/portal/#/admin/route-book");
+  await expect(page.getByTestId("rb-page")).toBeVisible();
+  // India is showing, so the Canada product must not hide every company.
+  await expect(page.getByTestId("rb-row")).toHaveCount(1);
+});

@@ -89,7 +89,10 @@ export function useAuth() {
     endSession();
     setUserState(null);
     // Start the new day from the sign-in page with nothing left over in memory.
-    window.location.replace(window.location.pathname);
+    // Keep the hash route: on whitedotindia.in the portal lives under
+    // #/admin, and dropping it would land on the public site instead.
+    window.location.hash = "#/admin/login";
+    window.location.reload();
   }, []));
 
   const login = async (email: string, password: string) => {
