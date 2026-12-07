@@ -21,7 +21,7 @@ import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
  * The one decision this page exists to make is "does this become a lead?",
  * so that button is the loudest thing on every row. */
 
-import { useMemo, useState, useEffect, useDeferredValue } from "react";
+import { useMemo, useState, useEffect, useDeferredValue, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, CalendarClock, ClipboardCheck, FileSpreadsheet, FileText, FlaskConical,
@@ -36,6 +36,7 @@ import { toast } from "./ctx.js";
 import { BookSplit, type RowSummary } from "./BookSplit.js";
 import { BookShell, Empty, MoreMenu, useBook } from "./BookBits.js";
 import { exportFollowUpBookDocx, exportFollowUpBookXlsx } from "./exports.js";
+import { useDayState } from "../lib/dayState.js";
 
 /** Pushing a date forward is the commonest act on this page, so it is one tap
  *  on the row rather than a trip into the Route Book. */
@@ -57,17 +58,20 @@ const FOCUS: { key: FocusKey; label: string; match: (r: Row) => boolean }[] = [
 
 export function FollowUpBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("fb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("fb:product", "all");
   const { folder, setFolder } = useSourceFolder();
-  const [focus, setFocus] = useState<FocusKey>("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState<FocusKey>("fb:focus", "all");
+  const [q, setQ] = useDayState("fb:q", "");
   const dq = useDeferredValue(q);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // A region change clears the product filter (not the first render, which
+  // would wipe the one kept for the day).
+  const regionSeen = useRef(region);
+  useEffect(() => { if (regionSeen.current !== region) { regionSeen.current = region; setProduct("all"); } }, [region]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
 
   /* Overdue first, then due soonest, then the most recent visit — the order

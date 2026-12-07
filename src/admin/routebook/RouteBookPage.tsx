@@ -11,10 +11,11 @@ import { sourceFolderOf } from "./sources.js";
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { readDay, setCodec, useDayState, writeDay } from "../lib/dayState.js";
 import {
   Plus, Sparkles, Route as RouteIcon, History, CloudOff, Cloud, CloudUpload, AlertTriangle,
 } from "lucide-react";
-import type { RbView } from "./types.js";
+import type { RbView, ViewFilters } from "./types.js";
 import {
   type Filters, type Row, type SortMode, emptyFilters, filtersActive, matchStop,
   toViewFilters, fromViewFilters, buildCSV, downloadText, today, PARKED, isRemoved, isTicked,
@@ -40,13 +41,17 @@ export function RouteBookPage() {
   const st = useRb();
   const { folder, setFolder } = useSourceFolder();
   const [params, setParams] = useSearchParams();
-  const [filters, setFilters] = useState<Filters>(() => ({ ...emptyFilters(), parked: true, q: params.get("q") ?? "" }));
-  const [view, setView] = useState<View>(() => (params.get("view") as View) || "all");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  // Filters, tab, product, open areas and the focused company are kept for the
+  // day (dayState.ts), so leaving the app and coming back changes nothing.
+  const [filters, setFilters] = useDayState<Filters>("rb:filters", () => ({ ...emptyFilters(), parked: true, q: params.get("q") ?? "" }),
+    { to: toViewFilters, from: (raw) => { const f = fromViewFilters(raw as ViewFilters); return params.get("q") !== null ? { ...f, q: params.get("q") ?? "" } : f; } });
+  const [view, setView] = useState<View>(() => (params.get("view") as View) || readDay<View>("rb:view") || "all");
+  useEffect(() => { writeDay("rb:view", view); }, [view]);
+  const [product, setProduct] = useDayState<ProductFilter>("rb:product", "all");
   const [sort, setSort] = useState<SortMode>(st.prefs.sort ?? "leg");
   const [editing, setEditing] = useState<string | null>(null);
-  const [openAreas, setOpenAreas] = useState<Set<string>>(new Set());
-  const [focusId, setFocusId] = useState<string | null>(null);
+  const [openAreas, setOpenAreas] = useDayState<Set<string>>("rb:areas", () => new Set(), setCodec<string>());
+  const [focusId, setFocusId] = useDayState<string | null>("rb:focus", null);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [palette, setPalette] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -68,7 +73,9 @@ export function RouteBookPage() {
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // (Not on the first render: that would wipe the product kept for the day.)
+  const regionSeen = useRef(region);
+  useEffect(() => { if (regionSeen.current !== region) { regionSeen.current = region; setProduct("all"); } }, [region]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   // Typing updates the box at once; the 4,000-company filter runs a beat behind
   // at low priority so keystrokes never wait on it.

@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { api, ApiError, getToken, setToken, clearToken } from "../lib/api.js";
+import { clearDayState, today, useDayEnd } from "../lib/dayState.js";
 
 interface User {
   id: string;
@@ -31,7 +32,29 @@ function cacheUser(u: User | null) {
   try { if (u) localStorage.setItem(USER_KEY, JSON.stringify(u)); else localStorage.removeItem(USER_KEY); } catch { /* private mode */ }
 }
 
+/* A session lasts one day. When the date on the phone changes the user is
+ * signed out and the day's remembered filters, page and scroll are dropped
+ * (dayState.ts), so tomorrow starts clean. The book's own offline copy and
+ * its queue of unsent changes are NOT touched — nothing unsynced is lost.
+ * A session from before this rule existed is counted as today's. */
+const SESSION_DAY = "wd_session_day";
+const markSessionDay = () => { try { localStorage.setItem(SESSION_DAY, today()); } catch { /* ignore */ } };
+function endSession() {
+  clearToken();
+  cacheUser(null);
+  clearDayState();
+  try { localStorage.removeItem(SESSION_DAY); } catch { /* ignore */ }
+}
+function endStaleSession() {
+  if (!getToken()) return;
+  let day: string | null = null;
+  try { day = localStorage.getItem(SESSION_DAY); } catch { /* ignore */ }
+  if (!day) markSessionDay();
+  else if (day !== today()) endSession();
+}
+
 export function useAuth() {
+  useState(endStaleSession); // once, before the user is read
   const [user, setUserState] = useState<User | null>(() => (getToken() ? readCachedUser() : null));
   const [loading, setLoading] = useState(() => !(getToken() && readCachedUser()));
   const setUser = useCallback((u: User | null) => { cacheUser(u); setUserState(u); }, []);
@@ -60,11 +83,21 @@ export function useAuth() {
 
   useEffect(() => { checkAuth(); }, [checkAuth]);
 
+  // Midnight while the app is open, or reopened the next morning.
+  useDayEnd(useCallback(() => {
+    if (!getToken()) return;
+    endSession();
+    setUserState(null);
+    // Start the new day from the sign-in page with nothing left over in memory.
+    window.location.replace(window.location.pathname);
+  }, []));
+
   const login = async (email: string, password: string) => {
     const res = await api.post<LoginResponse>("/api/auth/login", { email, password });
     // Store JWT in localStorage for cross-origin auth
     if (res.data.token) {
       setToken(res.data.token);
+      markSessionDay();
     }
     setUser({ id: res.data.id, name: res.data.name, email: res.data.email, role: res.data.role });
     return res;
@@ -75,6 +108,7 @@ export function useAuth() {
     const res = await api.post<LoginResponse>("/api/auth/google", { accessToken });
     if (res.data.token) {
       setToken(res.data.token);
+      markSessionDay();
     }
     setUser({ id: res.data.id, name: res.data.name, email: res.data.email, role: res.data.role });
     return res;
@@ -87,6 +121,7 @@ export function useAuth() {
       // ignore — we clear locally regardless
     }
     clearToken();
+    clearDayState();
     setUser(null);
   };
 

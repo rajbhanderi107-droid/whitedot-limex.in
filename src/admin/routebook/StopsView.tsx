@@ -2,7 +2,8 @@
  * a panel beside it (a sheet over the list on a phone). Sorting, the call
  * queue, starring and export sit in one small toolbar above the list. */
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo } from "react";
+import { useDayState } from "../lib/dayState.js";
 import { Star, Download, Phone, ListChecks, X, MousePointerClick } from "lucide-react";
 import type { Row, SortMode } from "./logic.js";
 import { sortRows, buildCSV, downloadText, today, isStar } from "./logic.js";
@@ -16,8 +17,9 @@ const PAGE = 60;
 export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode; setSort: (m: SortMode) => void }) {
   const ui = useUI();
   const st = useRb();
-  const [limit, setLimit] = useState(PAGE);
-  const [openId, setOpenId] = useState<string | null>(null);
+  // How far down the list you loaded and the open company stay for the day.
+  const [limit, setLimit] = useDayState("rb:limit", PAGE);
+  const [openId, setOpenId] = useDayState<string | null>("rb:open", null);
   const sorted = useMemo(() => sortRows(rows, sort), [rows, sort]);
   const toggleOpen = useCallback((id: string) => setOpenId((cur) => (cur === id ? null : id)), []);
   const shown = sorted.slice(0, limit);

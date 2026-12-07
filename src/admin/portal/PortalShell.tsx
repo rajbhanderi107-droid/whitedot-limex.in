@@ -6,7 +6,9 @@
  * module via <Outlet/>. */
 
 import { useState } from "react";
-import { NavLink, Outlet, useNavigate } from "react-router-dom";
+import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { dealsHome, isDealPath } from "../routebook/DealsTabs.js";
+import { KeepPlace } from "../lib/dayState.js";
 import {
   Menu, X, LogOut, Search, ShieldAlert, Settings, Home, Route, ClipboardCheck, Handshake, MoreHorizontal,
 } from "lucide-react";
@@ -37,32 +39,35 @@ function initials(name: string): string {
 }
 
 function NavGroups({ onNav, isSuperAdmin }: { onNav?: () => void; isSuperAdmin: boolean }) {
-  /* Short names: the brand sits once at the top of the menu, so "LIMEX" is
-   * not repeated (and truncated) on every line. */
-  const items: [string, string][] = [["/admin/dashboard", "Today"], ["/admin/route-book", "Companies"], ["/admin/visit-followups", "Visits"],
-    ["/admin/lead-book", "Leads"], ["/admin/customer-book", "Customers"], ["/admin/trial-book", "Trials"]];
+  /* Three books: Today, Companies, and Deals (Visits, Leads, Customers and
+   * Trials behind one tab strip — see DealsTabs.tsx). */
+  const { pathname } = useLocation();
   const modules = MODULE_GROUPS.flatMap(g => g.modules);
+  const allowed = (path: string) => { const m = modules.find(item => item.path === path); return !!m && !(m.superAdminOnly && !isSuperAdmin); };
+  const link = ({ isActive }: { isActive: boolean }) => `wd-nav-link${isActive ? " active" : ""}`;
   return <nav className="wd-nav" aria-label="LIMEX workspace">
     <div className="wd-nav-group-title">Sales books</div>
-    {items.map(([path, label]) => {
-      const m = modules.find(item => item.path === path);
-      if (!m || (m.superAdminOnly && !isSuperAdmin)) return null;
-      const Icon = m.icon;
-      return <NavLink key={path} to={path} onClick={onNav} end className={({ isActive }) => `wd-nav-link${isActive ? " active" : ""}`}>
-        <Icon size={18} /><span className="wd-nav-label">{label}</span>
-      </NavLink>;
-    })}
+    {allowed("/admin/dashboard") && <NavLink to="/admin/dashboard" onClick={onNav} end className={link}><Home size={18} /><span className="wd-nav-label">Today</span></NavLink>}
+    {allowed("/admin/route-book") && <NavLink to="/admin/route-book" onClick={onNav} end className={link}><Route size={18} /><span className="wd-nav-label">Companies</span></NavLink>}
+    <NavLink to={dealsHome()} onClick={onNav} className={() => link({ isActive: isDealPath(pathname) })} data-testid="nav-deals"><Handshake size={18} /><span className="wd-nav-label">Deals</span></NavLink>
     <RegionSwitch />
     <div className="wd-nav-spacer" />
-    <NavLink to="/admin/book-settings" onClick={onNav} className={({ isActive }) => `wd-nav-link${isActive ? " active" : ""}`}>
+    <NavLink to="/admin/book-settings" onClick={onNav} className={link}>
       <Settings size={18} /><span className="wd-nav-label">Settings</span>
     </NavLink>
   </nav>;
 }
 
+/* The page a phone reopens the app on: the portal's Today, or for an
+ * installed book app (data-book on <html>) that book's own page. Landing on
+ * it the same day sends you back to where you were (dayState.ts). */
+const BOOK_HOME: Record<string, string> = { route: "/admin/route-book", visits: "/admin/visit-followups", leads: "/admin/lead-book", customers: "/admin/customer-book" };
+const isStartPage = (path: string) => path === "/admin" || path === "/admin/dashboard" || path === BOOK_HOME[document.documentElement.dataset.book ?? ""];
+
 export function PortalShell({ user, onLogout }: Props) {
   const brandLogo = useBrandLogo();
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isSuperAdmin = user.role === "SUPER_ADMIN";
   const { lockdown } = usePortal();
@@ -97,6 +102,7 @@ export function PortalShell({ user, onLogout }: Props) {
 
   return (
     <div className={`adm wd-portal${lockdown ? " wd-lockdown" : ""}`}>
+      <KeepPlace home={isStartPage} />
       <KeyboardShortcuts />
       <CommandPalette isSuperAdmin={isSuperAdmin} />
 
@@ -146,10 +152,9 @@ export function PortalShell({ user, onLogout }: Props) {
 
         {/* Phone: the books one thumb away; everything else under More. */}
         <nav className="wd-tabbar" aria-label="Books">
-          {([["/admin/dashboard", "Today", Home], ["/admin/route-book", "Companies", Route],
-            ["/admin/visit-followups", "Visits", ClipboardCheck], ["/admin/lead-book", "Leads", Handshake]] as const).map(([to, label, Icon]) => (
-            <NavLink key={to} to={to} className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Icon size={19} /><span>{label}</span></NavLink>
-          ))}
+          <NavLink to="/admin/dashboard" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Home size={19} /><span>Today</span></NavLink>
+          <NavLink to="/admin/route-book" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Route size={19} /><span>Companies</span></NavLink>
+          <NavLink to={dealsHome()} className={() => `wd-tab${isDealPath(pathname) ? " is-on" : ""}`} data-testid="tab-deals"><Handshake size={19} /><span>Deals</span></NavLink>
           <button type="button" className="wd-tab" onClick={() => setDrawerOpen(true)} aria-label="More books and settings"><MoreHorizontal size={19} /><span>More</span></button>
         </nav>
       </div>

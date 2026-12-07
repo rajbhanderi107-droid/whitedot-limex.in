@@ -69,7 +69,7 @@ test.describe("Standalone book apps", () => {
     await expect(page.getByTestId("books-app")).toBeVisible();
     await expect(page.locator(".bd-books").first()).toBeVisible();
     await expect(navLink(page, "Today")).toHaveClass(/active/);
-    for (const name of ["Companies", "Visits", "Leads", "Customers", "Trials"]) {
+    for (const name of ["Companies", "Deals"]) {
       await expect(navLink(page, name)).toBeVisible();
     }
 
@@ -110,22 +110,27 @@ test.describe("Standalone book apps", () => {
     });
   }
 
-  test("the books are one app you can move between", async ({ page }) => {
+  test("the books are one app you can move between, with Deals holding the four follow-on books", async ({ page }) => {
     await mockApi(page);
     await page.goto("/portal/#/admin/lead-book");
     await expect(page.getByTestId("lead-book")).toBeVisible();
+    await expect(navLink(page, "Deals")).toHaveClass(/active/);
 
-    await navLink(page, "Customers").click();
+    await page.getByTestId("deals-tab-customers").click();
     await expect(page.getByTestId("customer-book")).toBeVisible();
-    await expect(navLink(page, "Customers")).toHaveClass(/active/);
+    await expect(page.getByTestId("deals-tab-customers")).toHaveClass(/is-on/);
 
-    await navLink(page, "Visits").click();
+    await page.getByTestId("deals-tab-visits").click();
     await expect(page.getByTestId("followup-book")).toBeVisible();
 
     await navLink(page, "Companies").click();
     await expect(page.getByTestId("rb-page")).toBeVisible();
+    // Deals opens the deal book used last.
+    await navLink(page, "Deals").click();
+    await expect(page.getByTestId("followup-book")).toBeVisible();
 
     // Still the same record: this is the portal's data, not a second copy.
+    await navLink(page, "Companies").click();
     await expect(page.locator(".rb-head p")).toContainText("1 companies");
   });
 
@@ -145,9 +150,9 @@ test.describe("Standalone book apps", () => {
     await expect(page.getByTestId("rb-page")).toBeVisible();
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     expect(overflow).toBeLessThanOrEqual(0);
-    // The same five tabs as the portal on a phone, thumb-sized.
+    // Three books and More on a phone, thumb-sized.
     const tabs = page.locator(".wd-tabbar .wd-tab");
-    await expect(tabs).toHaveCount(5);
+    await expect(tabs).toHaveText(["Today", "Companies", "Deals", "More"]);
     await expect(page.locator(".wd-tabbar .wd-tab.is-on")).toHaveText("Companies");
     const box = await tabs.first().boundingBox();
     expect(box!.height).toBeGreaterThanOrEqual(40);
@@ -225,4 +230,49 @@ test("every company has a Photos button that searches its name and town", async 
   const href = await photos.getAttribute("href");
   expect(href).toContain("tbm=isch");
   expect(decodeURIComponent(href!)).toContain("Alpha Polymers Ahmedabad");
+});
+
+
+test("leaving the app and coming back the same day keeps the page, filters and open company", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript((u) => {
+    localStorage.setItem("wd_admin_token", "mock-jwt");
+    localStorage.setItem("wd_admin_user", JSON.stringify(u));
+  }, me);
+  await page.goto("/portal/#/admin/route-book");
+  await expect(page.getByTestId("rb-page")).toBeVisible();
+  await page.getByTestId("rb-search").fill("Alpha");
+  await page.getByTestId("rb-row").first().locator(".rb-row-main").click();
+  await expect(page.getByTestId("rb-row").first()).toHaveClass(/is-selected/);
+  await page.waitForTimeout(400); // the day state is written a beat later
+
+  // The phone throws the app away; it reopens on its start page.
+  await page.goto("/portal/");
+  await expect(page.getByTestId("rb-page")).toBeVisible();
+  await expect(page.getByTestId("rb-search")).toHaveValue("Alpha");
+  await expect(page.getByTestId("rb-row").first()).toHaveClass(/is-selected/);
+});
+
+test("a new day signs out and clears the screen, but keeps the book and unsent changes", async ({ page }) => {
+  await mockApi(page);
+  await page.addInitScript((u) => {
+    if (sessionStorage.getItem("seeded")) return;
+    sessionStorage.setItem("seeded", "1");
+    localStorage.setItem("wd_admin_token", "mock-jwt");
+    localStorage.setItem("wd_admin_user", JSON.stringify(u));
+    localStorage.setItem("wd_session_day", "2000-01-01");
+    localStorage.setItem("wd_day_state_v1", JSON.stringify({ day: "2000-01-01", v: { "rb:filters": { q: "Alpha" }, place: "/admin/lead-book" } }));
+    localStorage.setItem("wd_rb_outbox_v2", "[\"unsent\"]");
+  }, me);
+  await page.goto("/portal/");
+  await expect(page.locator("input[type=password]")).toBeVisible();
+  const kept = await page.evaluate(() => ({
+    token: localStorage.getItem("wd_admin_token"),
+    day: localStorage.getItem("wd_day_state_v1"),
+    outbox: localStorage.getItem("wd_rb_outbox_v2"),
+  }));
+  expect(kept.token).toBeNull();
+  expect(kept.day).toBeNull();
+  // Starred and visited companies live on the server; unsent changes stay queued.
+  expect(kept.outbox).toBe('["unsent"]');
 });
