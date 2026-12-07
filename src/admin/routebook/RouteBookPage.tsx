@@ -1,6 +1,6 @@
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
-import { matchesProduct, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter } from "./products.js";
+import { matchesProduct, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion, isCanadian, getRegion, setRegion, CANADA_PRODUCTS } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf } from "./sources.js";
@@ -72,10 +72,10 @@ export function RouteBookPage() {
   // Rows and indexes
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
-  // The product list differs by region, so a region change clears the product filter.
-  // (Not on the first render: that would wipe the product kept for the day.)
-  const regionSeen = useRef(region);
-  useEffect(() => { if (regionSeen.current !== region) { regionSeen.current = region; setProduct("all"); } }, [region]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   // Typing updates the box at once; the 4,000-company filter runs a beat behind
   // at low priority so keystrokes never wait on it.

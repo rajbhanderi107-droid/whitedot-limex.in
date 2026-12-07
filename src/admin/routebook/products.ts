@@ -1,6 +1,6 @@
 import type { RbStop, RbMark } from './types.js';
 import { VERIFIED_PRODUCTS } from './verifiedProducts.js';
-import { canadaCategories, isCanadian, type CanadaProduct } from './region.js';
+import { canadaCategories, isCanadian, CANADA_PRODUCTS, type CanadaProduct } from './region.js';
 
 export const PRODUCTS = [
   ['hm-bags', 'HM / HDPE bags'], ['plastic-bags', 'Plastic carry & garbage bags'],
@@ -15,6 +15,10 @@ export type Product = typeof PRODUCTS[number][0];
 export type ProductFilter = 'all' | string;
 export const productList = (f: ProductFilter): (Product | CanadaProduct)[] =>
   f === 'all' || !f ? [] : (f.split(',').filter(Boolean) as (Product | CanadaProduct)[]);
+/** Does a product filter belong to this region's product list? A filter kept
+ *  for the day can outlive a region switch made in another book. */
+export const productFitsRegion = (f: ProductFilter, region: 'IN' | 'CA'): boolean =>
+  productList(f).every((id) => (region === 'CA' ? CANADA_PRODUCTS : PRODUCTS).some(([k]) => k === id));
 export const productFilterOf = (ids: readonly string[]): ProductFilter => (ids.length ? ids.join(',') : 'all');
 export type ReviewFilter = 'verified' | 'review' | 'excluded' | 'all';
 export interface ProductProfile {
