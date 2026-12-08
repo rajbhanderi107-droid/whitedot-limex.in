@@ -27,6 +27,8 @@ export interface RbStop {
   userAdded: boolean;
   addedById: string | null;
   addedBy: { name: string } | null;
+  /** When the company joined the register (server clock). Older servers omit it. */
+  createdAt?: string;
 }
 
 export type SourceFolder = "GPT" | "CLAUDE" | "TEAM" | "UNKNOWN";

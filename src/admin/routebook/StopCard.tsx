@@ -23,6 +23,7 @@ import { patchMark, revertMark, deleteStop, restoreStop, updateStop, getRb } fro
 import { useUI, toast } from "./ctx.js";
 import { FitProfile, FitSummary, SamplePanel } from "./FitPanel.js";
 import { samplesOf, openSamplesOf, sampleStalled, gradeFit, hasProfile, stageOf, isCustomer, isLead, customerTotals, mt } from "./logic.js";
+import { isNewStop } from "./fresh.js";
 import { api } from "../lib/api.js";
 
 interface Props { s: RbStop; m?: RbMark; withLeg?: boolean; compact?: boolean }
@@ -97,7 +98,7 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
       <div className="rb-stop-body">
         <div className="rb-stop-head">
           {withLeg && <span className="rb-legtag">{s.legId}</span>}
-          <h4>{s.name}</h4><span className="rb-source-label">{SOURCE_LABEL[sourceFolderOf(s,m)]}</span>
+          <h4>{s.name}{isNewStop(s) && <span className="rb-new" title="Added in the last 7 days">New</span>}</h4><span className="rb-source-label">{SOURCE_LABEL[sourceFolderOf(s,m)]}</span>
           <span className={`rb-score rb-score-${score >= 70 ? "hot" : score >= 40 ? "warm" : "cold"}`} title="Worth-a-visit score (fit, phone, precise pin, outcome, follow-ups)">{score}</span>
           <button type="button" className="rb-star" onClick={toggleStar} aria-pressed={star} title={star ? "Starred for the run" : "Star for today's run"} data-testid="rb-star">
             <Star size={15} />
