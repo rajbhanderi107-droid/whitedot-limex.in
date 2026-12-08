@@ -14,6 +14,7 @@ import type {
   RbSettings, RbSample, NewSample, RbOrder, NewOrder, Stage, RbImport, RbImportResult,
 } from "./types.js";
 import { today } from "./logic.js";
+import { noteStops } from "./fresh.js";
 
 const CACHE_KEY = "wd_rb_cache_v2";
 const OUTBOX_KEY = "wd_rb_outbox_v2";
@@ -77,6 +78,7 @@ export function getRb(): RbState { return state; }
 /* ─── indexing ─── */
 
 function buildIndex(fams: RbFamily[], legs: RbLeg[], stops: RbStop[]): Index {
+  noteStops(stops);
   const ix = emptyIndex();
   for (const f of fams) ix.famById[f.id] = f;
   for (const l of legs) {

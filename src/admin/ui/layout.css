@@ -96,6 +96,7 @@
 /* The name sits in its own span: an ellipsis only works on a text box, not on
    the flex row that also holds the star. On a phone it wraps instead. */
 .rb-row-nametext { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.rb-new { flex: none; display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.5; letter-spacing: .02em; vertical-align: middle; background: var(--wd-sky); color: var(--wd-sky-ink); border: 1px solid var(--wd-sky-line); }
 .rb-row-sub { font-size: .76rem; color: var(--wd-slate); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .rb-row-tags { display: flex; gap: .35rem; justify-content: flex-end; flex-wrap: wrap; }
 

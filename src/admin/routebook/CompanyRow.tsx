@@ -13,6 +13,7 @@ import { patchMark, revertMark } from "./store.js";
 import { toast } from "./ctx.js";
 import { categoriesOf, PRODUCTS } from "./products.js";
 import { areaOf } from "./areas.js";
+import { isNewStop } from "./fresh.js";
 
 type Stage = { cls: string; text: string };
 
@@ -58,7 +59,7 @@ export const CompanyRow = memo(function CompanyRow({ s, m, selected, onOpen }: P
         <Check size={13} />
       </button>
       <button type="button" className="rb-row-main" onClick={() => onOpen(s.id)} aria-expanded={selected} aria-label={`Open ${s.name}`}>
-        <span className="rb-row-name">{star && <Star size={12} className="rb-row-star" aria-label="Starred" />}<span className="rb-row-nametext">{s.name}</span></span>
+        <span className="rb-row-name">{star && <Star size={12} className="rb-row-star" aria-label="Starred" />}<span className="rb-row-nametext">{s.name}</span>{isNewStop(s) && <span className="rb-new" title="Added in the last 7 days">New</span>}</span>
         <span className="rb-row-sub">{sub}</span>
       </button>
       <span className="rb-row-tags">

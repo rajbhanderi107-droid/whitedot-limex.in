@@ -111,6 +111,22 @@ test.describe("LIMEX Route Book", () => {
     await page.addInitScript(() => { localStorage.setItem("wd_admin_token", "mock-jwt"); localStorage.removeItem("wd_rb_cache_v2"); localStorage.removeItem("wd_rb_outbox_v2"); });
   });
 
+  test("a company added this week shows a New badge and comes first", async ({ page }) => {
+    const old = "2026-01-01T00:00:00.000Z";
+    const saved = bootstrap.stops;
+    bootstrap.stops = saved.map((x) => ({ ...x, createdAt: x.id === "N1-gamma" ? new Date().toISOString() : old }));
+    try {
+      await mockPortal(page);
+      await page.goto("/#/admin/route-book");
+      await expect(page.getByTestId("rb-page")).toBeVisible();
+      await page.getByRole("tab", { name: "Companies" }).first().click().catch(() => {});
+      const rows = page.getByTestId("rb-row");
+      await expect(rows.first()).toContainText("Gamma Containers");
+      await expect(rows.first().locator(".rb-new")).toHaveText("New");
+      await expect(page.locator(".rb-new")).toHaveCount(1);
+    } finally { bootstrap.stops = saved; }
+  });
+
   test("appears in the clean workspace and loads the book", async ({ page }) => {
     await mockPortal(page);
     await page.goto("/#/admin/dashboard");

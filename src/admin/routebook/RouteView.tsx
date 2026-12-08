@@ -14,6 +14,7 @@ import { useRb, patchMany } from "./store.js";
 import { useUI, toast } from "./ctx.js";
 import { StopCard } from "./StopCard.js";
 import { AREA_GROUPS, areaGroupOf, areaOf, areaRank } from "./areas.js";
+import { newFirst } from "./fresh.js";
 
 const PAGE = 40;
 
@@ -108,6 +109,7 @@ interface Props {
 const byArea = (list: Row[]) => {
   const mp = new Map<string, Row[]>();
   for (const r of list) { const a = areaOf(r); (mp.get(a) ?? mp.set(a, []).get(a)!).push(r); }
+  for (const [a, v] of mp) mp.set(a, newFirst(v));
   return mp;
 };
 
