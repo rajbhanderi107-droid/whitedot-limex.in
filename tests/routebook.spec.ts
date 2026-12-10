@@ -1,6 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { clusters, legSuggestions, type Row } from "../src/admin/routebook/logic.js";
 import { blankProductProfile, categoriesOf, productProfile, reviewState } from "../src/admin/routebook/products.js";
+import { areaOf } from "../src/admin/routebook/areas.js";
 
 /* LIMEX Route Book — runs against a mocked /api/portal/route-book so it
  * needs no backend. Mirrors the shapes in src/admin/routebook/types.ts. */
@@ -919,4 +920,11 @@ test('switching between hidden companies resets the open profile editor', async 
   await openActions(second);
   await second.getByTestId('rb-fit-btn').click();
   await expect(second.getByTestId('rb-tonnes')).toHaveValue('40');
+});
+
+test("a Sanand or Bol PIN alone files the company under Sanand / Bol", () => {
+  const at = (addr: string) => areaOf({ s: { id: addr, legId: "X", name: "X", addr, tags: [] } } as unknown as Row);
+  expect(at("Ahmedabad 382110, Gujarat")).toBe("Sanand / Bol");
+  expect(at("Ahmedabad 382170, Gujarat")).toBe("Sanand / Bol");
+  expect(at("Plot 6, Changodar, Ahmedabad 382110")).toBe("Changodar / Moraiya");
 });
