@@ -68,7 +68,7 @@ const AREAS: [string, RegExp, AreaGroup][] = [
 // Only PINs whose area is certain are listed; the rest stay "Ahmedabad — other".
 const AHD_PINS: Record<string, string> = {
   '382415': 'Odhav', '382430': 'Kathwada / Singarva', '382330': 'Naroda', '382445': 'Vatva',
-  '382405': 'Narol', '382213': 'Changodar / Moraiya', '380026': 'Rakhial / Amraiwadi', '380023': 'Rakhial / Amraiwadi',
+  '382405': 'Narol', '382213': 'Changodar / Moraiya', '382110': 'Sanand / Bol', '382170': 'Sanand / Bol', '380026': 'Rakhial / Amraiwadi', '380023': 'Rakhial / Amraiwadi',
   '382350': AHD_EAST, '382418': AHD_EAST, '380024': AHD_EAST, '380025': AHD_EAST,
   '380001': AHD_OLD, '380002': AHD_OLD, '380004': AHD_OLD, '380016': AHD_OLD,
   '380008': AHD_SOUTH, '382443': AHD_SOUTH,
