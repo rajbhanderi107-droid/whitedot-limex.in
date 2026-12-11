@@ -7,6 +7,7 @@ export const PRODUCTS = [
   ['woven-bags', 'Woven bags & sacks'], ['nonwoven-bags', 'Non-woven bags'],
   ['toys', 'Plastic toys'], ['thinwall', 'Thin-wall containers'],
   ['dairy', 'Ice-cream & curd tubs, disposable cups'], ['bottles', 'Blow-moulded bottles'], ['jars', 'Plastic jars'],
+  ['pp-boxes', 'PP corrugated boxes & sheets'],
   ['injection', 'Injection-moulded parts'],
 ] as const;
 export type Product = typeof PRODUCTS[number][0];
@@ -61,6 +62,9 @@ export function suggestedProducts(s: RbStop): Product[] {
   // because clear PET is out of scope.
   if (/carboy|jerry ?cans?/.test(t) || (/bottles?/.test(t) && /hdpe|blow|milky|opaque/.test(t))) categories.push('bottles');
   if (/\bjars?\b/.test(t)) categories.push('jars');
+  // Raj sells into PP corrugated (fluted) box and sheet makers too; LIMEX goes
+  // into the opaque PP sheet.
+  if (/\bpp\b[^.]{0,25}\b(corrugated|fluted?|hollow)\b|corrugated pp|polypropylene (corrugated|fluted?|hollow)|\bpp (corrugated )?(boxes|box)\b/.test(t)) categories.push('pp-boxes');
   // Injection moulders of opaque PP/HDPE parts: caps and closures, buckets
   // and paint pails, crates, household ware. A toolroom that only makes the
   // moulds buys steel, not resin, so it never counts here.
