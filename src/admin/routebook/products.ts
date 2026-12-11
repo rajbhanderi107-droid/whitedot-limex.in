@@ -7,8 +7,7 @@ export const PRODUCTS = [
   ['woven-bags', 'Woven bags & sacks'], ['nonwoven-bags', 'Non-woven bags'],
   ['toys', 'Plastic toys'], ['thinwall', 'Thin-wall containers'],
   ['dairy', 'Ice-cream & curd tubs, disposable cups'], ['bottles', 'Blow-moulded bottles'], ['jars', 'Plastic jars'],
-  ['pp-boxes', 'PP corrugated boxes & sheets'],
-  ['injection', 'Injection-moulded parts'],
+  ['pp-boxes', 'PP corrugated boxes & sheets'], ['injection', 'Injection-moulded opaque goods'],
 ] as const;
 export type Product = typeof PRODUCTS[number][0];
 /** 'all', or one or more product ids joined by commas ('toys,jars'). A company
@@ -65,12 +64,14 @@ export function suggestedProducts(s: RbStop): Product[] {
   // Raj sells into PP corrugated (fluted) box and sheet makers too; LIMEX goes
   // into the opaque PP sheet.
   if (/\bpp\b[^.]{0,25}\b(corrugated|fluted?|hollow)\b|corrugated pp|polypropylene (corrugated|fluted?|hollow)|\bpp (corrugated )?(boxes|box)\b/.test(t)) categories.push('pp-boxes');
-  // Injection moulders of opaque PP/HDPE parts: caps and closures, buckets
-  // and paint pails, crates, household ware. A toolroom that only makes the
-  // moulds buys steel, not resin, so it never counts here.
+  // Injection moulders of opaque PP/HDPE goods: crates, caps and closures,
+  // buckets and pails, chairs and stools, furniture fittings, trolleys, auto
+  // and appliance parts, household ware. LIMEX fills opaque injection grades
+  // as well as blow-moulding ones. A toolroom or machine maker that only makes
+  // the moulds buys steel, not resin, so it never counts here.
   const mouldMaker = /mou?lds? (?:maker|manufactur)|injection mou?lds\b|tool ?room|die ?maker|moulds? for|mou?lding machines?/.test(t)
     && !/also (?:manufactur|mou?ld)/.test(t);
-  if (!mouldMaker && /injection[ -]?mou?ld|\bcaps?\b|closures?|\bbuckets?\b|\bpails?\b|\bcrates?\b|household (?:plastic|articles?|products?|ware)|plastic (?:chairs?|furniture|stools?)|moulded furniture/.test(t)) categories.push('injection');
+  if (!mouldMaker && /inject(?:ion|ed)?[ -]?mou?ld|\bcrates?\b|flip[ -]?top|\bcaps?\b|\bclosures?\b|\bbuckets?\b|\bpails?\b|household (?:plastic|articles?|products?|ware)|plastic (?:chairs?|furniture|stools?)|moulded furniture|furniture fittings|caster wheels?|cylinder trolleys?|moulded (?:parts|components|goods)/.test(t)) categories.push('injection');
   return categories;
 }
 /* Transparent-only makers. LIMEX is a calcium-carbonate compound, so it comes
