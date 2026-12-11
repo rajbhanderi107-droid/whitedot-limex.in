@@ -7,7 +7,7 @@ export const PRODUCTS = [
   ['woven-bags', 'Woven bags & sacks'], ['nonwoven-bags', 'Non-woven bags'],
   ['toys', 'Plastic toys'], ['thinwall', 'Thin-wall containers'],
   ['dairy', 'Ice-cream & curd tubs, disposable cups'], ['bottles', 'Blow-moulded bottles'], ['jars', 'Plastic jars'],
-  ['pp-boxes', 'PP corrugated boxes & sheets'],
+  ['pp-boxes', 'PP corrugated boxes & sheets'], ['injection', 'Injection-moulded opaque goods'],
 ] as const;
 export type Product = typeof PRODUCTS[number][0];
 /** 'all', or one or more product ids joined by commas ('toys,jars'). A company
@@ -64,6 +64,10 @@ export function suggestedProducts(s: RbStop): Product[] {
   // Raj sells into PP corrugated (fluted) box and sheet makers too; LIMEX goes
   // into the opaque PP sheet.
   if (/\bpp\b[^.]{0,25}\b(corrugated|fluted?|hollow)\b|corrugated pp|polypropylene (corrugated|fluted?|hollow)|\bpp (corrugated )?(boxes|box)\b/.test(t)) categories.push('pp-boxes');
+  // Injection moulders of opaque PP/HDPE goods: crates, caps and closures,
+  // chairs and stools, furniture fittings, trolleys, auto and appliance parts.
+  // LIMEX fills opaque injection grades as well as blow-moulding ones.
+  if (/inject(?:ion|ed)?[ -]?mou?ld|\bcrates?\b|flip[ -]?top|\bclosures?\b|plastic (?:chairs?|furniture|stools?)|furniture fittings|caster wheels?|cylinder trolleys?|moulded (?:parts|components|goods)/.test(t)) categories.push('injection');
   return categories;
 }
 /* Transparent-only makers. LIMEX is a calcium-carbonate compound, so it comes

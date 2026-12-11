@@ -934,3 +934,12 @@ test("PP corrugated box makers count as a LIMEX product", () => {
   expect(categoriesOf(s("Makes PP corrugated boxes, PP trays and foam fitments."))).toContain("pp-boxes");
   expect(categoriesOf(s("Corrugated paper boxes and duplex cartons."))).not.toContain("pp-boxes");
 });
+
+test("injection moulders of opaque goods count as a LIMEX product", () => {
+  const s = (makes: string) => ({ id: makes, legId: "X", name: "X", makes, tags: [] }) as unknown as Parameters<typeof categoriesOf>[0];
+  expect(categoriesOf(s("PP plastic crates for food, textile and storage."))).toContain("injection");
+  expect(categoriesOf(s("Injection-moulded components: flip-top caps and household parts."))).toContain("injection");
+  expect(categoriesOf(s("Injection-moulded automotive parts."))).toContain("injection");
+  expect(categoriesOf(s("Makes PP woven sacks."))).not.toContain("injection");
+  expect(categoriesOf(s("Injection moulding machines and moulds."))).not.toContain("jars");
+});
