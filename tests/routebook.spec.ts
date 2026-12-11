@@ -928,3 +928,9 @@ test("a Sanand or Bol PIN alone files the company under Sanand / Bol", () => {
   expect(at("Ahmedabad 382170, Gujarat")).toBe("Sanand / Bol");
   expect(at("Plot 6, Changodar, Ahmedabad 382110")).toBe("Changodar / Moraiya");
 });
+
+test("PP corrugated box makers count as a LIMEX product", () => {
+  const s = (makes: string) => ({ id: makes, legId: "X", name: "X", makes, tags: [] }) as unknown as Parameters<typeof categoriesOf>[0];
+  expect(categoriesOf(s("Makes PP corrugated boxes, PP trays and foam fitments."))).toContain("pp-boxes");
+  expect(categoriesOf(s("Corrugated paper boxes and duplex cartons."))).not.toContain("pp-boxes");
+});
