@@ -54,7 +54,7 @@ export function RouteBookPage() {
   const [focusId, setFocusId] = useDayState<string | null>("rb:focus", null);
   const [queue, setQueue] = useState<string[] | null>(null);
   const [palette, setPalette] = useState(false);
-  const [adding, setAdding] = useState(false);
+  const [adding, setAdding] = useState<false | "one" | "list">(false);
   const [historyOpen, setHistoryOpen] = useState(false);
   const [home, setHome] = useState(getHome);
   const fileRef = useRef<HTMLInputElement>(null);
@@ -131,6 +131,10 @@ export function RouteBookPage() {
   const clear = () => { setFocusId(null); setFilters({ ...emptyFilters(), parked: true }); setProduct("all"); setFolder("ALL"); };
   const active = (filtersActive(filters) || !!filters.fam) || product !== "all" || folder !== "ALL";
 
+  // After a list or sheet is added: show just the new companies, so the batch
+  // can be checked and starred straight away.
+  const showNew = () => { setFocusId(null); setProduct("all"); setFolder("ALL"); setView("all"); setFilters({ ...emptyFilters(), parked: true, state: new Set(["new"]) }); };
+
   const doSaveView = async () => {
     const name = window.prompt("Name this view", filters.q || "My view");
     if (!name) return;
@@ -139,7 +143,7 @@ export function RouteBookPage() {
   };
   const applyView = (v: RbView) => {
     const saved = fromViewFilters(v.filters);
-    const allowed = ["due", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
+    const allowed = ["due", "new", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
     const status = [...saved.state, ...saved.status].find(k => allowed.includes(k));
     setFilters({ ...emptyFilters(), parked: true, q: saved.q, fam: areaOptions(allSourceRows).some(a => a.id === saved.fam) ? saved.fam : null,
       state: new Set(status && !["done", "none", "pin"].includes(status) ? [status] : []),
@@ -153,11 +157,13 @@ export function RouteBookPage() {
   };
 
   const ui: UIApi = useMemo(() => ({
-    filters, setFilters, density, editing, setEditing, jumpTo, startQueue: (ids) => { if (!ids.length) { toast("Nothing to queue from what is showing"); return; } setQueue(ids); }, openAdd: () => setAdding(true), home,
+    filters, setFilters, density, editing, setEditing, jumpTo, startQueue: (ids) => { if (!ids.length) { toast("Nothing to queue from what is showing"); return; } setQueue(ids); }, openAdd: () => setAdding("one"), home,
   }), [filters, density, editing, jumpTo, home]);
 
   const actions: PaletteAction[] = [
-    { l: "Add a company you found", k: "n", run: () => setAdding(true) },
+    { l: "Add a company you found", k: "n", run: () => setAdding("one") },
+    { l: "Add companies from a sheet or list (skips repeats)", run: () => setAdding("list") },
+    { l: "Show companies added in the last 7 days", run: showNew },
     { l: "Call queue — from what is showing", run: () => ui.startQueue(visible.map((r) => r.s.id)) },
     { l: "Export CSV of the whole book", run: exportWholeBookCSV },
     { l: "Export CSV of this view", run: () => { downloadText(`limex-view-${today()}.csv`, "﻿" + buildCSV(visible, st.index.legById), "text/csv"); } },
@@ -198,7 +204,7 @@ export function RouteBookPage() {
           </div>
           <div className="rb-head-right">
             {syncBadge}
-            <button type="button" className="wd-primary-btn" onClick={() => setAdding(true)} data-testid="rb-addbtn"><Plus size={14} /> Add company</button>
+            <button type="button" className="wd-primary-btn" onClick={() => setAdding("one")} data-testid="rb-addbtn"><Plus size={14} /> Add company</button>
             <MoreMenu label="More actions for the book">
               <button type="button" className="wd-ghost-btn" onClick={() => setPalette(true)} title="Actions (.)"><Sparkles size={13} /> All actions</button>
               <button type="button" className="wd-ghost-btn" onClick={() => setHistoryOpen((o) => !o)}><History size={13} /> Undo history</button>
@@ -224,7 +230,7 @@ export function RouteBookPage() {
           folder={folder} onFolder={setFolder} onReset={clear} active={active} shown={visible.length} total={statusValue === "offtarget" || statusValue === "transparent" ? undefined : companyCount}
           areas={areaOptions(allSourceRows)} area={filters.fam ?? ""} onArea={fam => setFilters(f => ({...f,fam:fam || null}))}
           status={statusValue} onStatus={setStatus}
-          statuses={[["all","Any visit status"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
+          statuses={[["all","Any visit status"],["new","Newly added (last 7 days)"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
 
         <div className="rb-pchips" role="group" aria-label="Find makers by product" data-testid="rb-pchips">
           <span className="rb-pchips-l">Makers for LIMEX:</span>
@@ -249,7 +255,7 @@ export function RouteBookPage() {
         <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) void restoreFromFile(f); e.target.value = ""; }} data-testid="rb-restore-input" />
         {queue && <CallQueue ids={queue} onClose={() => setQueue(null)} />}
         {palette && <Palette actions={actions} onClose={() => setPalette(false)} />}
-        {adding && <AddCompany onClose={() => setAdding(false)} />}
+        {adding && <AddCompany startWith={adding} onClose={() => setAdding(false)} onAddedMany={showNew} />}
         {historyOpen && <HistoryPanel onClose={() => setHistoryOpen(false)} />}
         <Toasts />
       </div>

@@ -261,6 +261,43 @@ test.describe("LIMEX Route Book", () => {
     await expect(page.locator("[data-testid='rb-stop']:has-text('Roadside Plast') .rb-pill-big")).toContainText("Yours");
   });
 
+  test("adding a list skips companies already in the book and repeats", async ({ page }) => {
+    await mockPortal(page);
+    const posted: { name: string }[][] = [];
+    await page.route("**/api/portal/route-book/stops/bulk", async (r) => {
+      const body = r.request().postDataJSON() as { items: { name: string; addr?: string }[] };
+      posted.push(body.items);
+      await r.fulfill({ ...ok(body.items.map((x, i) => stop(`own-b${i}`, "M1", x.name, "good", { addr: x.addr ?? "", userAdded: true, createdAt: new Date().toISOString() }))), status: 201 });
+    });
+    await page.goto("/#/admin/route-book");
+    await page.getByTestId("rb-addbtn").click();
+    await page.getByTestId("rb-add-list").click();
+    // Copied out of a sheet: a header row, a company the book already has
+    // (Alpha Polymers, with Pvt Ltd added), two new ones and a repeat.
+    await page.getByTestId("rb-add-text").fill([
+      "Name\tAddress\tPhone\tApplication",
+      "Alpha Polymers Pvt Ltd\tVatva\t\tTubs",
+      "Sanand Closures\tPlot 4, Sanand GIDC\t98250 12345\tBottle caps",
+      "Bol Blow Plast\tBol GIDC\t\tHDPE bottles",
+      "Sanand Closures LLP\tSanand\t\t",
+    ].join("\n"));
+    await expect(page.getByTestId("rb-add-sum")).toHaveText("2 new · 1 already in the book · 1 repeated in this list");
+    await page.getByTestId("rb-add-all").click();
+    await expect.poll(() => posted.flat().map((x) => x.name)).toEqual(["Sanand Closures", "Bol Blow Plast"]);
+    await expect(page.getByRole("combobox", { name: "Follow-up status" })).toHaveValue("new");
+  });
+
+  test("adding one company warns when it is already in the book", async ({ page }) => {
+    await mockPortal(page);
+    await page.goto("/#/admin/route-book");
+    await page.getByTestId("rb-addbtn").click();
+    await page.locator("[data-testid='rb-add'] input").first().fill("Beta Plast Industries");
+    await expect(page.getByTestId("rb-add-dup")).toContainText("Already in the book");
+    await expect(page.getByRole("button", { name: "Add to the book" })).toBeDisabled();
+    await page.getByLabel("It is a different company").check();
+    await expect(page.getByRole("button", { name: "Add to the book" })).toBeEnabled();
+  });
+
   test("qualifying a plant sizes the opportunity in tonnes and rupees", async ({ page }) => {
     const mock = await mockPortal(page);
     await page.goto("/#/admin/route-book");

@@ -486,3 +486,40 @@
 .rb-pchip:hover { background: var(--adm-surface-2); }
 .rb-pchip.is-on { background: var(--adm-accent-soft); border-color: var(--adm-accent); color: var(--adm-accent); }
 .rb-pchip.is-on b { color: var(--adm-accent); }
+
+/* ─── Add companies: one, or a list or sheet with repeats skipped ─── */
+.rb-add.is-list { width: min(720px, 100%); }
+.rb-add-tabs { display: flex; gap: .3rem; margin: .5rem 0 .2rem; padding: .2rem; border: 1px solid var(--rb-line); border-radius: 8px; background: var(--adm-bg); }
+.rb-add-tabs button { flex: 1; min-height: 38px; border: 0; border-radius: 6px; background: transparent; color: var(--adm-muted); font: inherit; font-size: .82rem; cursor: pointer; }
+.rb-add-tabs button[aria-selected="true"] { background: var(--adm-surface); color: var(--adm-text); box-shadow: 0 0 0 1px var(--rb-line); }
+.rb-add-help { margin: 0 0 .4rem; font-size: .74rem; line-height: 1.45; color: var(--adm-muted); }
+.rb-add-bulk textarea { min-height: 120px; font-family: var(--rb-mono); font-size: .78rem; }
+.rb-add-file { display: flex; align-items: center; gap: .5rem; margin-top: .4rem; flex-wrap: wrap; }
+.rb-add-fname { font-size: .74rem; color: var(--adm-muted); }
+.rb-add-sum { margin: .7rem 0 .35rem; font-size: .8rem; color: var(--adm-muted); }
+.rb-add-sum b { color: var(--adm-success); }
+.rb-add-preview { list-style: none; margin: 0; padding: 0; max-height: 38vh; overflow: auto; border: 1px solid var(--rb-line); border-radius: 8px; }
+.rb-add-preview li { display: flex; align-items: flex-start; gap: .55rem; padding: .45rem .6rem; border-top: 1px solid var(--rb-line); font-size: .8rem; }
+.rb-add-preview li:first-child { border-top: 0; }
+.rb-add-preview li.is-in-book, .rb-add-preview li.is-repeat { opacity: .62; }
+.rb-add-row { display: flex; flex-direction: column; gap: .1rem; min-width: 0; }
+.rb-add-row b { font-weight: 600; color: var(--adm-text); overflow-wrap: anywhere; }
+.rb-add-row small { color: var(--adm-muted); font-size: .72rem; overflow-wrap: anywhere; }
+.rb-add-tag { flex: none; min-width: 58px; text-align: center; padding: 1px 6px; border-radius: 999px; font-size: .66rem; font-weight: 700; letter-spacing: .02em; border: 1px solid var(--rb-line); color: var(--adm-muted); }
+.is-new .rb-add-tag { color: var(--adm-success); border-color: currentColor; }
+.is-in-book .rb-add-tag, .is-repeat .rb-add-tag { color: var(--adm-warning); border-color: currentColor; }
+.rb-add-dup { display: flex; flex-direction: column; gap: .45rem; margin: 0 0 .8rem; padding: .6rem .7rem; border: 1px solid var(--adm-warning); border-radius: 8px; font-size: .8rem; color: var(--adm-text); }
+.rb-add-dup i { color: var(--adm-muted); font-style: normal; }
+.rb-add-dup-acts { display: flex; align-items: center; gap: .7rem; flex-wrap: wrap; }
+.rb-add .rb-add-dup-acts label.rb-add-anyway { flex-direction: row; align-items: center; gap: .35rem; font-size: .76rem; grid-column: auto; }
+.rb-linkbtn { padding: 0; border: 0; background: none; color: var(--adm-accent); font: inherit; text-decoration: underline; cursor: pointer; }
+
+/* On a phone the product chips are one row that scrolls sideways, so the
+   companies start right under the filters instead of five rows of chips. */
+@media (max-width: 720px) {
+  .rb-pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .rb-pchips::-webkit-scrollbar { display: none; }
+  .rb-pchips-l { display: none; }
+  .rb-pchip { flex: none; white-space: nowrap; }
+  .rb-add-tabs button { min-height: 42px; }
+}
