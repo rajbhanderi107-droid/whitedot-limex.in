@@ -514,12 +514,6 @@
 .rb-add .rb-add-dup-acts label.rb-add-anyway { flex-direction: row; align-items: center; gap: .35rem; font-size: .76rem; grid-column: auto; }
 .rb-linkbtn { padding: 0; border: 0; background: none; color: var(--adm-accent); font: inherit; text-decoration: underline; cursor: pointer; }
 
-/* On a phone the product chips are one row that scrolls sideways, so the
-   companies start right under the filters instead of five rows of chips. */
 @media (max-width: 720px) {
-  .rb-pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-  .rb-pchips::-webkit-scrollbar { display: none; }
-  .rb-pchips-l { display: none; }
-  .rb-pchip { flex: none; white-space: nowrap; }
   .rb-add-tabs button { min-height: 42px; }
 }
