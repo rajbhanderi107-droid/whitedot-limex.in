@@ -64,7 +64,7 @@ WON stays at WON even if the customer is un-made, and must be corrected by hand.
 ## Constraints any proposal must respect
 
 - **Infrastructure — Hostinger VPS only.** Frontend from nginx at `/var/www/whitedot-frontend`;
-  backend in Docker behind `api.whitedotindia.in`. Never propose Render, Vercel, Railway,
+  backend in Docker behind `api.whitedotindia.in`. Never propose third-party auto-deploy services, Vercel, Railway,
   Heroku, Fly.io or a hosted Supabase backend. Standing instruction, not a preference.
 - **Company data — never invented.** No fabricated company, address, phone, or description of
   what a firm makes. Entries carry an empty `makes` and `precise: false` when the fact is not

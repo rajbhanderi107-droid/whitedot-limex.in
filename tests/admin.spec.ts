@@ -160,7 +160,7 @@ test.describe("Admin Portal End-to-End and Google Sync Dashboard Verification", 
                 key: "analytics",
                 title: "Analytics (GA4)",
                 connected: false,
-                setupHint: "Set GA4_PROPERTY_ID in Render to connect.",
+                setupHint: "Set GA4_PROPERTY_ID on the Hostinger VPS to connect.",
                 consoleUrl: "https://analytics.google.com/"
               }
             ],
@@ -246,7 +246,7 @@ test.describe("Admin Portal End-to-End and Google Sync Dashboard Verification", 
     const card2 = cards.nth(1);
     await expect(card2).toContainText("Analytics (GA4)");
     await expect(card2.locator(".adm-badge")).toContainText("Not connected");
-    await expect(card2).toContainText("Set GA4_PROPERTY_ID in Render to connect.");
+    await expect(card2).toContainText("Set GA4_PROPERTY_ID on the Hostinger VPS to connect.");
   });
 
   test("should toggle sync history timeline and trigger manual sync correctly", async ({ page }) => {

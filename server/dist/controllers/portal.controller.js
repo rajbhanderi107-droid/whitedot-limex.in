@@ -392,7 +392,7 @@ export async function getBackupStats(_req, res) {
     return sendSuccess(res, {
         tables: { users, companies, inquiries, quotes, samples, calculators: calcs, documents: docs, products, inventory, quotations, orders, campaigns, content, activityLogs: activity },
         totalRows: users + companies + inquiries + quotes + samples + calcs + docs + products + inventory + quotations + orders + campaigns + content + activity,
-        note: "Render Postgres free tier — platform snapshots not API-accessible; use JSON export below for an off-platform copy.",
+        note: "Use the JSON export below for a separate copy of the listed records.",
     });
 }
 export async function exportBackup(req, res) {

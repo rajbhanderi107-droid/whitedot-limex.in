@@ -45,7 +45,7 @@ const checks = [
     ],
   },
 ];
-// Backend (server/) + render.yaml checks removed: backend now lives in the
+// The backend now lives in the
 // separate whitedot-backend repo, deployed to the Hostinger VPS.
 
 const failures = [];

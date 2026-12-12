@@ -64,7 +64,7 @@ console.log(
   "Removed the LIMEX Assistant frontend widget + backend chat service files.\n" +
   "NOTE: also remove the `POST /chat` route, `chatSchema`, `chatLimiter`, and the\n" +
   "LLM_* env entries (server/src/routes/public.routes.ts, validators, rateLimit\n" +
-  "middleware, config/env.ts, render.yaml) — these are shared files, left untouched.",
+  "middleware, config/env.ts) — these are shared files, left untouched.",
 );
 
 rmSync(scriptPath, { force: true });

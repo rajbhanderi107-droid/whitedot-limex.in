@@ -15,7 +15,7 @@ data model — all learned the hard way. Saves you from repeating known mistakes
 - Deploy method: GitHub Actions SSH push to VPS (`appleboy/ssh-action`)
 
 **NEVER suggest, add, or reference:**
-- Render / render.com / onrender.com
+- Any automatic deployment service outside the Hostinger VPS workflow
 - Vercel
 - Railway / Heroku / Fly.io / Supabase hosted backend
 - Any cloud platform other than Hostinger VPS
