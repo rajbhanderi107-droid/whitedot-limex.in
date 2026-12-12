@@ -18,7 +18,7 @@ import {
 import type { RbView, ViewFilters } from "./types.js";
 import {
   type Filters, type Row, type SortMode, emptyFilters, filtersActive, matchStop,
-  toViewFilters, fromViewFilters, buildCSV, downloadText, today, PARKED, isRemoved, isTicked,
+  toViewFilters, fromViewFilters, buildCSV, downloadText, today, isTicked,
 } from "./logic.js";
 import { useRb, load, setPrefs, saveView, reseed, getRb, startLiveSync } from "./store.js";
 import { backupBook, exportContactsVcf, exportWholeBookCSV, getHome, restoreFromFile } from "./bookData.js";
@@ -83,12 +83,12 @@ export function RouteBookPage() {
   const deferredProduct = useDeferredValue(product);
   const visible = useMemo(() => rows.filter((r) => matchesProduct(r.s, r.m, deferredProduct) && matchStop(r.s, r.m, deferredFilters, st.index.legById[r.s.legId], areaOf(r))), [rows, deferredFilters, deferredProduct, st.index.legById]);
   const visibleByLeg = useMemo(() => { const mp = new Map<string, Row[]>(); for (const r of visible) (mp.get(r.s.legId) ?? mp.set(r.s.legId, []).get(r.s.legId)!).push(r); return mp; }, [visible]);
-  const sellable = useMemo(() => rows.filter((r) => !PARKED(r.s) && !isRemoved(r.m)), [rows]);
+  const sellable = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)), [rows]);
   const ticked = sellable.filter((r) => isTicked(r.m)).length;
   const starred = rows.filter((r) => r.m?.starred).length;
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
-  const companyCount = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)).length, [rows]);
+  const companyCount = sellable.length;
   // One-tap product chips: how many LIMEX-usable makers each product has.
   const productChoices = region === "CA" ? CANADA_PRODUCTS : PRODUCTS;
   const productCounts = useMemo(() => {
@@ -200,7 +200,11 @@ export function RouteBookPage() {
         <div className="wd-page-head rb-head">
           <div>
             <h1><RouteIcon size={20} /> Companies</h1>
-            <p>Route Book · {companyCount} companies{ticked ? `, ${ticked} visited` : ""}</p>
+            <div className="rb-coverage">
+              <span>Route Book · <b>{companyCount.toLocaleString("en-IN")}</b> companies</span>
+              <span><b>{ticked}</b> visited · {companyCount - ticked} left</span>
+              <progress aria-label="Company visits" value={ticked} max={companyCount || 1} />
+            </div>
           </div>
           <div className="rb-head-right">
             {syncBadge}
