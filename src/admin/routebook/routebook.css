@@ -486,3 +486,29 @@
 .rb-pchip:hover { background: var(--adm-surface-2); }
 .rb-pchip.is-on { background: var(--adm-accent-soft); border-color: var(--adm-accent); color: var(--adm-accent); }
 .rb-pchip.is-on b { color: var(--adm-accent); }
+
+/* Field visit summary */
+.rb-page .rb-head {
+  padding: clamp(14px, 2vw, 24px);
+  border: 1px solid var(--rb-line);
+  border-radius: 16px;
+  background: linear-gradient(115deg, var(--rb-tick-soft), transparent 75%), var(--adm-surface);
+  align-items: center;
+}
+.rb-head > div:first-child { flex: 1 1 320px; min-width: 0; }
+.rb-coverage {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  gap: 6px 14px; margin-top: 10px; max-width: 430px;
+  color: var(--adm-muted); font-size: 13px; font-variant-numeric: tabular-nums;
+}
+.rb-coverage b { color: var(--adm-text); }
+.rb-coverage progress { width: 100%; height: 6px; accent-color: var(--rb-tick); }
+.rb-coverage progress::-webkit-progress-bar { background: var(--rb-line); border-radius: 8px; }
+.rb-coverage progress::-webkit-progress-value { background: var(--rb-tick); border-radius: 8px; }
+.rb-page .rb-tabs button[aria-selected=true] { color: var(--adm-text); box-shadow: inset 0 -3px var(--rb-tick); }
+@media (max-width: 680px) {
+  .rb-head-right { width: 100%; }
+  .rb-head-right .wd-primary-btn { flex: 1; min-height: 44px; }
+  .rb-page .rb-tabs { max-width: 100%; overflow-x: auto; }
+  .rb-page .rb-tabs button { min-height: 44px; white-space: nowrap; }
+}
