@@ -65,9 +65,13 @@ export function suggestedProducts(s: RbStop): Product[] {
   // into the opaque PP sheet.
   if (/\bpp\b[^.]{0,25}\b(corrugated|fluted?|hollow)\b|corrugated pp|polypropylene (corrugated|fluted?|hollow)|\bpp (corrugated )?(boxes|box)\b/.test(t)) categories.push('pp-boxes');
   // Injection moulders of opaque PP/HDPE goods: crates, caps and closures,
-  // chairs and stools, furniture fittings, trolleys, auto and appliance parts.
-  // LIMEX fills opaque injection grades as well as blow-moulding ones.
-  if (/inject(?:ion|ed)?[ -]?mou?ld|\bcrates?\b|flip[ -]?top|\bclosures?\b|plastic (?:chairs?|furniture|stools?)|furniture fittings|caster wheels?|cylinder trolleys?|moulded (?:parts|components|goods)/.test(t)) categories.push('injection');
+  // buckets and pails, chairs and stools, furniture fittings, trolleys, auto
+  // and appliance parts, household ware. LIMEX fills opaque injection grades
+  // as well as blow-moulding ones. A toolroom or machine maker that only makes
+  // the moulds buys steel, not resin, so it never counts here.
+  const mouldMaker = /mou?lds? (?:maker|manufactur)|injection mou?lds\b|tool ?room|die ?maker|moulds? for|mou?lding machines?/.test(t)
+    && !/also (?:manufactur|mou?ld)/.test(t);
+  if (!mouldMaker && /inject(?:ion|ed)?[ -]?mou?ld|\bcrates?\b|flip[ -]?top|\bcaps?\b|\bclosures?\b|\bbuckets?\b|\bpails?\b|household (?:plastic|articles?|products?|ware)|plastic (?:chairs?|furniture|stools?)|moulded furniture|furniture fittings|caster wheels?|cylinder trolleys?|moulded (?:parts|components|goods)/.test(t)) categories.push('injection');
   return categories;
 }
 /* Transparent-only makers. LIMEX is a calcium-carbonate compound, so it comes
@@ -78,7 +82,7 @@ export function suggestedProducts(s: RbStop): Product[] {
  * profile overrules the text either way. Hidden, never deleted: the
  * "Transparent only" status shows them again with their history. */
 const CLEAR_RE = /transparent|crystal[- ]clear|see.?through|\bclear (?:plastic |pp |pet )?(?:containers?|jars?|bags?|cups?|glass(?:es)?|films?|bottles?|boxes?)|\bpet (?:bottles?|jars?|preforms?|containers?)|\bpreforms?\b|bopp (?:tapes?|films?)|cling films?|stretch films?|\bpvc films?|polycarbonate sheets?/;
-const OPAQUE_RE = /opaque|milky|white|colou?red|black|pink|blue|green|\bred\b|yellow|\bhdpe\b|\bhm\b|woven|garbage|toys?|ice.?cream|curd|carboy|jerry|printed/;
+const OPAQUE_RE = /opaque|milky|white|colou?red|black|pink|blue|green|\bred\b|yellow|\bhdpe\b|\bhm\b|woven|garbage|toys?|ice.?cream|curd|carboy|jerry|printed|\bcaps?\b|closures?|buckets?|pails?|crates?/;
 const TRANSPARENT_CACHE = new WeakMap<object, { p: string | null | undefined; v: boolean }>();
 export function isTransparentOnly(s: RbStop, m?: RbMark): boolean {
   const hit = TRANSPARENT_CACHE.get(s);
@@ -97,7 +101,8 @@ export function isTransparentOnly(s: RbStop, m?: RbMark): boolean {
 }
 /* The book keeps only LIMEX targets: companies that make one of the products
  * LIMEX can go into (the product list above — opaque and milky-white bottles,
- * jars, thin-wall containers, tubs and cups, bags, woven sacks, toys; the
+ * jars, thin-wall containers, tubs and cups, bags, woven sacks, toys,
+ * injection-moulded caps, buckets and crates; the
  * partner's three in Canada). Everything else is hidden, never deleted, and
  * the "Not a LIMEX target" status shows it again with its history. Returns
  * why a company is out, or '' when it stays.

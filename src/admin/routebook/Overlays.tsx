@@ -1,12 +1,13 @@
 /* Overlays: the call queue, the actions palette, the add-company sheet,
  * the undo history and the toasts. */
 
-import { useEffect, useMemo, useRef, useState } from "react";
-import { X, Phone, MessageCircle, MapPin, ChevronLeft, ChevronRight, Check, Search, Plus, History } from "lucide-react";
+import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
+import { X, Phone, MessageCircle, MapPin, ChevronLeft, ChevronRight, Check, Search, Plus, History, Upload } from "lucide-react";
 import type { RbStop, Outcome, NewStop } from "./types.js";
 import { FITLABEL, OUTS, addrOf, phoneOf, mapOf, waHref, telHref, isTicked, outOf, hayOf } from "./logic.js";
 import { useRb, patchMark, addStop, addStops, setPrefs } from "./store.js";
 import { useUI, toast, useToasts, dismissToast, useHistory, runHistory, clearHistory } from "./ctx.js";
+import { checkOne, checkRows, indexBook, parseSheet, phoneKey } from "./sheetImport.js";
 
 /* ─── Call queue ─── */
 
@@ -102,55 +103,124 @@ export function Palette({ actions, onClose }: { actions: PaletteAction[]; onClos
 
 /* ─── Add a company ─── */
 
-export function AddCompany({ onClose }: { onClose: () => void }) {
+export function AddCompany({ onClose, startWith = "one", onAddedMany }: { onClose: () => void; startWith?: "one" | "list"; onAddedMany?: () => void }) {
+  const st = useRb();
   const [name, setName] = useState("");
   const [addr, setAddr] = useState("");
   const [tel, setTel] = useState("");
   const [makes, setMakes] = useState("");
-  const [bulk, setBulk] = useState(false);
+  const [bulk, setBulk] = useState(startWith === "list");
   const [text, setText] = useState("");
+  const [fileName, setFileName] = useState("");
   const [busy, setBusy] = useState(false);
+  const [anyway, setAnyway] = useState(false);
   const ui = useUI();
   const first = useRef<HTMLInputElement>(null);
-  useEffect(() => { first.current?.focus(); }, []);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const area = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { (bulk ? area.current : first.current)?.focus(); }, [bulk]);
+
+  // Every company the book has ever held, so nothing is added twice.
+  const idx = useMemo(() => indexBook(st.stops, st.marks), [st.stops, st.marks]);
+  const deferredName = useDeferredValue(name), deferredTel = useDeferredValue(tel);
+  const single = useMemo(() => (deferredName.trim().length > 2 || phoneKey(deferredTel) ? checkOne({ name: deferredName, tel: deferredTel }, idx) : null), [deferredName, deferredTel, idx]);
+  useEffect(() => { setAnyway(false); }, [name, tel]);
+
+  const deferredText = useDeferredValue(text);
+  const rows = useMemo(() => parseSheet(deferredText), [deferredText]);
+  const verdicts = useMemo(() => checkRows(rows, idx), [rows, idx]);
+  const fresh = rows.filter((_, i) => verdicts[i].kind === "new");
+  const inBook = verdicts.filter((v) => v.kind === "in-book").length;
+  const repeats = verdicts.filter((v) => v.kind === "repeat").length;
+
   const saveOne = async () => {
     if (!name.trim()) { toast("A company name is needed"); return; }
+    if (single?.kind === "in-book" && !anyway) { toast(`${single.match.name} is already in the book`); return; }
     setBusy(true);
     try { const s = await addStop({ name: name.trim(), addr: addr.trim(), tel: tel.trim(), makes: makes.trim() }); toast(`${s.name} added to the book`); onClose(); ui.jumpTo(s.id); }
     catch (e) { toast(e instanceof Error ? e.message : "Could not add", undefined, "err"); }
     finally { setBusy(false); }
   };
   const saveAll = async () => {
-    const items: NewStop[] = text.split("\n").map((l) => l.trim()).filter(Boolean).map((line) => {
-      const p = line.split("|").map((x) => x.trim());
-      return { name: p[0], addr: p[1] || "", tel: p[2] || "", makes: p[3] || "" };
-    }).filter((x) => x.name);
-    if (!items.length) { toast("Paste at least one line"); return; }
+    if (!rows.length) { toast("Paste a list or choose a sheet first"); return; }
+    if (!fresh.length) { toast("Every company in this list is already in the book"); return; }
     setBusy(true);
-    try { const out = await addStops(items); toast(`${out.length} added to the book`); onClose(); if (out[0]) ui.jumpTo(out[0].id); }
+    try {
+      const items: NewStop[] = fresh.map(({ name, addr, tel, makes }) => ({ name, addr, tel, makes }));
+      const out = await addStops(items);
+      const skipped = rows.length - out.length;
+      toast(`${out.length} new ${out.length === 1 ? "company" : "companies"} added${skipped ? `, ${skipped} skipped as already in the book or repeated` : ""}`);
+      onClose();
+      onAddedMany?.();
+    }
     catch (e) { toast(e instanceof Error ? e.message : "Could not add", undefined, "err"); }
     finally { setBusy(false); }
   };
+  const readFile = async (f?: File) => {
+    if (!f) return;
+    if (f.size > 2_000_000) { toast("Choose a file under 2 MB", undefined, "err"); return; }
+    if (/\.xlsx?$/i.test(f.name)) { toast("Save the sheet as CSV first (File › Download › CSV), or copy the rows and paste them here", undefined, "err"); return; }
+    setText(await f.text()); setFileName(f.name);
+  };
+  const open = (id: string) => { onClose(); ui.jumpTo(id); };
+
   return (
     <div className="wd-modal-overlay" onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div className="wd-modal rb-add" role="dialog" aria-label="Add a company" data-testid="rb-add">
-        <div className="wd-modal-head"><h3><Plus size={15} /> Add a company you found</h3><button type="button" className="wd-modal-x" onClick={onClose} aria-label="Close"><X size={16} /></button></div>
+      <div className={`wd-modal rb-add${bulk ? " is-list" : ""}`} role="dialog" aria-label="Add a company" data-testid="rb-add">
+        <div className="wd-modal-head"><h3><Plus size={15} /> Add companies</h3><button type="button" className="wd-modal-x" onClick={onClose} aria-label="Close"><X size={16} /></button></div>
+        <div className="rb-add-tabs" role="tablist" aria-label="How to add">
+          <button type="button" role="tab" aria-selected={!bulk} onClick={() => setBulk(false)}>One company</button>
+          <button type="button" role="tab" aria-selected={bulk} onClick={() => setBulk(true)} data-testid="rb-add-list">A list or sheet</button>
+        </div>
         {!bulk ? (
-          <div className="rb-add-form">
-            <label>Company<input ref={first} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name over the gate" maxLength={200} /></label>
-            <label>Address<input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Plot, estate, city, pincode" maxLength={300} /></label>
-            <label>Phone<input value={tel} onChange={(e) => setTel(e.target.value)} inputMode="tel" placeholder="Number" maxLength={30} /></label>
-            <label>What they make<input value={makes} onChange={(e) => setMakes(e.target.value)} placeholder="Thin-wall tubs, crates, opaque bottles…" maxLength={400} /></label>
-          </div>
+          <>
+            <div className="rb-add-form">
+              <label>Company<input ref={first} value={name} onChange={(e) => setName(e.target.value)} placeholder="Name over the gate" maxLength={200} /></label>
+              <label>Address<input value={addr} onChange={(e) => setAddr(e.target.value)} placeholder="Plot, estate, city, pincode" maxLength={300} /></label>
+              <label>Phone<input value={tel} onChange={(e) => setTel(e.target.value)} inputMode="tel" placeholder="Number" maxLength={30} /></label>
+              <label>What they make<input value={makes} onChange={(e) => setMakes(e.target.value)} placeholder="Caps, buckets, ice-cream tubs, HDPE bottles…" maxLength={400} /></label>
+            </div>
+            {single?.kind === "in-book" && (
+              <div className="rb-add-dup" role="status" data-testid="rb-add-dup">
+                <span><b>Already in the book:</b> {single.match.name}{single.match.addr ? ` · ${single.match.addr}` : ""} <i>(same {single.by})</i></span>
+                <span className="rb-add-dup-acts">
+                  <button type="button" className="wd-ghost-btn" onClick={() => open(single.match.id)}>Open it</button>
+                  <label className="rb-add-anyway"><input type="checkbox" checked={anyway} onChange={(e) => setAnyway(e.target.checked)} /> It is a different company</label>
+                </span>
+              </div>
+            )}
+          </>
         ) : (
-          <label className="rb-add-bulk">One company per line: <code>Name | Address | Phone | Makes</code> — only the name is required
-            <textarea rows={6} value={text} onChange={(e) => setText(e.target.value)} placeholder="Shree Plast, Vatva GIDC, Ahmedabad | 9825000000 | opaque tubs" />
-          </label>
+          <div className="rb-add-bulk">
+            <p className="rb-add-help">Copy the rows from Google Sheets or Excel and paste them here, or choose a CSV file. A header row like <code>Name · Address · Phone · Application</code> is read automatically. Without one, the order is <code>Name | Address | Phone | Makes</code>. Companies already in the book, and rows repeated in the list, are skipped.</p>
+            <textarea ref={area} rows={6} value={text} onChange={(e) => { setText(e.target.value); setFileName(""); }} placeholder={"Company\tAddress\tPhone\tMakes\nShree Plast\tPlot 12, Sanand GIDC\t98250 00000\tHDPE bottles"} data-testid="rb-add-text" />
+            <div className="rb-add-file">
+              <button type="button" className="wd-ghost-btn" onClick={() => fileRef.current?.click()}><Upload size={13} /> Choose a CSV file</button>
+              {fileName && <span className="rb-add-fname">{fileName}</span>}
+              <input ref={fileRef} type="file" accept=".csv,.tsv,.txt,text/csv,text/plain" hidden onChange={(e) => { void readFile(e.target.files?.[0]); e.target.value = ""; }} />
+            </div>
+            {rows.length > 0 && (
+              <>
+                <p className="rb-add-sum" role="status" data-testid="rb-add-sum"><b>{fresh.length} new</b>{inBook ? ` · ${inBook} already in the book` : ""}{repeats ? ` · ${repeats} repeated in this list` : ""}</p>
+                <ul className="rb-add-preview" aria-label="What will be added">
+                  {rows.map((r, i) => {
+                    const v = verdicts[i];
+                    return <li key={`${r.line}-${i}`} className={`is-${v.kind}`}>
+                      <span className="rb-add-tag">{v.kind === "new" ? "New" : v.kind === "repeat" ? "Repeat" : "In book"}</span>
+                      <span className="rb-add-row"><b>{r.name}</b>{r.addr ? <small>{r.addr}</small> : null}
+                        {v.kind === "in-book" && <small>Matches <button type="button" className="rb-linkbtn" onClick={() => open(v.match.id)}>{v.match.name}</button> by {v.by}</small>}
+                        {v.kind === "repeat" && <small>Same as line {v.line} above</small>}
+                      </span>
+                    </li>;
+                  })}
+                </ul>
+              </>
+            )}
+          </div>
         )}
         <div className="wd-modal-actions">
-          {!bulk ? <button type="button" className="wd-primary-btn" onClick={saveOne} disabled={busy}>{busy ? "Adding…" : "Add to the book"}</button>
-            : <button type="button" className="wd-primary-btn" onClick={saveAll} disabled={busy}>{busy ? "Adding…" : "Add them all"}</button>}
-          <button type="button" className="wd-ghost-btn" onClick={() => setBulk((b) => !b)}>{bulk ? "One at a time" : "Paste a list instead"}</button>
+          {!bulk ? <button type="button" className="wd-primary-btn" onClick={saveOne} disabled={busy || (single?.kind === "in-book" && !anyway)}>{busy ? "Adding…" : "Add to the book"}</button>
+            : <button type="button" className="wd-primary-btn" onClick={saveAll} disabled={busy || !fresh.length} data-testid="rb-add-all">{busy ? "Adding…" : fresh.length ? `Add ${fresh.length} new ${fresh.length === 1 ? "company" : "companies"}` : "Add new companies"}</button>}
           <button type="button" className="wd-ghost-btn" onClick={onClose}>Cancel</button>
         </div>
       </div>
