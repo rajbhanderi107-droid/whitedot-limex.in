@@ -134,7 +134,7 @@ test.describe("LIMEX Route Book", () => {
     await expect(page.locator(".bd-book:has-text('Companies')")).toBeVisible();
     await page.locator(".wd-nav a:has-text('Companies')").first().click();
     await expect(page.getByTestId("rb-page")).toBeVisible();
-    await expect(page.locator(".rb-head p")).toContainText("4 companies");
+    await expect(page.locator(".rb-coverage")).toContainText("4 companies");
     await showWholeBook(page);
     await expect(page.getByTestId("rb-area")).toHaveCount(1);
   });
@@ -168,7 +168,7 @@ test.describe("LIMEX Route Book", () => {
     await page.route("**/api/portal/route-book/bootstrap", (r) => r.abort("connectionfailed"));
     await page.reload();
     await expect(page.getByTestId("rb-page")).toBeVisible({ timeout: 10000 });
-    await expect(page.locator(".rb-head p")).toContainText("4 companies");
+    await expect(page.locator(".rb-coverage")).toContainText("4 companies");
   });
 
   test("tick, outcome, note and undo round-trip through the API", async ({ page }) => {
