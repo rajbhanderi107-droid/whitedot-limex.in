@@ -57,7 +57,7 @@ export async function googleLogin(req, res) {
     }
     else if (typeof code === "string" && code.trim()) {
         if (!env.googleCodeOAuthEnabled) {
-            throw new AppError(501, "GOOGLE_CODE_AUTH_DISABLED", "Google code exchange requires GOOGLE_CLIENT_SECRET. Use the browser token flow or set the secret in Render.");
+            throw new AppError(501, "GOOGLE_CODE_AUTH_DISABLED", "Google code exchange requires GOOGLE_CLIENT_SECRET. Use the browser token flow or configure the secret on the Hostinger VPS.");
         }
         const tokens = await exchangeCodeForTokens(code);
         googleUser = await getGoogleUserInfo(tokens.access_token);

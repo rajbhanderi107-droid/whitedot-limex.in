@@ -324,3 +324,116 @@
 
 /* A page's action row sits clear of its subtitle (Trials). */
 :root .wd-page-head + .wd-page-actions, :root .wd-page-head .wd-page-actions { margin-top: .75rem; }
+
+/* Shared portal surfaces. Keep status colours independent of navigation. */
+:root:root {
+  --wd-action: #215746;
+  --wd-action-ink: #fff;
+  --wd-wash: #e6f0eb;
+  --wd-edge: #cdd9d1;
+}
+:root:root[data-wd-theme="dark"] {
+  --wd-action: #a3dfc4;
+  --wd-action-ink: #102e25;
+  --wd-wash: #1f372f;
+  --wd-edge: #40584e;
+}
+:root .adm .wd-sidebar {
+  background: linear-gradient(160deg,var(--wd-wash),var(--wd-mist) 45%);
+  border-right-color: var(--wd-edge);
+}
+:root .adm .wd-brand-text small, :root .adm .wd-nav-group-title { color: var(--wd-slate); }
+:root .adm .wd-nav[aria-label="LIMEX workspace"] .wd-nav-link.active,
+:root .adm .wd-primary-btn:not(:disabled), :root .bk-app .wd-primary-btn:not(:disabled),
+:root .adm-login .adm-btn-primary:not(:disabled) {
+  color: var(--wd-action-ink); background: var(--wd-action); border-color: var(--wd-action);
+  box-shadow: var(--wd-shadow);
+}
+:root .adm .wd-nav[aria-label] .wd-nav-link.active::before { display:none; }
+:root .adm .wd-nav[aria-label] .wd-nav-link.active svg { color:inherit; }
+:root .adm .wd-primary-btn:not(:disabled):hover,
+:root .adm-login .adm-btn-primary:not(:disabled):hover {
+  background: color-mix(in srgb,var(--wd-action) 90%,var(--wd-graphite));
+  box-shadow: var(--wd-lift);
+}
+:root .adm .wd-topbar, :root .wd-ep-topbar { border-bottom:1px solid var(--wd-edge); }
+:root .adm .wd-search { border-radius:12px; background:var(--wd-milk); min-height:40px; }
+:root .adm .wd-search-kbd { background:var(--wd-mist); border-color:var(--wd-edge); color:var(--wd-slate); }
+:root .adm .wd-tabbar .wd-tab.is-on { color:var(--wd-action); background:var(--wd-wash); border-radius:12px; }
+:root .adm .wd-page-head:not(.rb-head) {
+  padding-block: .35rem 1rem;
+  border-bottom:1px solid var(--wd-edge);
+}
+:root .adm .wd-page-head h1 > svg { color:var(--wd-action); background:var(--wd-wash); }
+:root .adm .wd-page-head h1 { text-wrap:balance; }
+:root .adm .wd-page-head p { line-height:1.5; max-width:75ch; }
+:root .adm .wd-page-head > *, :root .adm .wd-form-grid > * { min-width:0; }
+
+/* Today, Deals and the split list/detail views */
+:root .adm .bd-books .bd-book {
+  background:linear-gradient(135deg,var(--wd-milk) 25%,var(--tint,var(--wd-mist)));
+  border-top:3px solid var(--ink,var(--wd-edge));
+}
+:root .adm .bd-work, :root .adm .st-sec {
+  border:1px solid var(--wd-linen); background:var(--wd-milk); box-shadow:var(--wd-shadow);
+  border-radius:var(--wd-r-lg);
+}
+:root .adm .bd-work { padding:clamp(14px,2vw,24px); }
+:root .adm .st-sec h2, :root .adm .bd-work .rb-dhead h3 { color:var(--wd-action); }
+:root .adm .rb-deals-tabs { background:var(--wd-mist); border:1px solid var(--wd-edge); padding:4px; border-radius:14px; }
+:root .adm .rb-deals-tabs a { border-radius:10px; font-weight:600; }
+:root .adm .rb-deals-tabs a.is-on { color:var(--wd-action-ink); background:var(--wd-action); }
+:root .adm .rb-crow.is-selected { background:var(--wd-wash); box-shadow:inset 3px 0 var(--wd-action); }
+:root .adm .rb-row-sub { line-height:1.45; }
+:root .adm .rb-detail-head { border-bottom-color:var(--wd-edge); }
+:root .adm .rb-bempty { border:1px dashed var(--wd-edge); }
+
+/* Admin, reporting, workforce and data entry */
+:root :is(.wd-card,.wd-kpi,.wd-ep-card,.wd-ab-tablecard,.wd-ab-mapcard,.wd-rp-form,.wd-modal,.wd-palette) {
+  border:1px solid var(--wd-linen); border-radius:var(--wd-r-lg);
+  background:var(--wd-milk); color:var(--wd-graphite); box-shadow:var(--wd-shadow);
+}
+:root .adm .wd-kpi-value { font-variant-numeric:tabular-nums; letter-spacing:-.035em; }
+:root .adm .wd-kpi-label { color:var(--wd-slate); font-weight:600; }
+:root :is(.wd-modal-head,.wd-ep-card-head,.wd-modal-foot) { border-color:var(--wd-edge); }
+:root :is(.wd-rp-tablewrap,.wd-wf-table-wrap,.wd-ab-tablewrap,.wd-ep-tablewrap) {
+  max-width:100%; overflow-x:auto; border-radius:12px; scrollbar-color:var(--wd-edge) transparent;
+}
+:root :is(.adm,.wd-ep) table { font-variant-numeric:tabular-nums; }
+:root :is(.adm,.wd-ep) table thead th {
+  background:var(--wd-mist); color:var(--wd-slate); font-weight:650; letter-spacing:.04em;
+  border-bottom:1px solid var(--wd-edge); padding-block:12px;
+}
+:root :is(.adm,.wd-ep) table tbody td { border-bottom-color:var(--wd-linen); }
+@media (hover:hover) {
+  :root :is(.adm,.wd-ep) table tbody tr:not(.is-sel):hover td { background-color:var(--wd-wash); }
+  :root .adm .rb-crow:not(.is-selected):hover { background:var(--wd-mist); }
+}
+:root :is(.wd-field,.wd-form-grid,.wd-modal,.st-sec,.adm-login,.wd-ep) :is(input:not([type]),input[type=text],input[type=email],input[type=password],input[type=number],input[type=date],textarea,select):not([aria-invalid=true]):not(:disabled) {
+  border-color:var(--wd-edge); border-radius:10px; background-color:var(--wd-milk); color:var(--wd-graphite);
+}
+:root :is(.adm,.adm-login,.wd-ep,.wd-modal,.wd-palette) :is(button,a,input,select,textarea,summary):focus-visible {
+  outline:2px solid var(--wd-action); outline-offset:2px;
+}
+:root .adm-login { background:linear-gradient(140deg,var(--wd-wash),var(--wd-porcelain) 60%); }
+:root .adm-login .adm-login-card { border-top:4px solid var(--wd-action); box-shadow:var(--wd-lift); }
+@media (max-width:720px) {
+  :root .adm .bd-work .bd-tabs { margin-inline:0; padding-inline:0; }
+  :root .adm .rb-deals-tabs { overflow-x:auto; flex-wrap:nowrap; max-width:100%; }
+  :root .adm .rb-deals-tabs a { flex-shrink:0; min-height:42px; display:flex; align-items:center; justify-content:center; }
+  :root .adm :is(.wd-page-actions,.wd-modal-actions,.wd-modal-foot,.wd-ab-controls) { flex-wrap:wrap; gap:8px; }
+  :root .adm :is(.wd-page-actions,.wd-modal-foot,.wd-topbar,.bd-plan) button { min-height:44px; }
+  :root .adm .wd-form-grid { grid-template-columns:minmax(0,1fr); }
+  :root :is(.wd-field,.wd-modal,.adm-login,.wd-ep) :is(input,select,textarea) { font-size:16px; }
+}
+@media (max-width:520px) {
+  :root .adm .rb-deals-tabs {
+    display:grid; grid-template-columns:1fr 1fr 1.45fr 1fr;
+    mask-image:none; -webkit-mask-image:none;
+  }
+  :root .adm .rb-deals-tabs a { font-size:.8rem; padding:6px 2px; min-width:0; }
+  :root .adm .rb-deals-tabs a svg { display:none; }
+}
+@media (max-width:350px) {
+  :root .adm .rb-deals-tabs { grid-template-columns:1fr 1fr; }
+}

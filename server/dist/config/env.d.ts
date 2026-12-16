@@ -8,7 +8,6 @@ export declare const env: {
     readonly FRONTEND_ORIGINS: string[];
     readonly ADMIN_SEED_EMAIL: string;
     readonly ADMIN_SEED_PASSWORD: string | undefined;
-    readonly RENDER_EXTERNAL_URL: string | undefined;
     readonly GOOGLE_CLIENT_ID: string;
     readonly GOOGLE_CLIENT_SECRET: string;
     readonly SMTP_HOST: string | undefined;
