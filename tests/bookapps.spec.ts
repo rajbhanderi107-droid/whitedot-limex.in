@@ -131,7 +131,7 @@ test.describe("Standalone book apps", () => {
 
     // Still the same record: this is the portal's data, not a second copy.
     await navLink(page, "Companies").click();
-    await expect(page.locator(".rb-head p")).toContainText("1 companies");
+    await expect(page.locator(".rb-coverage")).toContainText("1 companies");
   });
 
   test("signed out, the app asks for the same portal login", async ({ page }) => {

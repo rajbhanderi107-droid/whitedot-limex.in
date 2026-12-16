@@ -46,7 +46,7 @@ const AREAS: [string, RegExp, AreaGroup][] = [
   [AHD_SOUTH, /maninagar|isanpur|ghodasar|lambha|pirana|danilimda|behrampura|jashodanagar/i, 'Ahmedabad'],
   [AHD_OLD, /kalupur|asarwa|shahibau?g|dudheshwar|madhupura|raipur|revdi bazar|mirzapur|dariyapur|relief road|gheekanta|teen darwaja/i, 'Ahmedabad'],
   ['Changodar / Moraiya', /changodar|moraiya/i, 'Ahmedabad'],
-  ['Sanand / Bol', /sanand|\bbol\b/i, 'Ahmedabad'],
+  ['Sanand / Bol', /sanand|\bbol\b|charal|iyava|virochan ?nagar|\btelav\b/i, 'Ahmedabad'],
   ['Bavla / Dholka', /bavla|dholka|bagodara/i, 'Ahmedabad'],
   ['Bakrol / Daskroi', /bakrol|daskroi/i, 'Ahmedabad'],
   ['Santej / Khatraj / Kalol', /santej|khatraj|rakanpur|kalol|chhatral|moti bhoyan|vadsar/i, 'Ahmedabad'],

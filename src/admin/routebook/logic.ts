@@ -1,5 +1,5 @@
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
-import { newFirst } from "./fresh.js";
+import { newFirst, isNewStop } from "./fresh.js";
 import { isTransparentOnly, isLimexTarget } from "./products.js";
 /* LIMEX Route Book — pure helpers. No React, no network: everything here
  * takes a stop plus its (optional) mark and answers a question about it, so
@@ -241,6 +241,7 @@ export function stateHit(k: string, s: RbStop, m?: RbMark): boolean {
     case "phone": return !!phoneOf(s, m);
     case "nophone": return !phoneOf(s, m);
     case "mine": return !!s.userAdded;
+    case "new": return isNewStop(s);
     case "dnc": return isDNC(m);
     case "merged": return isMerged(m);
     case "removed": return isRemoved(m);
