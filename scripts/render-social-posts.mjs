@@ -59,7 +59,6 @@ await new Promise((d) => srv.listen(0, '127.0.0.1', d));
 const base = `http://127.0.0.1:${srv.address().port}`;
 const uri = (f) => 'data:image/png;base64,' + readFileSync(f).toString('base64');
 const logo = readFileSync(resolve(pub, 'assets/whitedot-logo-enhanced.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
-const tbm = uri(resolve(pub, 'assets/tbm-logo.png')), limex = uri(resolve(pub, 'assets/limex-wordmark.png'));
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 /** The product's 3D model as a transparent PNG, taken from its real case-study page. */
@@ -76,14 +75,14 @@ async function shotOf(slug) {
   const s = await sharp(await pg.screenshot({ omitBackground: true, type: 'png', clip: box })).trim().png().toBuffer(); await pg.close(); return s;
 }
 
-// The four "Why LIMEX" facts. Each is a claim the site already makes
+// The four "Why additive masterbatch" facts. Each is a claim the site already makes
 // (src/god-wd/god-wd-data.ts, LimexDetail.tsx), in the same qualified wording.
 const ic = (d) => `<svg viewBox="0 0 34 34"><circle cx="17" cy="17" r="16" fill="none" stroke="#3f8f63" stroke-width="1.5"/><path d="${d}" fill="none" stroke="#3f8f63" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const facts = (p) => [
-  [ic('M10 22l4-8 4 5 3-4 3 7z'), 'Limestone-based', 'Calcium carbonate compound developed by TBM, Japan'],
+  [ic('M10 22l4-8 4 5 3-4 3 7z'), 'Limestone-based', 'Calcium carbonate based additive masterbatch'],
   [ic('M10 17h14M19 12l5 5-5 5'), 'Uses your existing line', `Processes like plastic once blended${p.parts.some((x) => x.label === 'PP') ? ' with PP' : ''}`],
   [ic('M11 23V17M17 23V11M23 23v-9'), 'Up to 80% loading', 'In selected grades, confirmed by trial'],
-  [ic('M11 17.5l4 4 8-9'), 'Backed by data', 'TBM-authorized data to support EPR claims'],
+  [ic('M11 17.5l4 4 8-9'), 'Backed by data', 'Material data to support EPR claims'],
 ];
 /** The same card on a 1080x1920 story canvas: padded, never cropped, so Instagram shows all of it. */
 export const story = async (card) => {
@@ -140,17 +139,17 @@ h1 b{font-weight:700}
 .r{text-align:right}.mat{display:flex;align-items:center;gap:22px;justify-content:flex-end;margin-top:22px}.mat img{height:22px;filter:brightness(0) invert(1);opacity:.85}.mat img.l{height:26px}.mat span{font-size:14px;letter-spacing:3px;color:#aeb3b0}
 </style></head><body>
 <div class="blob" style="width:360px;height:360px;right:-210px;top:150px"></div><div class="blob" style="width:260px;height:260px;left:-120px;top:860px;opacity:.7"></div>
-<div class="top"><div class="brand">${logo}White Dot</div><div class="auth">AUTHORIZED LIMEX PARTNER</div></div>
+<div class="top"><div class="brand">${logo}White Dot</div><div class="auth">ADDITIVE MASTERBATCH</div></div>
 <h1 class="d">Less plastic.<br><b>Same machine.</b></h1><div class="rule"></div>
 <div class="stage"></div><div class="prod"><img src="${img}"></div>
 <div class="name"><small>CASE STUDY ${p.n}</small>${p.name}</div>
 <div class="blend"><div class="lab">MATERIAL BLEND</div>
-<div class="mix">${p.parts.map((x, k) => `${k ? '<div class="plus">+</div>' : ''}<div class="part ${x.label === 'LIMEX' ? 'l' : 'o'}"><b class="d">${x.pct}<sup>%</sup></b><span>${x.label}</span>${x.label === 'LIMEX' ? '<i>Limestone compound</i>' : x.label === 'PP' ? '<i>Polypropylene</i>' : ''}</div>`).join('')}</div>
+<div class="mix">${p.parts.map((x, k) => `${k ? '<div class="plus">+</div>' : ''}<div class="part ${x.label === 'LIMEX' ? 'l' : 'o'}"><b class="d">${x.pct}<sup>%</sup></b><span>${x.label === 'LIMEX' ? 'ADDITIVE' : x.label}</span>${x.label === 'LIMEX' ? '<i>Masterbatch</i>' : x.label === 'PP' ? '<i>Polypropylene</i>' : ''}</div>`).join('')}</div>
 <div class="bar">${p.parts.map((x) => `<div class="${x.label === 'LIMEX' ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div></div>
-<div class="why"><div class="lab">WHY LIMEX</div><div class="facts">${facts(p).map((f) => `<div class="fact">${f[0]}<div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('')}</div></div>
-<div class="specs"><div><small>PROCESS</small><b>${p.proc}</b></div><div><small>APPLICATION</small><b>${p.use}</b></div><div><small>${p.parts[0].grade ? 'LIMEX GRADE' : 'MATERIAL'}</small><b>${p.parts[0].grade || 'LIMEX compound'}</b></div></div>
+<div class="why"><div class="lab">WHY ADDITIVE MASTERBATCH</div><div class="facts">${facts(p).map((f) => `<div class="fact">${f[0]}<div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('')}</div></div>
+<div class="specs"><div><small>PROCESS</small><b>${p.proc}</b></div><div><small>APPLICATION</small><b>${p.use}</b></div><div><small>${p.parts[0].grade ? 'GRADE' : 'MATERIAL'}</small><b>${p.parts[0].grade || 'Additive masterbatch'}</b></div></div>
 <div class="cta"><div><small>Samples and trial support · whitedotindia.in</small><div class="ph d">${PHONE[0]} <b>${PHONE[1]}</b></div></div>
-<div class="r"><span class="btn">Request a sample</span><div class="mat"><span>MATERIAL BY</span><img src="${tbm}"><img class="l" src="${limex}"></div></div></div>
+<div class="r"><span class="btn">Request a sample</span></div></div>
 </body></html>`;
     const c = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
     await c.setContent(html, { waitUntil: 'load' }); await c.waitForTimeout(400);
