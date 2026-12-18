@@ -96,60 +96,54 @@ const failed = [];
 for (const p of todo) {
   try {
     const img = 'data:image/png;base64,' + (await shotOf(p.slug)).toString('base64');
+    const L = p.parts.find((x) => x.label === 'LIMEX'), rest = p.parts.filter((x) => x !== L);
     const html = `<!doctype html><html><head><meta charset="utf-8"><style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{width:1080px;height:1350px;font-family:Inter,sans-serif;position:relative;overflow:hidden;background:#f7f6f2;color:#2f3231}
+body{width:1080px;height:1350px;font-family:Inter,sans-serif;position:relative;overflow:hidden;color:#1f2321;
+ background:radial-gradient(900px 700px at 78% 30%,#ffffff 0%,#f3f1ec 55%,#e9e6df 100%)}
 .d{font-family:"Inter Display",Inter}
-.blob{position:absolute;border-radius:50%;background:#e9e7e1}
-.top{position:absolute;top:60px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:center}
-.brand{display:flex;align-items:center;gap:14px;font-size:28px;font-weight:600;letter-spacing:-.3px;color:#2f3231}.brand svg{width:50px;height:50px}
-.auth{font-size:15px;letter-spacing:4px;font-weight:600;color:#6b706e;border-bottom:1px solid #b9bcb8;padding-bottom:8px}
-h1{position:absolute;top:150px;left:72px;font-size:78px;line-height:1.02;font-weight:300;letter-spacing:-3.5px;color:#2f3231}
-h1 b{font-weight:700}
-.rule{position:absolute;left:72px;top:338px;width:64px;height:3px;background:#2f3231}
-.stage{position:absolute;right:40px;top:372px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff 0%,#eceae4 70%,#e3e0d9 100%)}
-.prod{position:absolute;right:40px;top:372px;width:400px;height:400px;display:flex;align-items:center;justify-content:center}
-.prod img{max-width:320px;max-height:330px;filter:drop-shadow(0 30px 28px rgba(40,44,42,.22))}
-.name{position:absolute;left:72px;top:372px;font-size:38px;font-weight:600;letter-spacing:-.8px;color:#2f3231}
-.name small{display:block;font-size:14px;letter-spacing:4px;font-weight:600;color:#8a8f8c;margin-bottom:10px}
-.blend{position:absolute;left:72px;top:488px;width:500px}
-.blend .lab{font-size:14px;letter-spacing:4px;font-weight:600;color:#8a8f8c;margin-bottom:14px}
-.mix{display:flex;align-items:flex-start;gap:18px}
-.part b{display:block;font-size:124px;font-weight:300;letter-spacing:-5px;line-height:.9;color:#2f3231}
-.part b sup{font-size:50px;font-weight:400;letter-spacing:0;vertical-align:top;position:relative;top:10px;margin-left:3px}
-.part.l b,.part.l b sup{color:#3f8f63}
-.part.o b{color:#7d8380}
-.part span{display:block;font-size:22px;font-weight:700;letter-spacing:3px;white-space:nowrap;margin-top:14px;color:#2f3231}
-.part i{display:block;font-style:normal;font-size:18px;color:#6b706e;margin-top:5px;letter-spacing:.3px}
-.plus{font-size:60px;font-weight:200;color:#a9aeab;margin-top:22px}
-.bar{display:flex;height:10px;border-radius:999px;overflow:hidden;margin-top:26px;background:#dcdad4}
-.bar div{height:100%}.bar .l{background:#3f8f63}.bar .o{background:#c4c7c2}
-.why{position:absolute;left:72px;right:72px;top:800px}
-.why .lab{font-size:14px;letter-spacing:4px;font-weight:600;color:#8a8f8c;margin-bottom:16px}
-.facts{display:grid;grid-template-columns:1fr 1fr;gap:16px 40px}
-.fact{display:flex;gap:16px;align-items:flex-start}
-.fact svg{flex:none;width:34px;height:34px;margin-top:2px}
-.fact b{display:block;font-size:22px;font-weight:600;color:#2f3231;letter-spacing:-.2px}
-.fact span{display:block;font-size:18.5px;color:#5f6562;margin-top:3px;line-height:1.3}
-.specs{position:absolute;left:72px;right:72px;top:1004px;display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:28px;border-top:1px solid #c9ccc7;padding-top:24px}
-.specs small{display:block;font-size:14px;letter-spacing:3.5px;color:#8a8f8c;font-weight:600;margin-bottom:8px}.specs b{font-size:22px;font-weight:500;color:#2f3231;line-height:1.3}
-.cta{position:absolute;left:0;right:0;bottom:0;height:216px;background:#3a3d3c;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 72px}
-.cta small{display:block;font-size:20px;color:#c3c7c4;margin-bottom:8px;letter-spacing:.3px}.cta .ph{font-size:50px;font-weight:300;letter-spacing:-1px}.cta .ph b{font-weight:600}
-.btn{border:1.5px solid #fff;font-weight:500;font-size:23px;padding:17px 30px;border-radius:999px;letter-spacing:.3px}
-.r{text-align:right}.mat{display:flex;align-items:center;gap:22px;justify-content:flex-end;margin-top:22px}.mat img{height:22px;filter:brightness(0) invert(1);opacity:.85}.mat img.l{height:26px}.mat span{font-size:14px;letter-spacing:3px;color:#aeb3b0}
-</style></head><body>
-<div class="blob" style="width:360px;height:360px;right:-210px;top:150px"></div><div class="blob" style="width:260px;height:260px;left:-120px;top:860px;opacity:.7"></div>
-<div class="top"><div class="brand">${logo}White Dot</div><div class="auth">ADDITIVE MASTERBATCH</div></div>
-<h1 class="d">Less plastic.<br><b>Same machine.</b></h1><div class="rule"></div>
-<div class="stage"></div><div class="prod"><img src="${img}"></div>
-<div class="name"><small>CASE STUDY ${p.n}</small>${p.name}</div>
-<div class="blend"><div class="lab">MATERIAL BLEND</div>
-<div class="mix">${p.parts.map((x, k) => `${k ? '<div class="plus">+</div>' : ''}<div class="part ${x.label === 'LIMEX' ? 'l' : 'o'}"><b class="d">${x.pct}<sup>%</sup></b><span>${x.label === 'LIMEX' ? 'ADDITIVE' : x.label}</span>${x.label === 'LIMEX' ? '<i>Masterbatch</i>' : x.label === 'PP' ? '<i>Polypropylene</i>' : ''}</div>`).join('')}</div>
-<div class="bar">${p.parts.map((x) => `<div class="${x.label === 'LIMEX' ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div></div>
-<div class="why"><div class="lab">WHY ADDITIVE MASTERBATCH</div><div class="facts">${facts(p).map((f) => `<div class="fact">${f[0]}<div><b>${f[1]}</b><span>${f[2]}</span></div></div>`).join('')}</div></div>
-<div class="specs"><div><small>PROCESS</small><b>${p.proc}</b></div><div><small>APPLICATION</small><b>${p.use}</b></div><div><small>${p.parts[0].grade ? 'GRADE' : 'MATERIAL'}</small><b>${p.parts[0].grade || 'Additive masterbatch'}</b></div></div>
-<div class="cta"><div><small>Samples and trial support · whitedotindia.in</small><div class="ph d">${PHONE[0]} <b>${PHONE[1]}</b></div></div>
-<div class="r"><span class="btn">Request a sample</span></div></div>
+.grain{position:absolute;inset:0;opacity:.35;background-image:radial-gradient(rgba(0,0,0,.05) 1px,transparent 1px);background-size:6px 6px}
+.top{position:absolute;top:56px;left:72px;right:72px;display:flex;justify-content:space-between;align-items:center}
+.brand{display:flex;align-items:center;gap:14px;font-size:27px;font-weight:600;letter-spacing:-.3px}.brand svg{width:46px;height:46px}
+.pill{font-size:15px;letter-spacing:3.5px;font-weight:600;color:#2f6f4e;background:rgba(63,143,99,.1);border:1px solid rgba(63,143,99,.25);padding:11px 20px;border-radius:999px}
+.ring{position:absolute;left:520px;top:150px;width:520px;height:520px;border-radius:50%;border:1px solid rgba(47,111,78,.16)}
+.ring.b{left:560px;top:190px;width:440px;height:440px;background:radial-gradient(circle at 45% 35%,#fff 0%,#f1efe9 75%);border-color:rgba(0,0,0,.04);box-shadow:0 40px 80px -30px rgba(40,44,42,.25)}
+.prod{position:absolute;left:560px;top:190px;width:440px;height:440px;display:flex;align-items:center;justify-content:center}
+.prod img{max-width:360px;max-height:350px;filter:drop-shadow(0 34px 30px rgba(30,34,32,.28))}
+.floor{position:absolute;left:640px;top:600px;width:280px;height:34px;border-radius:50%;background:radial-gradient(closest-side,rgba(30,34,32,.18),transparent)}
+.eyebrow{font-size:15px;letter-spacing:4px;font-weight:600;color:#8a8f8c}
+.head{position:absolute;left:72px;top:176px;width:470px}
+.head h1{font-size:76px;line-height:1;font-weight:700;letter-spacing:-3px;margin:18px 0 18px;color:#1f2321}
+.head p{font-size:24px;line-height:1.35;color:#5b615e}
+.big{margin-top:44px}
+.big .num{font-size:180px;font-weight:200;letter-spacing:-10px;line-height:.85;color:#2f7d55}
+.big .num sup{font-size:70px;letter-spacing:0;font-weight:300;vertical-align:top;position:relative;top:16px;margin-left:6px}
+.big .lab{font-size:26px;font-weight:700;letter-spacing:.2px;margin-top:14px}
+.big .sub{font-size:19px;color:#6b706e;margin-top:6px}
+.blend{position:absolute;left:72px;right:72px;top:740px}
+.bar{display:flex;height:16px;border-radius:999px;overflow:hidden;background:#dcd9d2;margin:16px 0 14px}
+.bar .l{background:linear-gradient(90deg,#2f7d55,#4fa776)}.bar .o{background:#c9ccc6}
+.legend{display:flex;gap:34px;font-size:20px;color:#3a3f3c}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:10px;vertical-align:1px}
+.cards{position:absolute;left:72px;right:72px;top:880px;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:rgba(255,255,255,.75);border:1px solid rgba(0,0,0,.06);border-radius:22px;padding:24px 24px 22px;box-shadow:0 12px 30px -18px rgba(30,34,32,.25)}
+.card small{display:block;font-size:13px;letter-spacing:3px;color:#8a8f8c;font-weight:600;margin-bottom:10px}
+.card b{display:block;font-size:22px;font-weight:600;line-height:1.25;color:#1f2321}
+.why{position:absolute;left:72px;right:72px;top:1040px;display:flex;gap:30px;font-size:19px;color:#3f4441}
+.why span{display:flex;align-items:center;gap:10px}.why svg{width:24px;height:24px;flex:none}
+.cta{position:absolute;left:0;right:0;bottom:0;height:200px;background:#1f2321;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 72px}
+.cta small{display:block;font-size:19px;color:#a9b0ac;margin-bottom:8px}.cta .ph{font-size:52px;font-weight:300;letter-spacing:-1px}.cta .ph b{font-weight:600}
+.btn{background:#3f8f63;color:#fff;font-weight:600;font-size:23px;padding:20px 34px;border-radius:999px}
+</style></head><body><div class="grain"></div>
+<div class="top"><div class="brand">${logo}White Dot</div><div class="pill">CASE STUDY ${p.n}</div></div>
+<div class="ring"></div><div class="ring b"></div><div class="floor"></div><div class="prod"><img src="${img}"></div>
+<div class="head"><div class="eyebrow">LESS PLASTIC · SAME MACHINE</div><h1 class="d"${p.name.length > 14 ? ' style="font-size:62px;letter-spacing:-2.4px"' : ''}>${p.name}</h1><p>${p.use}</p>
+<div class="big"><div class="num d">${L.pct}<sup>%</sup></div><div class="lab">Additive masterbatch</div><div class="sub">replaces part of the polymer</div></div></div>
+<div class="blend"><div class="eyebrow">MATERIAL BLEND</div>
+<div class="bar">${p.parts.map((x) => `<div class="${x === L ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div>
+<div class="legend">${p.parts.map((x) => `<span><i style="background:${x === L ? '#3f8f63' : '#b9bdb7'}"></i><b>${x.pct}%</b> ${x === L ? 'Additive masterbatch' : x.label === 'PP' ? 'PP homo-polymer' : x.label}</span>`).join('')}</div></div>
+<div class="cards"><div class="card"><small>PROCESS</small><b>${p.proc}</b></div><div class="card"><small>GRADE</small><b>${L.grade || 'Additive masterbatch'}</b></div><div class="card"><small>MACHINE</small><b>Your existing line</b></div></div>
+<div class="why">${['Limestone based', 'Lower polymer use', 'Samples for trial'].map((t) => `<span>${ic('M11 17.5l4 4 8-9')}${t}</span>`).join('')}</div>
+<div class="cta"><div><small>Samples and trial support · whitedotindia.in</small><div class="ph d">${PHONE[0]} <b>${PHONE[1]}</b></div></div><span class="btn">Request a sample</span></div>
 </body></html>`;
     const c = await b.newPage({ viewport: { width: 1080, height: 1350 }, deviceScaleFactor: 1 });
     await c.setContent(html, { waitUntil: 'load' }); await c.waitForTimeout(400);
