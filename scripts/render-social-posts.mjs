@@ -137,11 +137,11 @@ body{width:1080px;height:1350px;font-family:Inter,sans-serif;position:relative;o
 <div class="top"><div class="brand">${logo}White Dot</div><div class="pill">CASE STUDY ${p.n}</div></div>
 <div class="ring"></div><div class="ring b"></div><div class="floor"></div><div class="prod"><img src="${img}"></div>
 <div class="head"><div class="eyebrow">LESS PLASTIC · SAME MACHINE</div><h1 class="d"${p.name.length > 14 ? ' style="font-size:62px;letter-spacing:-2.4px"' : ''}>${p.name}</h1><p>${p.use}</p>
-<div class="big"><div class="num d">${L.pct}<sup>%</sup></div><div class="lab">Additive masterbatch</div><div class="sub">replaces part of the polymer</div></div></div>
+<div class="big"><div class="num d">${L.pct}<sup>%</sup></div><div class="lab">Additive Masterbatch</div><div class="sub">replaces part of the polymer</div></div></div>
 <div class="blend"><div class="eyebrow">MATERIAL BLEND</div>
 <div class="bar">${p.parts.map((x) => `<div class="${x === L ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div>
-<div class="legend">${p.parts.map((x) => `<span><i style="background:${x === L ? '#3f8f63' : '#b9bdb7'}"></i><b>${x.pct}%</b> ${x === L ? 'Additive masterbatch' : x.label === 'PP' ? 'PP homo-polymer' : x.label}</span>`).join('')}</div></div>
-<div class="cards"><div class="card"><small>PROCESS</small><b>${p.proc}</b></div><div class="card"><small>GRADE</small><b>${L.grade || 'Additive masterbatch'}</b></div><div class="card"><small>MACHINE</small><b>Your existing line</b></div></div>
+<div class="legend">${p.parts.map((x) => `<span><i style="background:${x === L ? '#3f8f63' : '#b9bdb7'}"></i><b>${x.pct}%</b> ${x === L ? 'Additive Masterbatch' : x.label === 'PP' ? 'PP homo-polymer' : x.label}</span>`).join('')}</div></div>
+<div class="cards"><div class="card"><small>PROCESS</small><b>${p.proc}</b></div><div class="card"><small>GRADE</small><b>${L.grade || 'Additive Masterbatch'}</b></div><div class="card"><small>MACHINE</small><b>Your existing line</b></div></div>
 <div class="why">${['Limestone based', 'Lower polymer use', 'Samples for trial'].map((t) => `<span>${ic('M11 17.5l4 4 8-9')}${t}</span>`).join('')}</div>
 <div class="cta"><div><small>Samples and trial support · whitedotindia.in</small><div class="ph d">${PHONE[0]} <b>${PHONE[1]}</b></div></div><span class="btn">Request a sample</span></div>
 </body></html>`;
