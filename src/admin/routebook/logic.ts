@@ -1,3 +1,4 @@
+import { areaOf, areaRank, type Place } from "./areas.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
 import { newFirst, isNewStop } from "./fresh.js";
 import { isTransparentOnly, isLimexTarget } from "./products.js";
@@ -222,6 +223,7 @@ export function matchStop(s: RbStop, m: RbMark | undefined, f: Filters, leg?: Rb
     let ok = false;
     for (const k of f.extra) {
       if (k === "note") { if (noteOf(m)) ok = true; }
+      else if (k === "precise" || k === "plot") { if (stateHit(k, s, m)) ok = true; }
       else if (outOf(m) === k) ok = true;
     }
     if (!ok) return false;
@@ -305,10 +307,17 @@ export function stateCounts(rows: Row[]): Record<string, number> {
 }
 
 
-export type SortMode = "leg" | "az" | "fit" | "open";
+export type SortMode = "leg" | "near" | "az" | "fit" | "open";
 const AZ = new Intl.Collator();
-export function sortRows(rows: Row[], mode: SortMode): Row[] {
-  if (mode === "leg") return newFirst(rows);
+/** Companies you can drive to come first, nearest area first; the ones still
+ *  missing an exact address follow in the same area order. Stable. */
+export function visitOrder(rows: Row[], from?: Place): Row[] {
+  const rank = new Map(rows.map((r) => [r, (preciseOf(r.s, r.m) ? 0 : 10_000) + areaRank(areaOf(r), from)]));
+  return rows.slice().sort((a, b) => rank.get(a)! - rank.get(b)!);
+}
+export function sortRows(rows: Row[], mode: SortMode, from?: Place): Row[] {
+  if (mode === "near") return visitOrder(rows, from);
+  if (mode === "leg") return newFirst(visitOrder(rows));
   const a = rows.slice();
   if (mode === "az") a.sort((x, y) => AZ.compare(x.s.name, y.s.name));
   if (mode === "fit") a.sort((x, y) => (FITRANK[x.s.fit] ?? 9) - (FITRANK[y.s.fit] ?? 9));
