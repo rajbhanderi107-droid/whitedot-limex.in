@@ -560,7 +560,7 @@
 .sm-full { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem .6rem; font-size: .78rem; color: var(--wd-slate); }
 .sm-full progress { width: 90px; } :root .rb-page :is(.sm-full, .rp-goal) progress { height: 7px; accent-color: var(--wd-action); }
 .sm-tabs, .sm-pick { display: flex; flex-wrap: wrap; gap: .4rem; }
-.sm-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.sm-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
 :is(.sm-tabs, .sm-pick, .sm-near) :is(button, a) { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 40px; padding: .3rem .7rem; border: 1px solid var(--wd-linen); border-radius: 9px; background: var(--wd-milk); color: var(--wd-graphite); font-size: .82rem; font-weight: 600; text-decoration: none; cursor: pointer; }
 .sm-tabs button[aria-expanded="true"], .sm-pick button[aria-pressed="true"] { border-color: var(--wd-action); background: var(--wd-wash); color: var(--wd-action); }
 .sm-near { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; justify-content: flex-start; }
@@ -576,6 +576,9 @@
 .vn button[aria-pressed="true"] { background: var(--wd-rose); color: var(--wd-rose-ink); }
 .rb-here { justify-self: start; min-height: 40px; }
 .pd-pick { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; } .pd-pick label:first-child { flex: 1 1 240px; } .pd-pick .wd-primary-btn { min-height: 42px; }
+.pd-week { margin: .6rem 0; border-top: 1px solid var(--wd-linen); padding-top: .6rem; } .pd-week summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font-weight: 600; } .pd-week summary::after { content: "＋"; margin-left: auto; color: var(--wd-slate); } .pd-week[open] summary::after { content: "－"; } .pd-week li { align-items: center; } .pd-week small { display: block; color: var(--wd-slate); }
+.sm-cal { display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; font-size: .88rem; font-weight: 600; color: var(--wd-action); }
+.sm-box .rp-list { padding: 0; } .sm-box .rp-list span { overflow-wrap: anywhere; } .rp-exp { font-size: .9rem; }
 .pd-list { margin: .8rem 0 .4rem; padding-left: 1.4rem; display: grid; gap: .25rem; font-size: .9rem; }
 .rp-h { margin: 1.4rem 0 .6rem; font-size: 1.05rem; font-weight: 700; color: var(--wd-graphite); } .rp-h small { color: var(--wd-slate); font-weight: 500; }
 .rp-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; }

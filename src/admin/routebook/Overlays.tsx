@@ -4,7 +4,7 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { X, Phone, MessageCircle, MapPin, ChevronLeft, ChevronRight, Check, Search, Plus, History, Upload } from "lucide-react";
 import type { RbStop, Outcome, NewStop } from "./types.js";
-import { FITLABEL, OUTS, addrOf, phoneOf, mapOf, waHref, telHref, isTicked, outOf, hayOf } from "./logic.js";
+import { FITLABEL, OUTS, addrOf, phoneOf, mapOf, waHref, canWhatsApp, telHref, isTicked, outOf, hayOf } from "./logic.js";
 import { useRb, patchMark, addStop, addStops, setPrefs } from "./store.js";
 import { useUI, toast, useToasts, dismissToast, useHistory, runHistory, clearHistory } from "./ctx.js";
 import { checkOne, checkRows, indexBook, parseSheet, phoneKey } from "./sheetImport.js";
@@ -38,7 +38,7 @@ export function CallQueue({ ids, onClose }: { ids: string[]; onClose: () => void
         <div className="rb-pills"><i className={`rb-pill rb-fit-${s.fit}`}>{FITLABEL[s.fit]}</i>{isTicked(m) && <i className="rb-pill rb-pill-ok">already ticked</i>}</div>
         <div className="rb-qbig">
           {phone ? <a className="rb-qbtn rb-qcall" href={telHref(phone)}><Phone size={16} /> Call</a> : <span className="rb-qbtn rb-qdim"><Phone size={16} /> No number</span>}
-          {phone && <a className="rb-qbtn" href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> WhatsApp</a>}
+          {canWhatsApp(phone) && <a className="rb-qbtn" href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={16} /> WhatsApp</a>}
           <a className="rb-qbtn" href={mapOf(s, m)} target="_blank" rel="noopener noreferrer"><MapPin size={16} /> Map</a>
         </div>
         <div className="rb-outs rb-qouts">{OUTS.map(([k, l]) => <button key={k} type="button" className="rb-ochip" aria-pressed={out === k} onClick={() => setOut(k)}>{l}</button>)}</div>

@@ -2,7 +2,7 @@
  * of every day anyone worked the book — kept in the portal DB for good. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, ArrowDown, Navigation, Copy, MessageCircle, Printer, Star, MapPin, History, RefreshCw, Trash2, X } from "lucide-react";
+import { ArrowUp, ArrowDown, Navigation, Copy, MessageCircle, Printer, Star, MapPin, History, RefreshCw, Trash2, X, Shuffle } from "lucide-react";
 import type { RbEvent } from "./types.js";
 import type { Row } from "./logic.js";
 import { isStar, addrOf, mapsLinks, routeURL, dayLabel, fmtDate, rollDay, wasVisited, OUTMAP, mapOf, today } from "./logic.js";
@@ -11,6 +11,8 @@ import { rbApi } from "./api.js";
 import { useUI, toast } from "./ctx.js";
 import { ImportBook } from "./ImportBook.js";
 import { PlanMyDay } from "./PlanMyDay.js";
+import { swapFor } from "./smart.js";
+import { escHtml, printPage } from "./print.js";
 import { StopCard } from "./StopCard.js";
 
 export function useDays() {
@@ -100,18 +102,18 @@ export function DaysView({ rows }: { rows: Row[] }) {
     patchMany(plan.map((r) => ({ stopId: r.s.id, starred: false })));
     toast(`${plan.length} stars cleared`, () => patchMany(plan.map((r) => ({ stopId: r.s.id, starred: true }))));
   };
-  const printSheet = () => {
-    const esc = (v: string) => v.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c] as string));
-    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Run sheet · ${today()}</title>
-<style>body{font:14px/1.45 -apple-system,Segoe UI,Roboto,sans-serif;color:#111;margin:24px}h1{font-size:20px;margin:0 0 4px}p.sub{color:#555;margin:0 0 18px}
-ol{padding-left:22px}li{margin:0 0 12px;page-break-inside:avoid}li b{display:block}li span{display:block;color:#444}li .box{margin-top:4px;color:#222;letter-spacing:.02em}</style></head><body>
-<h1>Run sheet · ${esc(fmtDate(today()))}</h1><p class="sub">${plan.length} stops from ${esc(ui.home)}</p><ol>${plan.map((r) => {
-      const c = r.m ? [r.m.contactName, r.m.contactPhone || r.s.tel].filter(Boolean).join(" · ") : (r.s.tel || "");
-      return `<li><b>${esc(r.s.name)}</b><span>${esc(addrOf(r.s, r.m))}</span>${c ? `<span>${esc(c)}</span>` : ""}${r.m?.note ? `<span><i>${esc(r.m.note)}</i></span>` : ""}<span class="box">visited ☐ &nbsp; interested ☐ &nbsp; sample ☐</span></li>`;
-    }).join("")}</ol></body></html>`;
-    const w = window.open("", "_blank", "noopener,width=800,height=900");
-    if (!w) { toast("Allow pop-ups to print the run sheet"); return; }
-    w.document.write(html); w.document.close(); w.focus(); setTimeout(() => w.print(), 300);
+  const printSheet = () => printPage(`Run sheet · ${today()}`, `<h1>Run sheet · ${escHtml(fmtDate(today()))}</h1><p class="sub">${plan.length} stops from ${escHtml(ui.home)}</p><ol>${plan.map((r) => {
+    const c = r.m ? [r.m.contactName, r.m.contactPhone || r.s.tel].filter(Boolean).join(" · ") : (r.s.tel || "");
+    return `<li><b>${escHtml(r.s.name)}</b><span>${escHtml(addrOf(r.s, r.m))}</span>${c ? `<span>${escHtml(c)}</span>` : ""}${r.m?.note ? `<span><i>${escHtml(r.m.note)}</i></span>` : ""}<span class="box">visited ☐ &nbsp; interested ☐ &nbsp; sample ☐</span></li>`;
+  }).join("")}</ol>`);
+  /** Someone cancelled: put the next best company of the same area in their place. */
+  const swap = (r: Row) => {
+    const next = swapFor(rows, r);
+    if (!next) { toast("No other company ready to visit in that area"); return; }
+    const order = plan.map((x) => x.s.id), before = order.join(",");
+    patchMany([{ stopId: r.s.id, starred: false }, { stopId: next.s.id, starred: true }]);
+    setPrefs({ order: order.map((id) => (id === r.s.id ? next.s.id : id)).join(",") });
+    toast(`${next.s.name} takes the place of ${r.s.name}`, () => { patchMany([{ stopId: r.s.id, starred: true }, { stopId: next.s.id, starred: false }]); setPrefs({ order: before }); });
   };
 
   return (
@@ -135,6 +137,7 @@ ol{padding-left:22px}li{margin:0 0 12px;page-break-inside:avoid}li b{display:blo
                 <span className="rb-pmove">
                   <button type="button" onClick={() => move(r.s.id, -1)} disabled={i === 0} aria-label="Move up"><ArrowUp size={12} /></button>
                   <button type="button" onClick={() => move(r.s.id, 1)} disabled={i === plan.length - 1} aria-label="Move down"><ArrowDown size={12} /></button>
+                  <button type="button" onClick={() => swap(r)} aria-label={`Swap ${r.s.name} for another company nearby`} title="Swap for another company nearby"><Shuffle size={12} /></button>
                 </span>
                 <StopCard s={r.s} m={r.m} withLeg compact={ui.density === "compact"} />
               </div>

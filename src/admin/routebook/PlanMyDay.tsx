@@ -2,8 +2,8 @@
  * go into today's run, ready to navigate. */
 import { useMemo, useState } from "react";
 import { Sparkles } from "lucide-react";
-import type { Row } from "./logic.js";
-import { planAreas, planDay } from "./smart.js";
+import { dayLabel, type Row } from "./logic.js";
+import { planAreas, planDay, planWeek } from "./smart.js";
 import { patchMany, setPrefs, useRb } from "./store.js";
 import { useEase, useWord } from "../ui/ease.js";
 import { toast } from "./ctx.js";
@@ -15,6 +15,7 @@ export function PlanMyDay({ rows }: { rows: Row[] }) {
   const [picked, setPicked] = useState(""), [n, setN] = useState(ease.goal);
   const area = areas.some((a) => a.area === picked) ? picked : (areas.find((a) => a.n >= n) ?? areas[0])?.area ?? "";
   const plan = useMemo(() => (area ? planDay(rows, area, n) : []), [rows, area, n]);
+  const week = useMemo(() => planWeek(rows, n), [rows, n]);
   if (!areas.length) return null;
   const add = () => {
     const before = st.prefs.order ?? "";
@@ -34,6 +35,10 @@ export function PlanMyDay({ rows }: { rows: Row[] }) {
         <button type="button" className="wd-primary-btn" onClick={add} disabled={!plan.length}><Sparkles size={14} /> Add {plan.length} to today</button>
       </div>
       <ol className="pd-list">{plan.map((r) => <li key={r.s.id}>{r.s.name}</li>)}</ol>
+      {week.length > 1 && <details className="pd-week"><summary>Plan the next {week.length} working days</summary>
+        <ul className="rp-list">{week.map((d) => <li key={d.day}><span><b>{dayLabel(d.day)}</b> {d.area}<small> {d.rows.map((r) => r.s.name).slice(0, 3).join(", ")}{d.rows.length > 3 ? ` and ${d.rows.length - 3} more` : ""}</small></span><button type="button" className="wd-ghost-btn" onClick={() => setPicked(d.area)} aria-label={`Show ${d.area} above`}>Show</button></li>)}</ul>
+        <p className="wd-hint">A different area each day, nearest first, Sundays left out. On the day, choose the area above and add it.</p>
+      </details>}
       <p className="wd-hint">Follow-ups that are due come first, then the best matches. Change the order below if you prefer another road.</p>
     </section>
   );

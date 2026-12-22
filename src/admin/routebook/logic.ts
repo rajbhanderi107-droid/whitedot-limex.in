@@ -127,9 +127,16 @@ export function placeOf(s: RbStop, m?: RbMark): string {
   } catch { /* fall through */ }
   return [s.name, s.addr].filter(Boolean).join(", ");
 }
+/** WhatsApp needs a mobile. Landlines and the directory forwarding lines
+ *  (0804…, 0794…) only take a call. */
+export function canWhatsApp(phone: string): boolean {
+  const d = phone.replace(/\D/g, "");
+  if (d.length > 10 && !/^(0|91|091)[6-9]\d{9}$/.test(d)) return phone.trim().startsWith("+") && !d.startsWith("91");
+  return /^[6-9]\d{9}$/.test(d.slice(-10)) && !/^(804|79[2-46])/.test(d.slice(-10)) && !/^0?79\d{8}$/.test(d.length === 11 ? d : "");
+}
 export function waHref(phone: string, text?: string): string {
   const d = phone.replace(/\D/g, "");
-  const num = d.length === 10 ? "91" + d : d;
+  const num = d.length === 10 ? "91" + d : d.replace(/^0(?=[6-9]\d{9}$)/, "91");
   return `https://wa.me/${num}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 }
 export const telHref = (phone: string) => "tel:" + phone.replace(/[^\d+]/g, "");
