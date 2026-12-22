@@ -81,7 +81,7 @@ function Money({ r }: { r: Row }) {
     <div className="sm-box">
       <div className="sm-nums">{f("Plastic, tonnes a month", t, setT)}{f("Their rate, ₹ per kg", resin, setResin)}{f("LIMEX share, %", pct, setPct)}{f("LIMEX rate, ₹ per kg", limex, setLimex)}</div>
       {res ? <p className="sm-result">{res.perMonth >= 0 ? "Saves about" : "Costs about"} <b>{inr(Math.abs(res.perMonth))}</b> {res.perMonth >= 0 ? "" : "more "}a month, using {res.limexT.toFixed(2)} tonnes of LIMEX.</p>
-        : <p className="wd-hint">Fill in all four to see the result.</p>}
+        : <p className="wd-hint">Fill in all four to see the result. The share must be between 1 and 100%.</p>}
       <p className="wd-hint">By weight only. The part can get heavier, so confirm cost per piece in a trial.</p>
       {quote && <div className="sm-go">
         <a className="wd-primary-btn" href={phone ? waHref(phone, quote) : `https://wa.me/?text=${encodeURIComponent(quote)}`} target="_blank" rel="noopener noreferrer"><MessageCircle size={14} /> Quote on WhatsApp</a>

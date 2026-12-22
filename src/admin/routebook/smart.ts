@@ -4,7 +4,7 @@
  * that was never recorded is left out. */
 
 import {
-  addDays, addrOf, conOf, customerTotals, daysSince, dueReorder, fmtDate, hasProfile, isCustomer, isDNC, isDue, isLead, isMerged,
+  addDays, addrOf, conOf, customerTotals, daysSince, dueReorder, fmtDate, hasProfile, isCustomer, isDNC, isDue, isLead, isLost, isMerged,
   isRemoved, isStar, isTicked, looksPositive, noNextStep, num, openSamplesOf, ordersOf, orderMt, orderValue, outOf, phoneOf,
   pinOf, preciseOf, relDays, sampleAge, samplesOf, stageOf, stopScore, today, tonnesOf, visitOrder, type Row,
 } from "./logic.js";
@@ -100,13 +100,13 @@ export const OBJECTIONS: [string, string][] = [
 export function similarTo(row: Row, rows: Row[], take = 4): Row[] {
   const mine = new Set(categoriesOf(row.s, row.m)), area = areaOf(row);
   if (!mine.size) return [];
-  const pool = rows.filter((r) => r.s.id !== row.s.id && isLive(r) && !isTicked(r.m) && preciseOf(r.s, r.m) && categoriesOf(r.s, r.m).some((c) => mine.has(c)));
+  const pool = rows.filter((r) => r.s.id !== row.s.id && isLive(r) && !isLost(r.m) && !isTicked(r.m) && preciseOf(r.s, r.m) && categoriesOf(r.s, r.m).some((c) => mine.has(c)));
   return [...pool.filter((r) => areaOf(r) === area), ...visitOrder(pool.filter((r) => areaOf(r) !== area))].slice(0, take);
 }
 
-/** Money by weight: what they pay now against the blend. Null until every figure is known. */
+/** Money by weight: what they pay now against the blend. Null until every figure is known and possible. */
 export function saving(tonnes: number | null, pct: number, resin: number | null, limex: number | null): { limexT: number; perMonth: number } | null {
-  if (!tonnes || !resin || !limex || pct <= 0) return null;
+  if (!tonnes || !resin || !limex || tonnes < 0 || resin < 0 || limex < 0 || !(pct > 0 && pct <= 100)) return null;
   const limexT = (tonnes * pct) / 100;
   return { limexT, perMonth: limexT * 1000 * (resin - limex) };
 }
@@ -158,7 +158,7 @@ export function messageFor(kind: MsgKind, lang: Lang, r: Row, me: string): strin
 /* ── A day's round ──────────────────────────────────────────────── */
 
 export interface DayPlan { area: string; rows: Row[] }
-const canGo = (r: Row) => isLive(r) && preciseOf(r.s, r.m) && !isStar(r.m) && (!isTicked(r.m) || isDue(r.m));
+const canGo = (r: Row) => isLive(r) && !isLost(r.m) && preciseOf(r.s, r.m) && !isStar(r.m) && (!isTicked(r.m) || isDue(r.m));
 /** Areas with somewhere to go, nearest first. */
 export function planAreas(rows: Row[]): { area: string; n: number; km: number | null }[] {
   const by = new Map<string, number>();
@@ -184,7 +184,7 @@ export const quietLead = (m?: RbMark) => isLead(m) && !!m?.updatedAt && daysSinc
 export function topJobs(rows: Row[], take = 3): Row[] {
   const rank = (r: Row) => (isDue(r.m) ? 400 + Math.min(90, daysSince(r.m?.dueOn)) : chaseSample(r.m) ? 300
     : isCustomer(r.m) && dueReorder(r.m) ? 200 : quietLead(r.m) || (isLead(r.m) && noNextStep(r.m)) ? 100 : 0) + stopScore(r.s, r.m) / 1000;
-  return rows.filter((r) => r.m && !isDNC(r.m) && !isRemoved(r.m) && !isMerged(r.m)).map((r) => ({ r, n: rank(r) })).filter((x) => x.n >= 100)
+  return rows.filter((r) => r.m && !isDNC(r.m) && !isRemoved(r.m) && !isMerged(r.m) && !isLost(r.m)).map((r) => ({ r, n: rank(r) })).filter((x) => x.n >= 100)
     .sort((a, b) => b.n - a.n).slice(0, take).map((x) => x.r);
 }
 

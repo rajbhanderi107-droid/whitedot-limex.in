@@ -123,7 +123,7 @@ export function RouteBookPage() {
   // The Today page's "ready to visit" button lands here.
   useEffect(() => {
     if (!params.get("ready")) return;
-    clear(); setView("all"); setFilters({ ...emptyFilters(), parked: true, extra: new Set(["precise"]) });
+    clear(); setView("all"); setFilters({ ...emptyFilters(), parked: true, status: new Set(["none"]), extra: new Set(["precise"]) });
     const p = new URLSearchParams(params); p.delete("ready"); p.delete("q"); p.set("view", "all"); setParams(p, { replace: true });
   }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
 
