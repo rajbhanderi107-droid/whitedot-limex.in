@@ -6,12 +6,14 @@ import { sourceFolderOf } from "./sources.js";
 
 import { useMemo } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
-import { Route, Handshake, BadgeCheck, ClipboardCheck, ArrowUpRight, CalendarCheck, Search, MessageCircle, Phone, Navigation } from "lucide-react";
+import { Route, Handshake, BadgeCheck, ClipboardCheck, ArrowUpRight, CalendarCheck, Search, MessageCircle, Phone, Navigation, MapPin } from "lucide-react";
 import { BookShell, useBook } from "./BookBits.js";
 import { inRegion, useRegion } from "./region.js";
+import { isLimexTarget } from "./products.js";
+import { areaOf } from "./areas.js";
 import {
   isLead, isCustomer, isFollowUp, isDue, openSamplesOf, liveOrders, phoneOf, telHref, waHref,
-  dueLabel, dueReorder, noNextStep, addDays, today, customerTotals, fmtDate, daysSince, type Row,
+  dueLabel, dueReorder, noNextStep, addDays, today, customerTotals, fmtDate, daysSince, preciseOf, isTicked, isDNC, visitOrder, type Row,
 } from "./logic.js";
 import { patchMark, patchMany } from "./store.js";
 import { toast } from "./ctx.js";
@@ -93,8 +95,13 @@ export function BookDesk() {
   );
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
 
+  // The same count the Companies page shows: real targets, no merged copies.
+  const companies = rows.filter((r) => !r.m?.dupOf && isLimexTarget(r.s, r.m));
+  const open = useMemo(() => visitOrder(rows.filter((r) => !r.m?.dupOf && preciseOf(r.s, r.m) && !isTicked(r.m) && !isDNC(r.m) && isLimexTarget(r.s, r.m))), [rows]);
+  const ready = open.length;
+
   const books = [
-    { path: "route-book", title: "Companies", icon: Route, count: rows.filter((r) => !r.m?.dupOf).length, unit: "companies", text: "Plan your visits and keep the day's record." },
+    { path: "route-book", title: "Companies", icon: Route, count: companies.length, unit: "companies", text: "Plan your visits and keep the day's record." },
     { path: "visit-followups", title: "Visits", icon: ClipboardCheck, count: rows.filter((r) => isFollowUp(r.m)).length, unit: "visits open", text: "Everyone you called on, waiting on their next move." },
     { path: "lead-book", title: "Leads", icon: Handshake, count: rows.filter((r) => isLead(r.m)).length, unit: "live leads", text: "Follow up, track trials and win the next order." },
     { path: "customer-book", title: "Customers", icon: BadgeCheck, count: rows.filter((r) => isCustomer(r.m)).length, unit: "customers", text: "Manage orders, dispatches and customer details." },
@@ -136,16 +143,15 @@ export function BookDesk() {
 
       <div className="bd-plan">
         <button type="button" className="wd-primary-btn" onClick={planRoute} data-testid="bd-plan-route"><Navigation size={14} /> Plan today's route</button>
-        <span>Stars what is due and opens the route planner.</span>
+        <Link className="wd-ghost-btn" to="/admin/route-book?ready=1" data-testid="bd-ready"><MapPin size={14} /> {ready.toLocaleString("en-IN")} ready to visit</Link>
       </div>
-      <details className="rb-secondary"><summary>Source folders</summary><SourceFolders rows={allSourceRows} folder={folder} onChange={setFolder} /></details>
       <div className="bd-books">
         {books.map((b) => (
           <Link className="bd-book" to={`/admin/${b.path}${folder === "ALL" ? "" : `?folder=${folder}`}`} key={b.path}>
             <b.icon size={24} />
             <h2>{b.title}</h2>
             <p>{b.text}</p>
-            <div><strong>{b.count}</strong> {b.unit}<ArrowUpRight size={18} /></div>
+            <div><strong>{b.count.toLocaleString("en-IN")}</strong> {b.unit}<ArrowUpRight size={18} /></div>
           </Link>
         ))}
       </div>
@@ -199,9 +205,16 @@ export function BookDesk() {
         {!shown.length && (
           <div className="bd-empty">
             {needle ? "No companies match your search." : `No ${current.label.toLowerCase()} right now.`}
+            {!needle && filter === "due" && open.length > 0 && (
+              <div className="bd-next">
+                <b>Good time for new visits. Nearest to the office:</b>
+                {open.slice(0, 5).map((r) => <Link key={r.s.id} to={`/admin/route-book?s=${encodeURIComponent(r.s.id)}`}><span>{r.s.name}</span><small>{areaOf(r)}</small></Link>)}
+              </div>
+            )}
           </div>
         )}
       </section>
+      <details className="rb-secondary bd-sources"><summary>Source folders</summary><SourceFolders rows={allSourceRows} folder={folder} onChange={setFolder} /></details>
     </BookShell>
   );
 }

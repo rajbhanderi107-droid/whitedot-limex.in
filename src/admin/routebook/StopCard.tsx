@@ -106,12 +106,19 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
         </div>
 
         <p className="rb-addr">{addr || "Address to confirm"}</p>
+        {!precise && !compact && !removed && (
+          <div className="rb-needaddr">
+            <span><b>No exact address yet.</b> Find it on Google Maps, then save it here to make it ready to visit.</span>
+            <a className="wd-ghost-btn" href={mapOf(s, m)} target="_blank" rel="noopener noreferrer"><MapPin size={13} /> Find on Maps</a>
+            <button type="button" className="wd-ghost-btn" onClick={() => ui.setEditing(s.id)}><Pencil size={13} /> Add address</button>
+          </div>
+        )}
 
         <div className="rb-pills">
           {!hasProfile(m) && <i className={`rb-pill rb-fit-${s.fit}`} title={s.why ?? ""}>{FITLABEL[s.fit]}</i>}
           {/* "plot needed" was on three of every four cards and told the rep
               nothing to act on, so only a confirmed pin gets a label. */}
-          {precise && <i className="rb-pill rb-pill-ok">precise</i>}
+          {precise && <i className="rb-pill rb-pill-ok">Ready to visit</i>}
           {tags.filter((t) => !/plot (?:needed|not)|address needed/i.test(t.t)).slice(0, compact ? 2 : 5).map((t) => <i key={t.t} className={`rb-pill${t.c === "big" ? " rb-pill-big" : t.c === "warn" ? " rb-pill-warn" : ""}`}>{t.t}</i>)}
           {s.userAdded && <i className="rb-pill rb-pill-big">Yours{s.addedBy ? ` · ${s.addedBy.name.split(" ")[0]}` : ""}</i>}
           {m?.companyId && <Link className="rb-pill rb-pill-crm" to="/admin/companies" title="Promoted to the CRM"><Building2 size={11} /> In CRM</Link>}
@@ -183,7 +190,11 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
         {panel === "fit" && <FitProfile s={s} m={m} onClose={() => setPanel(null)} />}
         {panel === "sample" && <SamplePanel s={s} m={m} onClose={() => setPanel(null)} />}
 
-        {!compact && s.src && <p className="rb-src">{s.src}</p>}
+        {/* A map search is already the Map button; any other web source is a link, not a raw address. */}
+        {!compact && s.src && !/^https:\/\/www\.google\.com\/maps/.test(s.src) && (
+          <p className="rb-src">{/^https?:\/\/\S+$/.test(s.src)
+            ? <a href={s.src} target="_blank" rel="noopener noreferrer">Where this came from</a> : s.src}</p>
+        )}
       </div>
     </article>
   );

@@ -88,8 +88,29 @@ const RANK = new Map<string, number>([
   [CA_UNKNOWN, 199], [UNKNOWN, 999],
 ]);
 export const areaGroupOf = (area: string): AreaGroup => GROUP_OF.get(area) ?? 'Address to confirm';
-/** Drive order: Ahmedabad first, then outward; unknown places last. */
-export const areaRank = (area: string): number => RANK.get(area) ?? 998;
+/* Roughly the middle of each area, to order areas by distance. Good to a few
+ * kilometres: enough to say Changodar before Naroda, not to navigate by. */
+const CENTRE: Record<string, [number, number]> = {
+  'Kubadthal / Kuha': [23.02, 72.80], 'Kathwada / Singarva': [23.04, 72.70], Naroda: [23.08, 72.66], Odhav: [23.025, 72.665],
+  Vatva: [22.955, 72.635], Narol: [22.97, 72.595], 'Rakhial / Amraiwadi': [23.015, 72.625], [AHD_EAST]: [23.03, 72.65],
+  [AHD_SOUTH]: [22.98, 72.60], [AHD_OLD]: [23.04, 72.595], 'Changodar / Moraiya': [22.92, 72.44], 'Sanand / Bol': [23.0, 72.35],
+  'Bavla / Dholka': [22.80, 72.40], 'Bakrol / Daskroi': [22.99, 72.72], 'Santej / Khatraj / Kalol': [23.14, 72.48],
+  'Gandhinagar / Dehgam': [23.20, 72.70], [AHD_WEST]: [23.02, 72.50], 'Mehsana / Kadi / North Gujarat': [23.5, 72.4],
+  'Vadodara / Halol': [22.3, 73.2], 'Anand / Kheda': [22.6, 72.9], 'Rajkot / Morbi': [22.3, 70.8],
+  'Jamnagar / Junagadh / Surendranagar': [22.2, 70.6], Bhavnagar: [21.76, 72.15], 'Surat / South Gujarat': [21.0, 72.9],
+};
+export type Place = [lat: number, lng: number];
+/** The office, Shela: where a day's round starts unless the phone says otherwise. */
+const OFFICE: Place = [23.005, 72.465];
+/** Straight-line km from a place to the middle of an area; null when unknown. */
+export function areaKm(area: string, from: Place = OFFICE): number | null {
+  const c = CENTRE[area];
+  if (!c) return null;
+  const rad = Math.PI / 180, x = (c[1] - from[1]) * rad * Math.cos(((c[0] + from[0]) / 2) * rad), y = (c[0] - from[0]) * rad;
+  return Math.hypot(x, y) * 6371;
+}
+/** Drive order: nearest area first, then places with no known distance. */
+export const areaRank = (area: string, from?: Place): number => areaKm(area, from) ?? 2000 + (RANK.get(area) ?? 998);
 
 function areaFromAddress(address: string): string {
   const hit = AREAS.find(([, pattern]) => pattern.test(address))?.[0];

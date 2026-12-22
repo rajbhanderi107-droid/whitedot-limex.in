@@ -13,12 +13,12 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { useSearchParams } from "react-router-dom";
 import { readDay, setCodec, useDayState, writeDay } from "../lib/dayState.js";
 import {
-  Plus, Sparkles, Route as RouteIcon, History, CloudOff, Cloud, CloudUpload, AlertTriangle,
+  Plus, Sparkles, Bookmark, Route as RouteIcon, History, CloudOff, Cloud, CloudUpload, AlertTriangle,
 } from "lucide-react";
 import type { RbView, ViewFilters } from "./types.js";
 import {
   type Filters, type Row, type SortMode, emptyFilters, filtersActive, matchStop,
-  toViewFilters, fromViewFilters, buildCSV, downloadText, today, isTicked,
+  toViewFilters, fromViewFilters, buildCSV, downloadText, today, isTicked, preciseOf,
 } from "./logic.js";
 import { useRb, load, setPrefs, saveView, reseed, getRb, startLiveSync } from "./store.js";
 import { backupBook, exportContactsVcf, exportWholeBookCSV, getHome, restoreFromFile } from "./bookData.js";
@@ -67,7 +67,8 @@ export function RouteBookPage() {
   useEffect(() => { const on = (e: Event) => setHome((e as CustomEvent<string>).detail); window.addEventListener("wd:home", on); return () => window.removeEventListener("wd:home", on); }, []);
   useEffect(() => { const p = new URLSearchParams(params); p.set("view", view); if (filters.q) p.set("q", filters.q); else p.delete("q"); setParams(p, { replace: true }); }, [view, filters.q]); // eslint-disable-line react-hooks/exhaustive-deps
   const changeView = (v: View) => { setView(v); setFocusId(null); setPrefs({ view: v }); if(v === "plan" || v === "pipe") { setProduct("all"); setFilters({ ...emptyFilters(), parked: true }); } };
-  const changeSort = (m: SortMode) => { setSort(m); setPrefs({ sort: m }); };
+  // "Nearest to me" depends on where the phone is now, so it is never saved.
+  const changeSort = (m: SortMode) => { setSort(m); if (m !== "near") setPrefs({ sort: m }); };
 
   // Rows and indexes
   const [region] = useRegion();
@@ -86,6 +87,11 @@ export function RouteBookPage() {
   const sellable = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)), [rows]);
   const ticked = sellable.filter((r) => isTicked(r.m)).length;
   const starred = rows.filter((r) => r.m?.starred).length;
+  // Most of the register has only a town, so say which companies can be
+  // driven to today and which still need an address.
+  const readyCount = useMemo(() => sellable.filter((r) => preciseOf(r.s, r.m)).length, [sellable]);
+  const readiness = filters.extra.has("precise") ? "precise" : filters.extra.has("plot") ? "plot" : "";
+  const setReadiness = (k: string) => { setFocusId(null); setFilters((f) => ({ ...f, extra: new Set(k ? [k] : []) })); };
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
   const companyCount = sellable.length;
@@ -111,6 +117,13 @@ export function RouteBookPage() {
     window.setTimeout(() => { const el = document.getElementById(`rb-${stopId}`); el?.scrollIntoView({ block: "center", behavior: "smooth" }); el?.classList.add("is-flash"); window.setTimeout(() => el?.classList.remove("is-flash"), 1600); }, 60);
   }, []);
   useEffect(() => { const s = params.get("s"); if (s && st.status === "ready") { jumpTo(s); const p = new URLSearchParams(params); p.delete("s"); setParams(p, { replace: true }); } }, [params, st.status, jumpTo, setParams]);
+
+  // The Today page's "ready to visit" button lands here.
+  useEffect(() => {
+    if (!params.get("ready")) return;
+    clear(); setView("all"); setFilters({ ...emptyFilters(), parked: true, extra: new Set(["precise"]) });
+    const p = new URLSearchParams(params); p.delete("ready"); p.delete("q"); p.set("view", "all"); setParams(p, { replace: true });
+  }, [params]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Keys: "/" focuses search, Esc closes things
   useEffect(() => {
@@ -146,6 +159,7 @@ export function RouteBookPage() {
     const allowed = ["due", "new", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
     const status = [...saved.state, ...saved.status].find(k => allowed.includes(k));
     setFilters({ ...emptyFilters(), parked: true, q: saved.q, fam: areaOptions(allSourceRows).some(a => a.id === saved.fam) ? saved.fam : null,
+      extra: new Set([...saved.extra].filter((k) => k === "precise" || k === "plot")),
       state: new Set(status && !["done", "none", "pin"].includes(status) ? [status] : []),
       status: new Set(status && ["done", "none", "pin"].includes(status) ? [status] : []) });
     setProduct(v.filters.product ?? "all"); setFolder("ALL");
@@ -201,8 +215,8 @@ export function RouteBookPage() {
           <div>
             <h1><RouteIcon size={20} /> Companies</h1>
             <div className="rb-coverage">
-              <span>Route Book · <b>{companyCount.toLocaleString("en-IN")}</b> companies</span>
-              <span><b>{ticked}</b> visited · {companyCount - ticked} left</span>
+              <span><b>{companyCount.toLocaleString("en-IN")}</b> companies</span>
+              <span><b>{ticked.toLocaleString("en-IN")}</b> visited · {(companyCount - ticked).toLocaleString("en-IN")} left</span>
               <progress aria-label="Company visits" value={ticked} max={companyCount || 1} />
             </div>
           </div>
@@ -212,6 +226,8 @@ export function RouteBookPage() {
             <MoreMenu label="More actions for the book">
               <button type="button" className="wd-ghost-btn" onClick={() => setPalette(true)} title="Actions (.)"><Sparkles size={13} /> All actions</button>
               <button type="button" className="wd-ghost-btn" onClick={() => setHistoryOpen((o) => !o)}><History size={13} /> Undo history</button>
+              <button type="button" className="wd-ghost-btn" onClick={() => void doSaveView()}><Bookmark size={13} /> Save these filters</button>
+              {st.views.map((v) => <button key={v.id} type="button" className="wd-ghost-btn" onClick={() => applyView(v)}><Bookmark size={13} /> {v.name}</button>)}
             </MoreMenu>
           </div>
         </div>
@@ -221,13 +237,6 @@ export function RouteBookPage() {
           <div className="rb-tabs" role="tablist">
             {VIEWS.map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => changeView(v)} data-testid={`rb-tab-${v}`}>{l}{v === "plan" && starred ? <span className="rb-tabn">{starred}</span> : null}</button>)}
           </div>
-          <div className="rb-toolbar-end">
-            <select className="rb-views" aria-label="Saved views" value="" onChange={(e) => { const v = e.target.value; if (v === "__save") void doSaveView(); else { const found = st.views.find((x) => x.id === v); if (found) applyView(found); } }}>
-              <option value="">Views{st.views.length ? ` (${st.views.length})` : ""}</option>
-              {st.views.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
-              <option value="__save">Save current filters as a view…</option>
-            </select>
-          </div>
         </div>
         <CompanyFilters rows={rows} product={product} onProduct={setProduct} q={filters.q}
           onSearch={q => setFilters(f => ({...f,q}))} searchRef={searchRef} searchTestId="rb-search"
@@ -236,15 +245,21 @@ export function RouteBookPage() {
           status={statusValue} onStatus={setStatus}
           statuses={[["all","Any visit status"],["new","Newly added (last 7 days)"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
 
-        <div className="rb-pchips" role="group" aria-label="Find makers by product" data-testid="rb-pchips">
-          <span className="rb-pchips-l">Makers for LIMEX:</span>
-          {productChoices.map(([id, label]) => {
-            const on = chosenProducts.includes(id);
-            return <button key={id} type="button" className={`rb-pchip${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => toggleProduct(id)}>
-              {label} <b>{productCounts.get(id) ?? 0}</b>
-            </button>;
-          })}
-        </div>
+        {(view === "all" || view === "route") && <>
+          <div className="rb-ready" role="group" aria-label="Can you visit it?" data-testid="rb-ready">
+            {([["", "All", companyCount], ["precise", "Ready to visit", readyCount], ["plot", "Address needed", companyCount - readyCount]] as const).map(([k, label, n]) => (
+              <button key={k || "all"} type="button" aria-pressed={readiness === k} onClick={() => setReadiness(k)}>{label} <b>{n.toLocaleString("en-IN")}</b></button>
+            ))}
+          </div>
+          <div className="rb-pchips" role="group" aria-label="Find makers by product" data-testid="rb-pchips">
+            {productChoices.map(([id, label]) => {
+              const on = chosenProducts.includes(id);
+              return <button key={id} type="button" className={`rb-pchip${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => toggleProduct(id)}>
+                {label} <b>{productCounts.get(id) ?? 0}</b>
+              </button>;
+            })}
+          </div>
+        </>}
 
         <div className="rb-simple-layout">
           <main className="rb-main">

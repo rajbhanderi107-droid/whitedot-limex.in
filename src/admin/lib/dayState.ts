@@ -95,12 +95,13 @@ export function KeepPlace({ home }: { home: (path: string) => boolean }) {
   const here = loc.pathname + loc.search;
   const restored = useRef(false);
 
-  // Reopened on the start page: go back to where you were.
+  // Reopened on the start page: go back to where you were. An address that
+  // already carries a query (a refresh, a link) says where it wants to be.
   useEffect(() => {
     if (restored.current) return;
     restored.current = true;
     const place = readDay<string>(PLACE);
-    if (place && place !== here && home(loc.pathname)) navigate(place, { replace: true });
+    if (place && place !== here && !loc.search && home(loc.pathname)) navigate(place, { replace: true });
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => { writeDay(PLACE, here); }, [here]);
