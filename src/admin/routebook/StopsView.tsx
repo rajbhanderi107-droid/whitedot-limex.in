@@ -2,7 +2,8 @@
  * a panel beside it (a sheet over the list on a phone). Sorting, the call
  * queue, starring and export sit in one small toolbar above the list. */
 
-import { useCallback, useEffect, useMemo } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import type { Place } from "./areas.js";
 import { useDayState } from "../lib/dayState.js";
 import { Star, Download, Phone, ListChecks, X, MousePointerClick } from "lucide-react";
 import type { Row, SortMode } from "./logic.js";
@@ -20,7 +21,17 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
   // How far down the list you loaded and the open company stay for the day.
   const [limit, setLimit] = useDayState("rb:limit", PAGE);
   const [openId, setOpenId] = useDayState<string | null>("rb:open", null);
-  const sorted = useMemo(() => sortRows(rows, sort), [rows, sort]);
+  const [here, setHere] = useState<Place>();
+  const sorted = useMemo(() => sortRows(rows, sort, here), [rows, sort, here]);
+  const chooseSort = (m: SortMode) => {
+    if (m !== "near") { setSort(m); return; }
+    if (!navigator.geolocation) { toast("This device cannot share its location", undefined, "err"); return; }
+    navigator.geolocation.getCurrentPosition(
+      (p) => { setHere([p.coords.latitude, p.coords.longitude]); setSort("near"); toast("Nearest areas first"); },
+      () => toast("Allow location for this site to sort by nearest", undefined, "err"),
+      { timeout: 10_000, maximumAge: 300_000 },
+    );
+  };
   const toggleOpen = useCallback((id: string) => setOpenId((cur) => (cur === id ? null : id)), []);
   const shown = sorted.slice(0, limit);
   const open = openId ? st.index.stopById[openId] : undefined;
@@ -48,8 +59,9 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
     <div className={`rb-flat rb-split${open ? " has-open" : ""}`}>
       <div className="rb-flat-tools">
         <label className="rb-sort">Sort
-          <select value={sort} onChange={(e) => setSort(e.target.value as SortMode)}>
-            <option value="leg">by area / route</option>
+          <select value={sort} onChange={(e) => chooseSort(e.target.value as SortMode)}>
+            <option value="leg">nearest to office</option>
+            <option value="near">nearest to me</option>
             <option value="az">A–Z</option>
             <option value="fit">best fit first</option>
             <option value="open">not visited first</option>

@@ -9,11 +9,11 @@
 import { memo, useMemo, useState } from "react";
 import { ChevronRight, Navigation, StickyNote, Check, MapPin } from "lucide-react";
 import type { Row } from "./logic.js";
-import { PARKED, isTicked, routeURL, filtersActive } from "./logic.js";
+import { PARKED, isTicked, routeURL, filtersActive, preciseOf, visitOrder } from "./logic.js";
 import { useRb, patchMany } from "./store.js";
 import { useUI, toast } from "./ctx.js";
 import { StopCard } from "./StopCard.js";
-import { AREA_GROUPS, areaGroupOf, areaOf, areaRank } from "./areas.js";
+import { AREA_GROUPS, areaGroupOf, areaKm, areaOf, areaRank } from "./areas.js";
 import { newFirst } from "./fresh.js";
 
 const PAGE = 40;
@@ -37,8 +37,11 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
   const sellable = rows.filter((r) => !PARKED(r.s));
   const allTicked = sellable.length > 0 && sellable.every((r) => isTicked(r.m));
   const openNow = visible.filter((r) => !isTicked(r.m));
+  const ready = visible.filter((r) => preciseOf(r.s, r.m)).length;
+  // Only stops with an exact address can be driven to.
+  const drivable = openNow.filter((r) => preciseOf(r.s, r.m));
   // Navigate the first stops still to visit; Maps takes a limited number.
-  const nav = openNow.length ? routeURL(openNow, ui.home) : "";
+  const nav = drivable.length ? routeURL(drivable, ui.home) : "";
   // Notes left on the old legs still matter at the gate; show them here.
   const notes = useMemo(() => {
     const ids = [...new Set(rows.map((r) => r.s.legId))];
@@ -65,6 +68,8 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
           <MapPin size={14} aria-hidden="true" />
           <span className="rb-leg-name">{area}</span>
           {notes.length > 0 && !open && <i className="rb-pill"><StickyNote size={10} /> {notes.length === 1 ? "note" : `${notes.length} notes`}</i>}
+          {areaKm(area) !== null && <span className="rb-leg-km" title="Straight-line distance from the Shela office">~{Math.round(areaKm(area)!)} km</span>}
+          <span className="rb-leg-ready">{ready} ready</span>
           <span className="rb-leg-n">{active ? `${visible.length}/${rows.length}` : `${done}/${rows.length} visited`}</span>
         </button>
         <span className="rb-bar"><i style={{ width: `${rows.length ? (done / rows.length) * 100 : 0}%` }} /></span>
@@ -74,7 +79,7 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
           {visible.length > 0 && <div className="rb-leg-tools">
             {nav && (
               <a className="wd-primary-btn rb-nav" href={nav} target="_blank" rel="noopener noreferrer">
-                <Navigation size={13} /> Route the next {Math.min(openNow.length, 10)} not visited
+                <Navigation size={13} /> Route the next {Math.min(drivable.length, 10)} not visited
               </a>
             )}
             <button type="button" className="wd-ghost-btn" onClick={tickAll} title="Tick every company showing in this area"><Check size={13} /> Tick all showing</button>
@@ -109,7 +114,7 @@ interface Props {
 const byArea = (list: Row[]) => {
   const mp = new Map<string, Row[]>();
   for (const r of list) { const a = areaOf(r); (mp.get(a) ?? mp.set(a, []).get(a)!).push(r); }
-  for (const [a, v] of mp) mp.set(a, newFirst(v));
+  for (const [a, v] of mp) mp.set(a, newFirst(visitOrder(v)));
   return mp;
 };
 

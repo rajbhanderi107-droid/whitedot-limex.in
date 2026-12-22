@@ -1,7 +1,7 @@
 import { test, expect, type Page } from "@playwright/test";
 import { clusters, legSuggestions, type Row } from "../src/admin/routebook/logic.js";
 import { blankProductProfile, categoriesOf, productProfile, reviewState } from "../src/admin/routebook/products.js";
-import { areaOf } from "../src/admin/routebook/areas.js";
+import { areaOf, areaRank } from "../src/admin/routebook/areas.js";
 import { parseSheet, checkRows, indexBook } from "../src/admin/routebook/sheetImport.js";
 
 /* LIMEX Route Book — runs against a mocked /api/portal/route-book so it
@@ -127,6 +127,55 @@ test.describe("LIMEX Route Book", () => {
       await expect(rows.first().locator(".rb-new")).toHaveText("New");
       await expect(page.locator(".rb-new")).toHaveCount(1);
     } finally { bootstrap.stops = saved; }
+  });
+
+  test("on a phone, tapping a company opens its card on the screen", async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await mockPortal(page);
+    await page.goto("/#/admin/route-book");
+    await page.getByRole("button", { name: "Open Beta Plast", exact: true }).click();
+    const sheet = page.locator(".rb-detail");
+    await expect(sheet).toBeInViewport({ ratio: 0.9 });
+    await expect(sheet.getByRole("heading", { name: "Beta Plast" })).toBeInViewport();
+  });
+
+  test("ready-to-visit split: vague addresses are marked, filtered and come last", async ({ page }) => {
+    const saved = bootstrap.stops;
+    bootstrap.stops = saved.map((x) => ({ ...x, precise: x.id !== "N1-alpha" }));
+    try {
+      await mockPortal(page);
+      await page.goto("/#/admin/dashboard");
+      // Today and Companies agree on the count.
+      await expect(page.locator(".bd-book:has-text('Companies') strong")).toHaveText("4");
+      await page.getByTestId("bd-ready").click();
+      await expect(page.getByTestId("rb-row")).toHaveCount(3);
+      const ready = page.getByTestId("rb-ready");
+      await ready.getByRole("button", { name: /^Address needed/ }).click();
+      await expect(page.getByTestId("rb-row")).toHaveCount(1);
+      await expect(page.getByTestId("rb-row")).toContainText("Address needed");
+      await ready.getByRole("button", { name: /^All/ }).click();
+      await expect(page.getByTestId("rb-row").last()).toContainText("Alpha Polymers");
+      await page.getByRole("button", { name: "Open Alpha Polymers" }).click();
+      await page.getByRole("button", { name: "Add address" }).click();
+      await expect(page.getByTestId("rb-editor")).toBeVisible();
+    } finally { bootstrap.stops = saved; }
+  });
+
+  test("areas run nearest first, from the office or from where the phone is", () => {
+    expect(areaRank("Sanand / Bol")).toBeLessThan(areaRank("Naroda"));
+    const naroda: [number, number] = [23.08, 72.66];
+    expect(areaRank("Naroda", naroda)).toBeLessThan(areaRank("Sanand / Bol", naroda));
+    expect(areaRank("Other / address needs checking")).toBeGreaterThan(areaRank("Surat / South Gujarat"));
+  });
+
+  test("a page that fails keeps the menu and can be left", async ({ page }) => {
+    await mockPortal(page);
+    await page.route("**/api/portal/trial-book**", (r) => r.fulfill(ok([])));
+    await page.route("**/trial**", (r) => r.request().url().includes("/api/") ? r.fulfill(ok([])) : r.continue());
+    await page.goto("/#/admin/trial-book");
+    await expect(page.getByTestId("page-failed")).toBeVisible();
+    await page.locator(".wd-nav a:has-text('Companies')").first().click();
+    await expect(page.getByTestId("rb-page")).toBeVisible();
   });
 
   test("appears in the clean workspace and loads the book", async ({ page }) => {
@@ -374,12 +423,14 @@ test.describe("LIMEX Route Book", () => {
       return [...page_.querySelectorAll("*")]
         .filter((el) => {
           const r = el.getBoundingClientRect();
-          return r.width > 0 && (r.right > vw + 1 || r.left < -1);
+          // These two are one-line strips that slide inside their own box.
+          return r.width > 0 && !el.closest(".rb-pchips, .rb-flat-tools") && (r.right > vw + 1 || r.left < -1);
         })
         .slice(0, 5)
         .map((el) => `${el.tagName}.${el.className}`);
     });
     expect(overflowing).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
 
     // The old filter rail is gone; the shared panel is always on screen.
     await expect(page.getByTestId("company-filters")).toBeVisible();

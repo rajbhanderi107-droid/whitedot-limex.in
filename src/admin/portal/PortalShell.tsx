@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { useBrandLogo } from "../../useBrandLogo";
 import { NotificationBell } from "../components/NotificationBell";
+import { PageErrorBoundary } from "../components/PageErrorBoundary.js";
 import { KeyboardShortcuts } from "../components/KeyboardShortcuts";
 import { MODULE_GROUPS } from "./modules.js";
 import { CommandPalette } from "./CommandPalette.js";
@@ -147,7 +148,7 @@ export function PortalShell({ user, onLogout }: Props) {
         )}
 
         <main className="adm-main wd-main">
-          <Outlet />
+          <PageErrorBoundary key={pathname}><Outlet /></PageErrorBoundary>
         </main>
 
         {/* Phone: the books one thumb away; everything else under More. */}
