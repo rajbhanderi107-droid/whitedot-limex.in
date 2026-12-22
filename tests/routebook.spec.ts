@@ -160,6 +160,29 @@ test.describe("LIMEX Route Book", () => {
     } finally { bootstrap.stops = saved; }
   });
 
+  test("plan my day, the company helper, the report and the menu language", async ({ page }) => {
+    await mockPortal(page);
+    await page.goto("/#/admin/route-book?view=plan");
+    const plan = page.getByTestId("plan-my-day");
+    await plan.getByRole("button", { name: /^Add \d+ to today/ }).click();
+    await expect(page.getByTestId("rb-tab-plan")).toContainText("4");
+    await page.getByTestId("rb-tab-all").click();
+    await page.getByRole("button", { name: "Open Beta Plast", exact: true }).click();
+    const helper = page.getByTestId("sm-panel");
+    await expect(helper).toContainText("Visit the factory");
+    await helper.getByRole("button", { name: "Message" }).click();
+    await helper.getByRole("button", { name: "ગુજરાતી" }).click();
+    await expect(helper.getByLabel("Message text")).toHaveValue(/નમસ્તે/);
+    await expect(helper.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919825000000\?text=/);
+    await page.goto("/#/admin/report");
+    await expect(page.getByTestId("report-page")).toContainText("Companies visited");
+    await page.goto("/#/admin/book-settings");
+    await page.getByRole("group", { name: "Menu language" }).getByRole("button", { name: "हिन्दी" }).click();
+    await expect(page.getByRole("link", { name: "कंपनियाँ" }).first()).toBeVisible();
+    await page.getByRole("link", { name: "Open", exact: true }).click();
+    await expect(page.getByTestId("ideas-page")).toContainText("Most useful");
+  });
+
   test("areas run nearest first, from the office or from where the phone is", () => {
     expect(areaRank("Sanand / Bol")).toBeLessThan(areaRank("Naroda"));
     const naroda: [number, number] = [23.08, 72.66];
@@ -530,7 +553,7 @@ test('clean desk filters real tasks, hides removed companies, and links to the c
   // Three books — Today, Companies, Deals (Visits, Leads, Customers and Trials
   // behind one strip) — named, not just counted, so a wrong link cannot pass.
   await expect(page.locator('.adm-drawer .wd-nav a')).toHaveText([
-    'Today', 'Companies', 'Deals', 'Settings',
+    'Today', 'Companies', 'Deals', 'Report', 'Settings',
   ]);
   await expect(page.locator('.adm-drawer .wd-nav')).not.toContainText('AI Brain');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
