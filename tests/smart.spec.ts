@@ -20,6 +20,7 @@ test.describe("company helpers", () => {
     expect(saving(100, 30, null, 70)).toBeNull();
     expect(saving(100, 30, 100, 70)).toEqual({ limexT: 30, perMonth: 900000 });
     expect(saving(100, 30, 60, 70)!.perMonth).toBeLessThan(0);
+    for (const bad of [[10, 300, 100, 70], [-10, 30, 100, 70], [10, 30, -5, 70], [10, 30, 100, -1], [10, 0, 100, 70]]) expect(saving(bad[0], bad[1], bad[2], bad[3])).toBeNull();
   });
   test("messages fill every blank in all three languages", () => {
     for (const l of ["en", "hi", "gu"] as const) for (const k of ["intro", "thanks", "sample", "location", "order"] as const) {
@@ -28,7 +29,7 @@ test.describe("company helpers", () => {
     }
   });
   test("plan my day keeps to one area, due first, and skips what cannot be visited", () => {
-    const rows = [row("a"), row("b", {}, { dueOn: "2020-01-01", ticked: true }), row("c", { precise: false }), row("d", { addr: "Naroda, Ahmedabad" }), row("e", {}, { ticked: true }), row("f", {}, { dnc: true })];
+    const rows = [row("a"), row("b", {}, { dueOn: "2020-01-01", ticked: true }), row("c", { precise: false }), row("d", { addr: "Naroda, Ahmedabad" }), row("e", {}, { ticked: true }), row("f", {}, { dnc: true }), row("g", {}, { dueOn: "2020-01-01", stage: "LOST" })];
     expect(planDay(rows, "Vatva").map((r) => r.s.id)).toEqual(["b", "a"]);
     expect(topJobs(rows).map((r) => r.s.id)).toEqual(["b"]);
   });

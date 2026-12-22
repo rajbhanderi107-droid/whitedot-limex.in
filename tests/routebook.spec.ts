@@ -142,12 +142,15 @@ test.describe("LIMEX Route Book", () => {
     const saved = bootstrap.stops;
     bootstrap.stops = saved.map((x) => ({ ...x, precise: x.id !== "N1-alpha" }));
     try {
-      await mockPortal(page);
+      const mock = await mockPortal(page);
+      mock.marks.set("N1-beta", { stopId: "N1-beta", ticked: true, tickedOn: "2026-09-01" });
       await page.goto("/#/admin/dashboard");
       // Today and Companies agree on the count.
       await expect(page.locator(".bd-book:has-text('Companies') strong")).toHaveText("4");
+      await expect(page.getByTestId("bd-ready")).toContainText("2 ready");
       await page.getByTestId("bd-ready").click();
-      await expect(page.getByTestId("rb-row")).toHaveCount(3);
+      await expect(page.getByTestId("rb-row")).toHaveCount(2); // the visited one is left out, as counted
+      await page.getByTestId("rb-clear").click();
       const ready = page.getByTestId("rb-ready");
       await ready.getByRole("button", { name: /^Address needed/ }).click();
       await expect(page.getByTestId("rb-row")).toHaveCount(1);
@@ -188,6 +191,23 @@ test.describe("LIMEX Route Book", () => {
     const naroda: [number, number] = [23.08, 72.66];
     expect(areaRank("Naroda", naroda)).toBeLessThan(areaRank("Sanand / Bol", naroda));
     expect(areaRank("Other / address needs checking")).toBeGreaterThan(areaRank("Surat / South Gujarat"));
+  });
+
+  test("nearest to me stays nearest to me after changing tabs", async ({ page, context }) => {
+    const saved = bootstrap.stops;
+    bootstrap.stops = [stop("N1-sanand", "N1", "Sanand Co", "good", { addr: "Plot 1, GIDC Sanand" }), stop("N1-naroda", "N1", "Naroda Co", "good", { addr: "Plot 2, GIDC Naroda" })];
+    try {
+      await context.grantPermissions(["geolocation"]);
+      await context.setGeolocation({ latitude: 23.08, longitude: 72.66 });
+      await mockPortal(page);
+      await page.goto("/#/admin/route-book");
+      await expect(page.getByTestId("rb-row").first()).toContainText("Sanand Co");
+      await page.getByLabel("Sort").selectOption("near");
+      await expect(page.getByTestId("rb-row").first()).toContainText("Naroda Co");
+      await page.getByTestId("rb-tab-route").click();
+      await page.getByTestId("rb-tab-all").click();
+      await expect(page.getByTestId("rb-row").first()).toContainText("Naroda Co");
+    } finally { bootstrap.stops = saved; }
   });
 
   test("a page that fails keeps the menu and can be left", async ({ page }) => {

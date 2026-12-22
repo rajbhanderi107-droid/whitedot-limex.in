@@ -14,6 +14,9 @@ import { StopCard } from "./StopCard.js";
 import { CompanyRow } from "./CompanyRow.js";
 
 const PAGE = 60;
+/** Where the phone last was: the list is rebuilt when you change tabs, and
+ *  "nearest to me" must not quietly turn into "nearest to office". */
+let lastHere: Place | undefined;
 
 export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode; setSort: (m: SortMode) => void }) {
   const ui = useUI();
@@ -21,13 +24,13 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
   // How far down the list you loaded and the open company stay for the day.
   const [limit, setLimit] = useDayState("rb:limit", PAGE);
   const [openId, setOpenId] = useDayState<string | null>("rb:open", null);
-  const [here, setHere] = useState<Place>();
+  const [here, setHere] = useState<Place | undefined>(lastHere);
   const sorted = useMemo(() => sortRows(rows, sort, here), [rows, sort, here]);
   const chooseSort = (m: SortMode) => {
     if (m !== "near") { setSort(m); return; }
     if (!navigator.geolocation) { toast("This device cannot share its location", undefined, "err"); return; }
     navigator.geolocation.getCurrentPosition(
-      (p) => { setHere([p.coords.latitude, p.coords.longitude]); setSort("near"); toast("Nearest areas first"); },
+      (p) => { lastHere = [p.coords.latitude, p.coords.longitude]; setHere(lastHere); setSort("near"); toast("Nearest areas first"); },
       () => toast("Allow location for this site to sort by nearest", undefined, "err"),
       { timeout: 10_000, maximumAge: 300_000 },
     );
