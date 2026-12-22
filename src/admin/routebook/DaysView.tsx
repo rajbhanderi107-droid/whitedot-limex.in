@@ -10,6 +10,7 @@ import { useRb, patchMany, patchMark, setPrefs } from "./store.js";
 import { rbApi } from "./api.js";
 import { useUI, toast } from "./ctx.js";
 import { ImportBook } from "./ImportBook.js";
+import { PlanMyDay } from "./PlanMyDay.js";
 import { StopCard } from "./StopCard.js";
 
 export function useDays() {
@@ -115,6 +116,7 @@ ol{padding-left:22px}li{margin:0 0 12px;page-break-inside:avoid}li b{display:blo
 
   return (
     <div className="rb-days">
+      <PlanMyDay rows={rows} />
       <section className="rb-dsec">
         <div className="rb-dhead"><h3>Today’s run</h3><span className="rb-dcount">{plan.length} starred</span></div>
         {!plan.length ? (

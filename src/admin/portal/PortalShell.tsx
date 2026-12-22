@@ -10,7 +10,7 @@ import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { dealsHome, isDealPath } from "../routebook/DealsTabs.js";
 import { KeepPlace } from "../lib/dayState.js";
 import {
-  Menu, X, LogOut, Search, ShieldAlert, Settings, Home, Route, ClipboardCheck, Handshake, MoreHorizontal,
+  Menu, X, LogOut, Search, ShieldAlert, Settings, Home, Route, ClipboardCheck, Handshake, MoreHorizontal, BarChart3,
 } from "lucide-react";
 import { useBrandLogo } from "../../useBrandLogo";
 import { NotificationBell } from "../components/NotificationBell";
@@ -20,6 +20,7 @@ import { MODULE_GROUPS } from "./modules.js";
 import { CommandPalette } from "./CommandPalette.js";
 import { usePortal } from "./PortalContext.js";
 import { StatusBadge } from "./ui.js";
+import { useWord } from "../ui/ease.js";
 import { RegionSwitch } from "../routebook/RegionSwitch.js";
 import "./portal.css";
 import "./book-workspace.css";
@@ -43,18 +44,20 @@ function NavGroups({ onNav, isSuperAdmin }: { onNav?: () => void; isSuperAdmin: 
   /* Three books: Today, Companies, and Deals (Visits, Leads, Customers and
    * Trials behind one tab strip — see DealsTabs.tsx). */
   const { pathname } = useLocation();
+  const w = useWord();
   const modules = MODULE_GROUPS.flatMap(g => g.modules);
   const allowed = (path: string) => { const m = modules.find(item => item.path === path); return !!m && !(m.superAdminOnly && !isSuperAdmin); };
   const link = ({ isActive }: { isActive: boolean }) => `wd-nav-link${isActive ? " active" : ""}`;
   return <nav className="wd-nav" aria-label="LIMEX workspace">
     <div className="wd-nav-group-title">Sales books</div>
-    {allowed("/admin/dashboard") && <NavLink to="/admin/dashboard" onClick={onNav} end className={link}><Home size={18} /><span className="wd-nav-label">Today</span></NavLink>}
-    {allowed("/admin/route-book") && <NavLink to="/admin/route-book" onClick={onNav} end className={link}><Route size={18} /><span className="wd-nav-label">Companies</span></NavLink>}
-    <NavLink to={dealsHome()} onClick={onNav} className={() => link({ isActive: isDealPath(pathname) })} data-testid="nav-deals"><Handshake size={18} /><span className="wd-nav-label">Deals</span></NavLink>
+    {allowed("/admin/dashboard") && <NavLink to="/admin/dashboard" onClick={onNav} end className={link}><Home size={18} /><span className="wd-nav-label">{w("Today")}</span></NavLink>}
+    {allowed("/admin/route-book") && <NavLink to="/admin/route-book" onClick={onNav} end className={link}><Route size={18} /><span className="wd-nav-label">{w("Companies")}</span></NavLink>}
+    <NavLink to={dealsHome()} onClick={onNav} className={() => link({ isActive: isDealPath(pathname) })} data-testid="nav-deals"><Handshake size={18} /><span className="wd-nav-label">{w("Deals")}</span></NavLink>
+    <NavLink to="/admin/report" onClick={onNav} className={link}><BarChart3 size={18} /><span className="wd-nav-label">{w("Report")}</span></NavLink>
     <RegionSwitch />
     <div className="wd-nav-spacer" />
     <NavLink to="/admin/book-settings" onClick={onNav} className={link}>
-      <Settings size={18} /><span className="wd-nav-label">Settings</span>
+      <Settings size={18} /><span className="wd-nav-label">{w("Settings")}</span>
     </NavLink>
   </nav>;
 }
@@ -71,6 +74,7 @@ export function PortalShell({ user, onLogout }: Props) {
   const { pathname } = useLocation();
   const [drawerOpen, setDrawerOpen] = useState(false);
   const isSuperAdmin = user.role === "SUPER_ADMIN";
+  const w = useWord();
   const { lockdown } = usePortal();
 
   const handleLogout = async () => {
@@ -96,7 +100,7 @@ export function PortalShell({ user, onLogout }: Props) {
             <span className="wd-user-role">{(user.role ?? "").toLowerCase().replace(/_/g, " ")}</span>
           </span>
         </div>
-        <button onClick={handleLogout}><LogOut size={14} /> Sign out</button>
+        <button onClick={handleLogout}><LogOut size={14} /> {w("Sign out")}</button>
       </div>
     </>
   );
@@ -153,10 +157,10 @@ export function PortalShell({ user, onLogout }: Props) {
 
         {/* Phone: the books one thumb away; everything else under More. */}
         <nav className="wd-tabbar" aria-label="Books">
-          <NavLink to="/admin/dashboard" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Home size={19} /><span>Today</span></NavLink>
-          <NavLink to="/admin/route-book" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Route size={19} /><span>Companies</span></NavLink>
-          <NavLink to={dealsHome()} className={() => `wd-tab${isDealPath(pathname) ? " is-on" : ""}`} data-testid="tab-deals"><Handshake size={19} /><span>Deals</span></NavLink>
-          <button type="button" className="wd-tab" onClick={() => setDrawerOpen(true)} aria-label="More books and settings"><MoreHorizontal size={19} /><span>More</span></button>
+          <NavLink to="/admin/dashboard" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Home size={19} /><span>{w("Today")}</span></NavLink>
+          <NavLink to="/admin/route-book" className={({ isActive }) => `wd-tab${isActive ? " is-on" : ""}`}><Route size={19} /><span>{w("Companies")}</span></NavLink>
+          <NavLink to={dealsHome()} className={() => `wd-tab${isDealPath(pathname) ? " is-on" : ""}`} data-testid="tab-deals"><Handshake size={19} /><span>{w("Deals")}</span></NavLink>
+          <button type="button" className="wd-tab" onClick={() => setDrawerOpen(true)} aria-label="More books and settings"><MoreHorizontal size={19} /><span>{w("More")}</span></button>
         </nav>
       </div>
     </div>

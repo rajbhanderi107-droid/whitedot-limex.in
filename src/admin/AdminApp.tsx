@@ -48,9 +48,13 @@ import "./ui/theme.css";
 import "./ui/layout.css";
 import "./ui/polish.css";
 import { startTheme } from "./ui/themeMode.js";
+import { applyEase } from "./ui/ease.js";
+import { ReportPage } from "./routebook/ReportPage.js";
+import { IdeasPage } from "./routebook/IdeasPage.js";
 import { DealsLayout } from "./routebook/DealsTabs.js";
 
 startTheme();
+applyEase();
 
 // Fire-and-forget: start waking the backend the instant admin JS loads.
 warmUpBackend();
@@ -140,6 +144,8 @@ export default function AdminApp() {
           <Route path="/admin/customer-book" element={<DealsLayout><CustomerBookPage /></DealsLayout>} />
           <Route path="/admin/trial-book" element={<DealsLayout><TrialBookPage /></DealsLayout>} />
           <Route path="/admin/book-settings" element={<SettingsPage />} />
+          <Route path="/admin/report" element={<ReportPage />} />
+          <Route path="/admin/ideas" element={<IdeasPage />} />
           <Route path="/admin/inquiries/:id" element={<InquiryDetailPage />} />
 
           <Route

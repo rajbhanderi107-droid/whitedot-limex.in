@@ -11,7 +11,7 @@ import { Link } from "react-router-dom";
 import {
   Check, Star, MapPin, Phone, MessageCircle, Copy, Link2, StickyNote, Ban, Trash2, RotateCcw,
   Building2, CalendarClock, ExternalLink, Contact, Pencil, Factory, FlaskConical,
-  Handshake, BadgeCheck,
+  Handshake, BadgeCheck, LocateFixed,
 } from "lucide-react";
 import type { RbStop, RbMark, Outcome, MarkPatch } from "./types.js";
 import {
@@ -23,6 +23,8 @@ import { patchMark, revertMark, deleteStop, restoreStop, updateStop, getRb } fro
 import { useUI, toast } from "./ctx.js";
 import { FitProfile, FitSummary, SamplePanel } from "./FitPanel.js";
 import { samplesOf, openSamplesOf, sampleStalled, gradeFit, hasProfile, stageOf, isCustomer, isLead, customerTotals, mt } from "./logic.js";
+import { SmartPanel } from "./SmartPanel.js";
+import { VoiceNote } from "./VoiceNote.js";
 import { isNewStop } from "./fresh.js";
 import { api } from "../lib/api.js";
 
@@ -141,6 +143,7 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
           </p>
         )}
 
+        {!compact && !removed && <SmartPanel s={s} m={m} />}
         <PhotoStrip s={s} m={m} />
         <ProductPanel s={s} m={m} />
         <div className="rb-acts">
@@ -237,6 +240,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
   const [precise, setPrecise] = useState(m?.addrOverride ? !!m.addrPrecise : true);
   const [due, setDue] = useState(dueOf(m));
   const [taskBusy, setTaskBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
   useEffect(() => { const el = document.getElementById(`rb-note-${s.id}`); el?.focus(); }, [s.id]);
 
   const save = (e?: FormEvent) => {
@@ -250,6 +254,18 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
     if ((due || "") !== dueOf(m)) patch.dueOn = due || null;
     if (Object.keys(patch).length) applyWithUndo(s.id, patch, "Saved");
     onClose();
+  };
+  /** Standing at the gate: keep the written address and add the exact spot. */
+  const useHere = () => {
+    if (!navigator.geolocation) { toast("This device cannot share its location", undefined, "err"); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition((p) => {
+      setLocating(false);
+      if (p.coords.accuracy > 200) { toast("The location is not exact enough yet. Step outside and try again", undefined, "err"); return; }
+      const base = (addr || s.addr || "").replace(/ · gate -?\d.*$/, "");
+      setAddr(`${base} · gate ${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`.replace(/^ · /, "")); setPrecise(true);
+      toast("Location added. Press Save to keep it");
+    }, () => { setLocating(false); toast("Allow location for this site to use it", undefined, "err"); }, { enableHighAccuracy: true, timeout: 15_000 });
   };
   const createTask = async () => {
     const me = getRb().me;
@@ -274,6 +290,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
       <label className="rb-full">Note
         <textarea id={`rb-note-${s.id}`} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Who you met, what they run, what they said…" maxLength={4000} />
       </label>
+      <VoiceNote onText={(t) => setNote((n) => `${n}${n && !/\s$/.test(n) ? " " : ""}${t}`.slice(0, 4000))} />
       <div className="rb-row">
         <label>Contact person<input value={person} onChange={(e) => setPerson(e.target.value)} maxLength={200} /></label>
         <label>Phone<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={30} placeholder={s.tel || "Number"} /></label>
@@ -281,6 +298,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
       <label className="rb-full">Corrected address <small>(leave empty to keep the register address)</small>
         <input value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={1000} placeholder={s.addr ?? ""} />
       </label>
+      <button type="button" className="wd-ghost-btn rb-here" onClick={useHere} disabled={locating}><LocateFixed size={13} /> {locating ? "Finding you…" : "I am at the gate: use my location"}</button>
       {addr && (
         <label className="rb-check"><input type="checkbox" checked={precise} onChange={(e) => setPrecise(e.target.checked)} /> This pin is precise (gate-level)</label>
       )}

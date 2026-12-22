@@ -2,6 +2,7 @@ import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { matchesProduct, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion, isCanadian, getRegion, setRegion, CANADA_PRODUCTS } from "./region.js";
+import { didYouMean } from "./smart.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf } from "./sources.js";
 /* LIMEX Route Book — the field-sales book inside the portal.
@@ -68,7 +69,7 @@ export function RouteBookPage() {
   useEffect(() => { const p = new URLSearchParams(params); p.set("view", view); if (filters.q) p.set("q", filters.q); else p.delete("q"); setParams(p, { replace: true }); }, [view, filters.q]); // eslint-disable-line react-hooks/exhaustive-deps
   const changeView = (v: View) => { setView(v); setFocusId(null); setPrefs({ view: v }); if(v === "plan" || v === "pipe") { setProduct("all"); setFilters({ ...emptyFilters(), parked: true }); } };
   // "Nearest to me" depends on where the phone is now, so it is never saved.
-  const changeSort = (m: SortMode) => { setSort(m); if (m !== "near") setPrefs({ sort: m }); };
+  const changeSort = (m: SortMode) => { setSort(m); if (m !== "near" && m !== "use") setPrefs({ sort: m }); };
 
   // Rows and indexes
   const [region] = useRegion();
@@ -83,6 +84,7 @@ export function RouteBookPage() {
   const deferredFilters = useDeferredValue(filters);
   const deferredProduct = useDeferredValue(product);
   const visible = useMemo(() => rows.filter((r) => matchesProduct(r.s, r.m, deferredProduct) && matchStop(r.s, r.m, deferredFilters, st.index.legById[r.s.legId], areaOf(r))), [rows, deferredFilters, deferredProduct, st.index.legById]);
+  const near = useMemo(() => (!visible.length && deferredFilters.q ? didYouMean(deferredFilters.q, rows) : []), [visible.length, deferredFilters.q, rows]);
   const visibleByLeg = useMemo(() => { const mp = new Map<string, Row[]>(); for (const r of visible) (mp.get(r.s.legId) ?? mp.set(r.s.legId, []).get(r.s.legId)!).push(r); return mp; }, [visible]);
   const sellable = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)), [rows]);
   const ticked = sellable.filter((r) => isTicked(r.m)).length;
@@ -91,7 +93,7 @@ export function RouteBookPage() {
   // driven to today and which still need an address.
   const readyCount = useMemo(() => sellable.filter((r) => preciseOf(r.s, r.m)).length, [sellable]);
   const readiness = filters.extra.has("precise") ? "precise" : filters.extra.has("plot") ? "plot" : "";
-  const setReadiness = (k: string) => { setFocusId(null); setFilters((f) => ({ ...f, extra: new Set(k ? [k] : []) })); };
+  const setReadiness = (k: string) => { setFocusId(null); setFilters((f) => ({ ...f, extra: new Set([...[...f.extra].filter((x) => x.includes(":")), ...(k ? [k] : [])]) })); };
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
   const companyCount = sellable.length;
@@ -159,7 +161,7 @@ export function RouteBookPage() {
     const allowed = ["due", "new", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
     const status = [...saved.state, ...saved.status].find(k => allowed.includes(k));
     setFilters({ ...emptyFilters(), parked: true, q: saved.q, fam: areaOptions(allSourceRows).some(a => a.id === saved.fam) ? saved.fam : null,
-      extra: new Set([...saved.extra].filter((k) => k === "precise" || k === "plot")),
+      extra: new Set([...saved.extra].filter((k) => k === "precise" || k === "plot" || k.includes(":"))),
       state: new Set(status && !["done", "none", "pin"].includes(status) ? [status] : []),
       status: new Set(status && ["done", "none", "pin"].includes(status) ? [status] : []) });
     setProduct(v.filters.product ?? "all"); setFolder("ALL");
@@ -264,7 +266,7 @@ export function RouteBookPage() {
         <div className="rb-simple-layout">
           <main className="rb-main">
             {view === "route" && <RouteView rows={rows} visible={visible} focusId={active ? null : focusId} openAreas={openAreas} toggleArea={(a) => setOpenAreas((o) => { const n = new Set(o); if (n.has(a)) n.delete(a); else n.add(a); return n; })} />}
-            {view === "all" && !visible.length && <div className="rb-bempty"><b>No matching companies</b><span>Try another product or area, or reset the filters.</span><button type="button" className="wd-ghost-btn" onClick={clear}>Reset filters</button></div>}
+            {view === "all" && !visible.length && <div className="rb-bempty"><b>No matching companies</b><span>Try another product or area, or reset the filters.</span>{near.length > 0 && <div className="sm-near"><b>Did you mean</b>{near.map((r) => <button key={r.s.id} type="button" onClick={() => jumpTo(r.s.id)}>{r.s.name}</button>)}</div>}<button type="button" className="wd-ghost-btn" onClick={clear}>Reset filters</button></div>}
             {view === "all" && <StopsView rows={visible} sort={sort} setSort={changeSort} />}
             {view === "plan" && <DaysView rows={visible} />}
             {view === "pipe" && <PipelineView rows={visible} rowsByLeg={visibleByLeg} legs={st.legs} />}
