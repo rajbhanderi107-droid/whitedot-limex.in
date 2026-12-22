@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { RbStop, RbMark, Outcome, MarkPatch } from "./types.js";
 import {
-  FITLABEL, OUTS, addrOf, preciseOf, phoneOf, conOf, noteOf, outOf, dueOf, mapOf, placeOf, waHref, telHref,
+  FITLABEL, OUTS, addrOf, preciseOf, phoneOf, conOf, noteOf, outOf, dueOf, mapOf, placeOf, waHref, canWhatsApp, telHref,
   isTicked, isStar, isDNC, isRemoved, isMerged, isDue, needsFollowUp, relDays, fmtDate, today, addDays,
   vcardFor, downloadText, slug, stopScore,
 } from "./logic.js";
@@ -150,7 +150,7 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
           <a href={mapOf(s, m)} target="_blank" rel="noopener noreferrer"><MapPin size={12} /> Map</a>
           <PhotosLink s={s} m={m} />
           {phone && <a href={telHref(phone)}><Phone size={12} /> {con.n ? `Call ${con.n.split(" ")[0]}` : (s.telLabel || "Call")}</a>}
-          {phone && <a href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={12} /> WhatsApp</a>}
+          {canWhatsApp(phone) && <a href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={12} /> WhatsApp</a>}
           <button type="button" onClick={() => ui.setEditing(editing ? null : s.id)}><StickyNote size={12} /> Record visit / follow-up</button>
           <button type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more ? "Fewer actions" : "More actions"}</button>
           {more && <>

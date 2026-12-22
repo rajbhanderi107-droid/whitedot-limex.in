@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { Row } from "./logic.js";
 import {
-  addrOf, conOf, expectedMtOf, fmtDate, isDue, isLead, looksPositive, mt, num, openSamplesOf, noNextStep, phoneOf, relDays, sampleStalled, samplesOf, telHref, tonnesOf, today, waHref,
+  addrOf, conOf, expectedMtOf, fmtDate, isDue, isLead, looksPositive, mt, num, openSamplesOf, noNextStep, phoneOf, relDays, sampleStalled, samplesOf, telHref, tonnesOf, today, waHref, canWhatsApp,
 } from "./logic.js";
 import { patchMark, setStage, useRb } from "./store.js";
 import { toast } from "./ctx.js";
@@ -184,7 +184,7 @@ export function LeadBookPage() {
               </div>
               <div className="rb-bacts">
                 {phone && <a className="wd-ghost-btn" href={telHref(phone)}><Phone size={13} /> Call</a>}
-                {phone && <a className="wd-ghost-btn" href={waHref(phone, `Hello${c.n ? " " + c.n : ""}, WhiteDot here about the LIMEX trial.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} /> WhatsApp</a>}
+                {canWhatsApp(phone) && <a className="wd-ghost-btn" href={waHref(phone, `Hello${c.n ? " " + c.n : ""}, WhiteDot here about the LIMEX trial.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} /> WhatsApp</a>}
                 <Link className="wd-ghost-btn" to={`/admin/route-book?s=${encodeURIComponent(r.s.id)}`}><MapPin size={13} /> In the book</Link>
                 <PhotosLink className="wd-ghost-btn" s={r.s} m={r.m} />
               </div>

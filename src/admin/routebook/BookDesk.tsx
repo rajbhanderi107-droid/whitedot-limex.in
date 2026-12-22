@@ -14,7 +14,7 @@ import { areaOf } from "./areas.js";
 import { chaseSample, nextMove, quietLead, topJobs } from "./smart.js";
 import { useEase, useWord } from "../ui/ease.js";
 import {
-  isLead, isCustomer, isFollowUp, isDue, openSamplesOf, liveOrders, phoneOf, telHref, waHref,
+  isLead, isCustomer, isFollowUp, isDue, openSamplesOf, liveOrders, phoneOf, telHref, waHref, canWhatsApp,
   dueLabel, dueReorder, noNextStep, addDays, today, customerTotals, fmtDate, daysSince, preciseOf, isTicked, isDNC, visitOrder, sampleAge, type Row,
 } from "./logic.js";
 import { patchMark, patchMany } from "./store.js";
@@ -217,7 +217,7 @@ export function BookDesk() {
                 </div>
                 <div className="bd-actions">
                   {phone && <a className="wd-ghost-btn" href={telHref(phone)} aria-label={`Call ${r.s.name}`}><Phone size={14} /> Call</a>}
-                  {phone && <a className="wd-ghost-btn" href={waHref(phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.s.name}`}><MessageCircle size={14} /> WhatsApp</a>}
+                  {canWhatsApp(phone) && <a className="wd-ghost-btn" href={waHref(phone)} target="_blank" rel="noopener noreferrer" aria-label={`WhatsApp ${r.s.name}`}><MessageCircle size={14} /> WhatsApp</a>}
                   <Link className="wd-primary-btn" to={`/admin/route-book?s=${encodeURIComponent(r.s.id)}`}>Open company <ArrowUpRight size={14} /></Link>
                 </div>
               </div>

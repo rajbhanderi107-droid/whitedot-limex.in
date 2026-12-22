@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
-import { completeness, didYouMean, messageFor, nextMove, periodRange, planDay, questionsFor, saving, topJobs, totalsFor } from "../src/admin/routebook/smart.js";
-import { emptyFilters, gateOf, mapOf, matchStop, today, addDays, type Row } from "../src/admin/routebook/logic.js";
+import { calendarHref, checkedOf, completeness, expected, historyLine, planWeek, swapFor, teamLines, didYouMean, messageFor, nextMove, periodRange, planDay, questionsFor, saving, topJobs, totalsFor } from "../src/admin/routebook/smart.js";
+import { canWhatsApp, waHref, emptyFilters, gateOf, mapOf, matchStop, today, addDays, type Row } from "../src/admin/routebook/logic.js";
 import { IDEAS } from "../src/admin/routebook/ideas.js";
 
 const row = (id: string, s: object = {}, m?: object): Row => ({
@@ -55,6 +55,31 @@ test.describe("company helpers", () => {
     expect(matchStop(r.s, r.m, f("km:10"))).toBe(false);
     expect(matchStop(r.s, r.m, f("km:25", "mat:PP"))).toBe(false);
     expect(matchStop(r.s, r.m, f("km:25", "plot"))).toBe(false);
+  });
+  test("WhatsApp is offered for mobiles, not for landlines or forwarding lines", () => {
+    for (const p of ["9825876398", "+91 98258 76398", "09825876398", "7984148227", "7990319746", "+1 604 448 0363"]) expect(canWhatsApp(p), p).toBe(true);
+    for (const p of ["", "08047636994", "07949304979", "+918045813271", "+917925893775", "079-26578227", "07969117785", "02827252700", "12345"]) expect(canWhatsApp(p), p).toBe(false);
+    expect(waHref("09825876398")).toBe("https://wa.me/919825876398");
+  });
+  test("the week takes a different area each working day", () => {
+    const many = (area: string, n: number) => Array.from({ length: n }, (_, i) => row(`${area}${i}`, { addr: `Plot ${i}, ${area}, Ahmedabad` }));
+    const w = planWeek([...many("Vatva", 3), ...many("Naroda", 2), ...many("Odhav", 3)], 3, "2026-12-26", 6);
+    expect(w.map((d) => d.day)).toEqual(["2026-12-26", "2026-12-28", "2026-12-29"]);
+    expect(new Set(w.map((d) => d.area)).size).toBe(3); expect(w[2].area).toBe("Naroda");
+  });
+  test("a cancelled stop is swapped inside its area", () => {
+    const rows = [row("a", {}, { starred: true }), row("b"), row("c", {}, { starred: true }), row("d", { addr: "Naroda, Ahmedabad" })];
+    expect(swapFor(rows, rows[0])?.s.id).toBe("b"); expect(swapFor([rows[0], rows[2], rows[3]], rows[0])).toBeUndefined();
+  });
+  test("history, reminder, expected sales and team lines come from the record", () => {
+    expect(historyLine({ kind: "out", value: "int" })).toBe("Result: Interested"); expect(historyLine({ kind: "star", value: null })).toBe("");
+    const href = calendarHref(row("Alpha", {}, { dueOn: "2026-12-31", nextStep: "Call" }));
+    expect(href).toContain("dates=20261231%2F20270101"); expect(href).toContain("Follow+up%3A+Alpha");
+    expect(checkedOf({ why: "Checked 22/12/2026: address from the AIPMA member directory. Good fit." } as never)).toBe("Address checked 22/12/2026 (AIPMA member directory)");
+    expect(expected([row("a", {}, { stage: "LEAD", expectedMt: "2.5" }), row("b", {}, { stage: "LEAD" }), row("c")])).toEqual({ leads: 2, known: 1, mt: 2.5 });
+    const u = { id: "1", name: "Asha" }, e = (kind: string, stopId: string, value: string | null = null) => ({ kind, stopId, value, day: "2026-12-22", user: u });
+    expect(teamLines([e("tick", "a"), e("tick", "a"), e("tick", "b"), e("untick", "b"), e("note", "a", "Hi")])).toEqual([{ name: "Asha", visits: 1, notes: 1, samples: 0 }]);
+    expect(periodRange("year", 1, "2026-12-22")).toEqual(["2025-01-01", "2025-12-31"]);
   });
   test("200 ideas, 100 of them marked most useful", () => {
     expect(IDEAS.map((i) => i.n)).toEqual(Array.from({ length: 200 }, (_, i) => i + 1));

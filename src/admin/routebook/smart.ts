@@ -5,10 +5,10 @@
 
 import {
   addDays, addrOf, conOf, customerTotals, daysSince, dueReorder, fmtDate, hasProfile, isCustomer, isDNC, isDue, isLead, isLost, isMerged,
-  isRemoved, isStar, isTicked, looksPositive, noNextStep, num, openSamplesOf, ordersOf, orderMt, orderValue, outOf, phoneOf,
+  isRemoved, isStar, dueOf, expectedMtOf, OUTMAP, mapOf, isTicked, looksPositive, noNextStep, num, openSamplesOf, ordersOf, orderMt, orderValue, outOf, phoneOf,
   pinOf, preciseOf, relDays, sampleAge, samplesOf, stageOf, stopScore, today, tonnesOf, visitOrder, type Row,
 } from "./logic.js";
-import type { RbMark, RbStop } from "./types.js";
+import type { RbEvent, RbMark, RbStop } from "./types.js";
 import { areaKm, areaOf } from "./areas.js";
 import { categoriesOf, isLimexTarget, PRODUCTS } from "./products.js";
 
@@ -175,6 +175,72 @@ export function planDay(rows: Row[], area: string, take = 8): Row[] {
   return best.sort((a, b) => pins.indexOf(pinOf(addrOf(a.s, a.m))) - pins.indexOf(pinOf(addrOf(b.s, b.m))));
 }
 
+/** The next working days (no Sundays), a different area each day. Nearest
+ *  areas first, but only those that can fill the day while there are any. */
+export function planWeek(rows: Row[], perDay = 8, from = addDays(today(), 1), days = 6): ({ day: string } & DayPlan)[] {
+  const areas = planAreas(rows), order = [...areas.filter((a) => a.n >= perDay), ...areas.filter((a) => a.n < perDay).sort((a, b) => b.n - a.n)];
+  const out: ({ day: string } & DayPlan)[] = [];
+  for (let d = from; out.length < Math.min(days, order.length); d = addDays(d, 1)) {
+    if (new Date(`${d}T12:00:00Z`).getUTCDay() === 0) continue;
+    const { area } = order[out.length]; out.push({ day: d, area, rows: planDay(rows, area, perDay) });
+  }
+  return out;
+}
+/** Another company of the same area for a visit that fell through. */
+export const swapFor = (rows: Row[], r: Row): Row | undefined => planDay(rows.filter((x) => x.s.id !== r.s.id), areaOf(r), 1)[0];
+
+/* ── History and reminders ──────────────────────────────────────── */
+
+const STAGE_WORD: Record<string, string> = { PROSPECT: "Back to visits", LEAD: "Became a lead", CUSTOMER: "Became a customer", LOST: "Marked lost" };
+/** One recorded change in plain words. Empty when it says nothing to a reader. */
+export function historyLine(e: Pick<RbEvent, "kind" | "value">): string {
+  const v = (e.value ?? "").trim();
+  switch (e.kind) {
+    case "tick": return "Visited"; case "untick": return "Visit cleared";
+    case "note": return v ? `Note: ${v}` : "Note cleared";
+    case "out": return v ? `Result: ${OUTMAP[v as keyof typeof OUTMAP] ?? v}` : "Result cleared";
+    case "due": return v ? `Follow up on ${fmtDate(v)}` : "Follow-up cleared";
+    case "con": return `Contact: ${v}`; case "addr": return v ? `Address: ${v}` : "Address put back";
+    case "dnc": return v === "1" ? "Marked not interested" : "Interested again";
+    case "removed": case "deleted": return "Removed"; case "restored": case "undeleted": return "Brought back";
+    case "stage": return STAGE_WORD[v] ?? v; case "next": return v ? `Next step: ${v}` : "Next step cleared";
+    case "quote": return v ? `Quoted ₹${v}` : "Quote cleared"; case "profile": case "products": return "Product details updated";
+    case "sample": return `Sample: ${v}`; case "trial": return `Trial ${v}`; case "order": return `Order: ${v}`; case "added": return "Added to the book";
+    default: return "";
+  }
+}
+/** Opens Google Calendar with the follow-up filled in; the person saves it. */
+export function calendarHref({ s, m }: Row): string {
+  const d = dueOf(m).replace(/-/g, ""), c = conOf(m), end = addDays(dueOf(m), 1).replace(/-/g, "");
+  return "https://calendar.google.com/calendar/render?" + new URLSearchParams({
+    action: "TEMPLATE", text: `Follow up: ${s.name}`, dates: `${d}/${end}`, location: addrOf(s, m),
+    details: [c.n, phoneOf(s, m), m?.nextStep, mapOf(s, m)].filter(Boolean).join("\n"),
+  }).toString();
+}
+/** "Address checked 22/12/2026 (AIPMA member directory)", when the register says so. */
+export function checkedOf(s: RbStop): string {
+  const x = /^Checked (\d{2}\/\d{2}\/\d{4}): address from (?:the )?([^.]+)\./.exec(s.why ?? "");
+  return x ? `Address checked ${x[1]} (${x[2]})` : "";
+}
+/** Tonnes a month the open leads could bring, from what was recorded on them. */
+export function expected(rows: Row[]): { leads: number; known: number; mt: number } {
+  const l = rows.filter((r) => isLead(r.m)), k = l.map((r) => expectedMtOf(r.m)).filter((x): x is number => x !== null && x > 0);
+  return { leads: l.length, known: k.length, mt: k.reduce((a, b) => a + b, 0) };
+}
+export interface PersonLine { name: string; visits: number; notes: number; samples: number }
+export function teamLines(ev: Pick<RbEvent, "kind" | "stopId" | "day" | "user" | "value">[]): PersonLine[] {
+  const by = new Map<string, { v: Set<string>; n: number; s: number; name: string }>();
+  for (const e of ev) {
+    if (!e.user) continue;
+    const p = by.get(e.user.id) ?? { v: new Set<string>(), n: 0, s: 0, name: e.user.name };
+    const at = `${e.day} ${e.stopId}`;
+    if (e.kind === "tick") p.v.add(at); if (e.kind === "untick") p.v.delete(at);
+    if (e.kind === "note" && e.value) p.n++; if (e.kind === "sample") p.s++;
+    by.set(e.user.id, p);
+  }
+  return [...by.values()].map((p) => ({ name: p.name, visits: p.v.size, notes: p.n, samples: p.s })).filter((p) => p.visits || p.notes || p.samples).sort((a, b) => b.visits - a.visits);
+}
+
 /* ── Today ──────────────────────────────────────────────────────── */
 
 export const chaseSample = (m?: RbMark) => openSamplesOf(m).some((x) => sampleAge(x) >= SAMPLE_CHASE_DAYS);
@@ -190,7 +256,7 @@ export function topJobs(rows: Row[], take = 3): Row[] {
 
 /* ── Report ─────────────────────────────────────────────────────── */
 
-export type Period = "day" | "week" | "month";
+export type Period = "day" | "week" | "month" | "year";
 /** First and last day of a period, `back` periods ago. A week starts on Monday. */
 export function periodRange(p: Period, back = 0, ref = today()): [string, string] {
   if (p === "day") { const d = addDays(ref, -back); return [d, d]; }
@@ -199,6 +265,7 @@ export function periodRange(p: Period, back = 0, ref = today()): [string, string
     const from = addDays(ref, -dow - 7 * back); return [from, addDays(from, 6)];
   }
   const [y, m] = ref.split("-").map(Number);
+  if (p === "year") return [`${y - back}-01-01`, `${y - back}-12-31`];
   const from = new Date(Date.UTC(y, m - 1 - back, 1)), to = new Date(Date.UTC(y, m - back, 0));
   return [from.toISOString().slice(0, 10), to.toISOString().slice(0, 10)];
 }
