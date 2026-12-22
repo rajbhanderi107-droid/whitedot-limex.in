@@ -29,7 +29,7 @@ import {
 } from "lucide-react";
 import type { Row } from "./logic.js";
 import {
-  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, fmtDate,
+  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, canWhatsApp, fmtDate,
 } from "./logic.js";
 import { patchMark, setStage } from "./store.js";
 import { toast } from "./ctx.js";
@@ -201,7 +201,7 @@ export function FollowUpBookPage() {
               </div>
               <div className="rb-bacts">
                 {phone && <a className="wd-ghost-btn" href={telHref(phone)}><Phone size={13} /> Call</a>}
-                {phone && (
+                {canWhatsApp(phone) && (
                   <a className="wd-ghost-btn" href={waHref(phone)} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={13} /> WhatsApp
                   </a>

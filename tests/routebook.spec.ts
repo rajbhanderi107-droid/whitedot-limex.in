@@ -143,12 +143,15 @@ test.describe("LIMEX Route Book", () => {
     const saved = bootstrap.stops;
     bootstrap.stops = saved.map((x) => ({ ...x, precise: x.id !== "N1-alpha" }));
     try {
-      await mockPortal(page);
+      const mock = await mockPortal(page);
+      mock.marks.set("N1-beta", { stopId: "N1-beta", ticked: true, tickedOn: "2026-09-01" });
       await page.goto("/#/admin/dashboard");
       // Today and Companies agree on the count.
       await expect(page.locator(".bd-book:has-text('Companies') strong")).toHaveText("4");
+      await expect(page.getByTestId("bd-ready")).toContainText("2 ready");
       await page.getByTestId("bd-ready").click();
-      await expect(page.getByTestId("rb-row")).toHaveCount(3);
+      await expect(page.getByTestId("rb-row")).toHaveCount(2); // the visited one is left out, as counted
+      await page.getByTestId("rb-clear").click();
       const ready = page.getByTestId("rb-ready");
       await ready.getByRole("button", { name: /^Address needed/ }).click();
       await expect(page.getByTestId("rb-row")).toHaveCount(1);
@@ -161,11 +164,51 @@ test.describe("LIMEX Route Book", () => {
     } finally { bootstrap.stops = saved; }
   });
 
+  test("plan my day, the company helper, the report and the menu language", async ({ page }) => {
+    await mockPortal(page);
+    await page.goto("/#/admin/route-book?view=plan");
+    const plan = page.getByTestId("plan-my-day");
+    await plan.getByRole("button", { name: /^Add \d+ to today/ }).click();
+    await expect(page.getByTestId("rb-tab-plan")).toContainText("4");
+    await page.getByTestId("rb-tab-all").click();
+    await page.getByRole("button", { name: "Open Beta Plast", exact: true }).click();
+    const helper = page.getByTestId("sm-panel");
+    await expect(helper).toContainText("Visit the factory");
+    await helper.getByRole("button", { name: "Message" }).click();
+    await helper.getByRole("button", { name: "ગુજરાતી" }).click();
+    await expect(helper.getByLabel("Message text")).toHaveValue(/નમસ્તે/);
+    await expect(helper.getByRole("link", { name: "Open in WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/919825000000\?text=/);
+    await page.goto("/#/admin/report");
+    await expect(page.getByTestId("report-page")).toContainText("Companies visited");
+    await page.goto("/#/admin/book-settings");
+    await page.getByRole("group", { name: "Menu language" }).getByRole("button", { name: "हिन्दी" }).click();
+    await expect(page.getByRole("link", { name: "कंपनियाँ" }).first()).toBeVisible();
+    await page.getByRole("link", { name: "Open", exact: true }).click();
+    await expect(page.getByTestId("ideas-page")).toContainText("Most useful");
+  });
+
   test("areas run nearest first, from the office or from where the phone is", () => {
     expect(areaRank("Sanand / Bol")).toBeLessThan(areaRank("Naroda"));
     const naroda: [number, number] = [23.08, 72.66];
     expect(areaRank("Naroda", naroda)).toBeLessThan(areaRank("Sanand / Bol", naroda));
     expect(areaRank("Other / address needs checking")).toBeGreaterThan(areaRank("Surat / South Gujarat"));
+  });
+
+  test("nearest to me stays nearest to me after changing tabs", async ({ page, context }) => {
+    const saved = bootstrap.stops;
+    bootstrap.stops = [stop("N1-sanand", "N1", "Sanand Co", "good", { addr: "Plot 1, GIDC Sanand" }), stop("N1-naroda", "N1", "Naroda Co", "good", { addr: "Plot 2, GIDC Naroda" })];
+    try {
+      await context.grantPermissions(["geolocation"]);
+      await context.setGeolocation({ latitude: 23.08, longitude: 72.66 });
+      await mockPortal(page);
+      await page.goto("/#/admin/route-book");
+      await expect(page.getByTestId("rb-row").first()).toContainText("Sanand Co");
+      await page.getByLabel("Sort").selectOption("near");
+      await expect(page.getByTestId("rb-row").first()).toContainText("Naroda Co");
+      await page.getByTestId("rb-tab-route").click();
+      await page.getByTestId("rb-tab-all").click();
+      await expect(page.getByTestId("rb-row").first()).toContainText("Naroda Co");
+    } finally { bootstrap.stops = saved; }
   });
 
   test("a page that fails keeps the menu and can be left", async ({ page }) => {
@@ -531,7 +574,7 @@ test('clean desk filters real tasks, hides removed companies, and links to the c
   // Three books — Today, Companies, Deals (Visits, Leads, Customers and Trials
   // behind one strip) — named, not just counted, so a wrong link cannot pass.
   await expect(page.locator('.adm-drawer .wd-nav a')).toHaveText([
-    'Today', 'Companies', 'Deals', 'Settings',
+    'Today', 'Companies', 'Deals', 'Report', 'Settings',
   ]);
   await expect(page.locator('.adm-drawer .wd-nav')).not.toContainText('AI Brain');
   await page.getByRole('button', { name: 'Close menu', exact: true }).click();
@@ -1049,4 +1092,20 @@ test("a pipe inside a quoted CSV field does not change how columns split", () =>
 test("a row with two phone numbers counts both when checking repeats in the list", () => {
   const rows = parseSheet("Alpha Moulders | Sanand | 9825012345 / 9825098765 | Caps\nBeta Moulders | Bol | 9825012345 | Crates\nGamma Moulders | Bol | 9825098765 | Crates");
   expect(checkRows(rows, indexBook([], {})).map((v) => v.kind)).toEqual(["new", "repeat", "repeat"]);
+});
+
+test('the report counts only the chosen region in Who did what', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('wd_admin_token', 'mock-jwt'); localStorage.removeItem('wd_region'); });
+  await mockPortal(page);
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({...bootstrap, stops:[
+    stop('a','N1','Vatva Bags'), stop('b','N1','Maple Liners Inc.','good',{addr:'54 Atomic Avenue, Etobicoke, ON M8Z 5L1',makes:'Garbage bags',tags:[{t:'Canada',c:''}]}),
+  ]})));
+  const ev = (id: string, stopId: string, name: string) => ({ id, kind: 'tick', value: null, day: '2026-09-03', at: '2026-09-03T05:00:00Z', stopId, legId: null, userId: name, user: { id: name, name }, stop: null });
+  await page.route('**/api/portal/route-book/events**', r => r.fulfill(ok([ev('1','a','Asha'), ev('2','b','Ben')])));
+  await page.goto('/#/admin/report');
+  await expect(page.getByTestId('rp-team')).toContainText('Asha');
+  await expect(page.getByTestId('rp-team')).not.toContainText('Ben');
+  await page.getByTestId('region-CA').first().click();
+  await expect(page.getByTestId('rp-team')).toContainText('Ben');
+  await expect(page.getByTestId('rp-team')).not.toContainText('Asha');
 });

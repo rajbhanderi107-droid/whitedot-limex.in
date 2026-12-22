@@ -15,9 +15,25 @@ import { saveSettings, setPrefs, deleteView, reseed, load } from "./store.js";
 import { toast } from "./ctx.js";
 import { ResearchAdditions } from "./ResearchAdditions.js";
 import { RegionSwitch } from "./RegionSwitch.js";
+import { useEase } from "../ui/ease.js";
+import { LANGS } from "./smart.js";
 import { useThemePref, type ThemePref } from "../ui/themeMode.js";
 import { backupBook, exportContactsVcf, exportWholeBookCSV, getHome, restoreFromFile, setHome } from "./bookData.js";
 import { usePortal, AUTOMATION_MODES, type AutomationMode } from "../portal/PortalContext.js";
+
+function EaseRows() {
+  const [e, set] = useEase();
+  const seg = <T extends string>(label: string, help: string, v: T, opts: readonly (readonly [T, string])[], on: (x: T) => void) => (
+    <div className="st-row"><div><b>{label}</b><p>{help}</p></div><div className="st-seg" role="group" aria-label={label}>{opts.map(([k, l]) => <button key={k} type="button" aria-pressed={v === k} onClick={() => on(k)}>{l}</button>)}</div></div>);
+  return <>
+    {seg("Menu language", "Changes the menus and message language. Company details stay as written.", e.lang, LANGS, (lang) => set({ lang }))}
+    {seg("Text size", "Larger is easier to read on the road.", e.size, [["normal", "Normal"], ["large", "Large"]] as const, (size) => set({ size }))}
+    {seg("Sunlight mode", "Black on white with strong lines.", e.sun ? "on" : "off", [["off", "Off"], ["on", "On"]] as const, (v) => set({ sun: v === "on" }))}
+    <div className="st-row"><div><b>Visits a day</b><p>Your goal on Today and in the Report.</p></div>
+      <select aria-label="Visits a day" value={e.goal} onChange={(x) => set({ goal: Number(x.target.value) })}>{[3, 5, 6, 8, 10, 12, 15].map((n) => <option key={n} value={n}>{n}</option>)}</select></div>
+    <div className="st-row"><div><b>200 ideas</b><p>What works now, what is next, and what needs you.</p></div><Link className="wd-ghost-btn" to="/admin/ideas">Open</Link></div>
+  </>;
+}
 
 export function SettingsPage() {
   const st = useBook();
@@ -42,6 +58,7 @@ export function SettingsPage() {
         <section className="st-sec" aria-labelledby="st-lists">
           <h2 id="st-lists"><Rows3 size={16} /> Lists</h2>
           <AppearanceRow />
+          <EaseRows />
           <div className="st-row">
             <div><b>Density</b><p>Compact fits more companies on a screen.</p></div>
             <div className="st-seg" role="group" aria-label="Density">

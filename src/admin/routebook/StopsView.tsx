@@ -8,12 +8,15 @@ import { useDayState } from "../lib/dayState.js";
 import { Star, Download, Phone, ListChecks, X, MousePointerClick } from "lucide-react";
 import type { Row, SortMode } from "./logic.js";
 import { sortRows, buildCSV, downloadText, today, isStar } from "./logic.js";
-import { useRb, patchMany } from "./store.js";
+import { useRb, patchMany, setPrefs } from "./store.js";
 import { useUI, toast } from "./ctx.js";
 import { StopCard } from "./StopCard.js";
 import { CompanyRow } from "./CompanyRow.js";
 
 const PAGE = 60;
+/** Where the phone last was: the list is rebuilt when you change tabs, and
+ *  "nearest to me" must not quietly turn into "nearest to office". */
+let lastHere: Place | undefined;
 
 export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode; setSort: (m: SortMode) => void }) {
   const ui = useUI();
@@ -21,13 +24,13 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
   // How far down the list you loaded and the open company stay for the day.
   const [limit, setLimit] = useDayState("rb:limit", PAGE);
   const [openId, setOpenId] = useDayState<string | null>("rb:open", null);
-  const [here, setHere] = useState<Place>();
+  const [here, setHere] = useState<Place | undefined>(lastHere);
   const sorted = useMemo(() => sortRows(rows, sort, here), [rows, sort, here]);
   const chooseSort = (m: SortMode) => {
     if (m !== "near") { setSort(m); return; }
     if (!navigator.geolocation) { toast("This device cannot share its location", undefined, "err"); return; }
     navigator.geolocation.getCurrentPosition(
-      (p) => { setHere([p.coords.latitude, p.coords.longitude]); setSort("near"); toast("Nearest areas first"); },
+      (p) => { lastHere = [p.coords.latitude, p.coords.longitude]; setHere(lastHere); setSort("near"); toast("Nearest areas first"); },
       () => toast("Allow location for this site to sort by nearest", undefined, "err"),
       { timeout: 10_000, maximumAge: 300_000 },
     );
@@ -42,6 +45,11 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [openId]);
+
+  const extraOf = (key: string) => [...ui.filters.extra].find((k) => k.startsWith(key))?.slice(key.length) ?? "";
+  const setExtra = (key: string, v: string) => ui.setFilters((f) => ({ ...f, extra: new Set([...[...f.extra].filter((k) => !k.startsWith(key)), ...(v ? [key + v] : [])]) }));
+  // Remember the last companies opened; Today lists them.
+  useEffect(() => { if (openId) setPrefs({ recent: [openId, ...(st.prefs.recent ?? "").split(",").filter((x) => x && x !== openId)].slice(0, 12).join(",") }); }, [openId]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const starAll = () => {
     const todo = rows.filter((r) => !isStar(r.m));
@@ -64,9 +72,14 @@ export function StopsView({ rows, sort, setSort }: { rows: Row[]; sort: SortMode
             <option value="near">nearest to me</option>
             <option value="az">A–Z</option>
             <option value="fit">best fit first</option>
+            <option value="use">most plastic used</option>
             <option value="open">not visited first</option>
           </select>
         </label>
+        {([["km:", "Distance", [["10", "Within 10 km"], ["25", "Within 25 km"], ["50", "Within 50 km"], ["150", "Within 150 km"]]], ["mat:", "Plastic", ["PP", "HDPE", "LDPE", "LLDPE"].map((x) => [x, x])]] as [string, string, string[][]][]).map(([key, label, opts]) => (
+          <select key={key} className={extraOf(key) ? "is-set" : ""} aria-label={label} value={extraOf(key)} onChange={(e) => setExtra(key, e.target.value)}>
+            <option value="">{label}</option>{opts.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+          </select>))}
         <button type="button" className="wd-ghost-btn" onClick={() => ui.startQueue(sorted.map((r) => r.s.id))}><Phone size={13} /> Call queue</button>
         <button type="button" className="wd-ghost-btn" onClick={starAll}><Star size={13} /> Star all</button>
         <button type="button" className="wd-ghost-btn" onClick={exportView}><Download size={13} /> Export</button>
