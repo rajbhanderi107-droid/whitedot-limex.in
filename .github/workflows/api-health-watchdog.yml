@@ -18,20 +18,23 @@ jobs:
       - name: Probe public API
         id: probe
         run: |
-          code=$(curl -s -o /dev/null -m 15 -w "%{http_code}" https://api.whitedotindia.in/api/health || echo "000")
-          echo "public status: $code"
-          if [ "$code" = "200" ]; then
-            echo "healthy=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "healthy=false" >> "$GITHUB_OUTPUT"
-          fi
+          # One missed answer is usually the network between GitHub and the site,
+          # not the site. Only call it down after four misses over ~1.5 minutes.
+          healthy=false
+          for try in 1 2 3 4; do
+            code=$(curl -s -o /dev/null -m 15 -w "%{http_code}" https://api.whitedotindia.in/api/health || true)
+            echo "try $try: public status ${code:-000}"
+            if [ "$code" = "200" ]; then healthy=true; break; fi
+            [ "$try" = 4 ] || sleep 15
+          done
+          echo "healthy=$healthy" >> "$GITHUB_OUTPUT"
 
   heal:
     needs: check
     if: needs.check.outputs.healthy == 'false'
     runs-on: ubuntu-latest
     steps:
-      - name: Restart backend + nginx on VPS
+      - name: Check on the VPS, restart only what is down
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VPS_HOST }}
@@ -42,20 +45,40 @@ jobs:
             set -e
             echo "=== watchdog heal $(date -u) ==="
             cd /opt/whitedot-backend
-            docker compose up -d
-            docker compose restart api || true
-            systemctl restart nginx
-            sleep 8
-            curl -fsS -m 8 http://127.0.0.1:4000/api/health
-            echo ""
-            curl -sS -m 8 -o /dev/null -w 'via nginx :80 -> %{http_code}\n' \
-              -H 'Host: api.whitedotindia.in' http://127.0.0.1/api/health
+            api_ok() { [ "$(curl -s -o /dev/null -m 8 -w '%{http_code}' http://127.0.0.1:4000/api/health || true)" = "200" ]; }
+            web_ok() { [ "$(curl -s -o /dev/null -m 8 -w '%{http_code}' -H 'Host: api.whitedotindia.in' http://127.0.0.1/api/health || true)" != "000" ]; }
+            wait_api() { for i in $(seq 1 18); do api_ok && return 0; sleep 5; done; return 1; }
+
+            # Restarting a healthy API is itself an outage, so look first.
+            if api_ok; then
+              echo "API is healthy on the server - not restarting it"
+            else
+              echo "API is not answering on the server"
+              docker compose up -d
+              if ! wait_api; then
+                docker compose restart api
+                wait_api || { echo "API still down after restart"; docker compose ps; docker compose logs --tail 60 api; exit 1; }
+              fi
+              echo "API is answering again"
+            fi
+
+            if web_ok; then
+              echo "nginx is answering"
+            else
+              echo "nginx is not answering - restarting it"
+              systemctl restart nginx
+              sleep 3
+              web_ok || { echo "nginx still not answering"; systemctl status nginx --no-pager | tail -20; exit 1; }
+            fi
 
       - name: Re-probe public API after heal
         run: |
-          sleep 10
-          code=$(curl -s -o /dev/null -m 15 -w "%{http_code}" https://api.whitedotindia.in/api/health || echo "000")
-          echo "public status after heal: $code"
+          for try in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -m 15 -w "%{http_code}" https://api.whitedotindia.in/api/health || true)
+            echo "try $try: public status after heal ${code:-000}"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
           if [ "$code" != "200" ]; then
             echo "::warning::API still unhealthy after VPS heal — likely Cloudflare-side (SSL mode must be Full (strict)) or DNS issue. Check dash.cloudflare.com."
             exit 1
