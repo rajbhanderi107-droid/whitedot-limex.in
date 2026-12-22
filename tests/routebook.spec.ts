@@ -1074,3 +1074,19 @@ test("injection moulders of opaque goods count as a LIMEX product", () => {
   expect(categoriesOf(s("Makes PP woven sacks."))).not.toContain("injection");
   expect(categoriesOf(s("Injection moulding machines and moulds."))).not.toContain("jars");
 });
+
+test('the report counts only the chosen region in Who did what', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('wd_admin_token', 'mock-jwt'); localStorage.removeItem('wd_region'); });
+  await mockPortal(page);
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({...bootstrap, stops:[
+    stop('a','N1','Vatva Bags'), stop('b','N1','Maple Liners Inc.','good',{addr:'54 Atomic Avenue, Etobicoke, ON M8Z 5L1',makes:'Garbage bags',tags:[{t:'Canada',c:''}]}),
+  ]})));
+  const ev = (id: string, stopId: string, name: string) => ({ id, kind: 'tick', value: null, day: '2026-09-03', at: '2026-09-03T05:00:00Z', stopId, legId: null, userId: name, user: { id: name, name }, stop: null });
+  await page.route('**/api/portal/route-book/events**', r => r.fulfill(ok([ev('1','a','Asha'), ev('2','b','Ben')])));
+  await page.goto('/#/admin/report');
+  await expect(page.getByTestId('rp-team')).toContainText('Asha');
+  await expect(page.getByTestId('rp-team')).not.toContainText('Ben');
+  await page.getByTestId('region-CA').first().click();
+  await expect(page.getByTestId('rp-team')).toContainText('Ben');
+  await expect(page.getByTestId('rp-team')).not.toContainText('Asha');
+});

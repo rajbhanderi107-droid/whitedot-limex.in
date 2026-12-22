@@ -7,8 +7,9 @@ import { BarChart3, Copy, MessageCircle } from "lucide-react";
 import { BookShell, useBook } from "./BookBits.js";
 import { inRegion, useRegion } from "./region.js";
 import { fmtDate, inr, mt, noteOf, OUTMAP, outOf, type Row, isTicked, today, customerTotals } from "./logic.js";
-import { areaLines, bestCustomers, expected, lostReasons, periodRange, productLines, teamLines, totalsFor, type PersonLine, unpaid, type Period, type Totals } from "./smart.js";
+import { areaLines, bestCustomers, expected, lostReasons, periodRange, productLines, teamLines, totalsFor, unpaid, type Period, type Totals } from "./smart.js";
 import { rbApi } from "./api.js";
+import type { RbEvent } from "./types.js";
 import { toast } from "./ctx.js";
 import { useEase } from "../ui/ease.js";
 
@@ -30,8 +31,10 @@ export function ReportPage() {
   const visited = rows.filter((r) => isTicked(r.m) && r.m!.tickedOn! >= range[0] && r.m!.tickedOn! <= range[1]);
   const goal = ease.goal * (p === "day" ? 1 : p === "week" ? 6 : p === "month" ? 26 : 300);
   const exp = useMemo(() => expected(rows), [rows]);
-  const [team, setTeam] = useState<PersonLine[] | null>(null);
-  useEffect(() => { let on = true; setTeam(null); if (p !== "year") rbApi.events({ from: range[0], to: range[1] }).then((x) => { if (on && x.data.length < 3000) setTeam(teamLines(x.data)); /* 3000 is the server limit: a cut list would undercount */ }).catch(() => { /* the rest of the report still stands */ }); return () => { on = false; }; }, [p, range[0], range[1]]);
+  const [events, setEvents] = useState<RbEvent[] | null>(null);
+  // 3000 is the server limit: a cut list would undercount, so it is not shown.
+  useEffect(() => { let on = true; setEvents(null); if (p !== "year") rbApi.events({ from: range[0], to: range[1] }).then((x) => { if (on && x.data.length < 3000) setEvents(x.data); }).catch(() => { /* the rest of the report still stands */ }); return () => { on = false; }; }, [p, range[0], range[1]]);
+  const team = useMemo(() => { const ids = new Set(rows.map((r) => r.s.id)); return teamLines((events ?? []).filter((e) => e.stopId && ids.has(e.stopId))); }, [events, rows]);
 
   const text = () => [`WhiteDot report: ${NAME[p][0].toLowerCase()} (${fmtDate(range[0])}${p === "day" ? "" : ` to ${fmtDate(range[1] < today() ? range[1] : today())}`})`,
     ...CARDS.filter(([k]) => now[k]).map(([k, l, f]) => `${l}: ${f(now[k])}`), ...(visited.length ? ["", "Visited:"] : []),
@@ -51,7 +54,7 @@ export function ReportPage() {
 
       <div className="rp-two">
         <section><h2 className="rp-h">Expected from open leads</h2>{exp.leads ? <p className="rp-exp"><b>{mt(exp.mt)}</b> a month from {exp.known} of {exp.leads} {exp.leads === 1 ? "lead" : "leads"}.{exp.known < exp.leads ? " Write the expected tonnes on the rest to count them." : ""}</p> : <p className="wd-hint">No open leads.</p>}</section>
-        {team && team.length > 0 && <section data-testid="rp-team"><h2 className="rp-h">Who did what</h2><ul className="rp-list">{team.map((x) => <li key={x.name}><span>{x.name}</span><b>{([["visit", x.visits], ["note", x.notes], ["sample", x.samples]] as const).filter(([, c]) => c).map(([k, c]) => `${c} ${k}${c === 1 ? "" : "s"}`).join(", ")}</b></li>)}</ul></section>}
+        {team.length > 0 && <section data-testid="rp-team"><h2 className="rp-h">Who did what</h2><ul className="rp-list">{team.map((x) => <li key={x.name}><span>{x.name}</span><b>{([["visit", x.visits], ["note", x.notes], ["sample", x.samples]] as const).filter(([, c]) => c).map(([k, c]) => `${c} ${k}${c === 1 ? "" : "s"}`).join(", ")}</b></li>)}</ul></section>}
       </div>
 
       <h2 className="rp-h">Areas</h2>
