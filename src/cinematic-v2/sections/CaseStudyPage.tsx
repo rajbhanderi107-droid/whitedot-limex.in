@@ -79,11 +79,13 @@ const filterHousingBlueHref = `${basePath}/case-study/product.html?p=water-filte
 const filterHousingBlueModel = `${basePath}/case-study/model/case-42-blue-filter-housing.glb`;
 const filterHousingWhiteHref = `${basePath}/case-study/product.html?p=water-filter-housing-white`;
 const filterHousingWhiteModel = `${basePath}/case-study/model/case-43-white-filter-housing.glb`;
-type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite';
+const filterHousingBB10Href = `${basePath}/case-study/product.html?p=water-filter-housing-bb-10`;
+const filterHousingBB10Model = `${basePath}/case-study/model/case-44-bb10-filter-housing.glb`;
+type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10';
 
 const productStats: Record<ProductKey, { value: ReactNode; label: string; green?: boolean }[]> = {
   overview: [
-    { value: '43', label: 'Active Studies' },
+    { value: '44', label: 'Active Studies' },
     { value: '3D', label: 'Interactive' },
     { value: <>100<small>%</small></>, label: 'LIMEX + Color' },
     { value: <>~38<small>%</small></>, label: 'CO2e Cut (LCA)', green: true },
@@ -290,6 +292,12 @@ const productStats: Record<ProductKey, { value: ReactNode; label: string; green?
     { value: '43', label: 'Water Filter Housing White' },
     { value: 'White', label: 'Finish' },
     { value: '10', label: 'Grip Ribs' },
+    { value: 'External', label: 'Thread' },
+  ],
+  filterHousingBB10: [
+    { value: '44', label: 'Water Filter Housing BB 10' },
+    { value: 'White', label: 'Finish' },
+    { value: '6', label: 'Grip Ribs' },
     { value: 'External', label: 'Thread' },
   ],
   filterHousingBlue: [
@@ -1481,6 +1489,20 @@ export default function CaseStudyPage() {
           )}
         </div>
         <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing White</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 44 Water Filter Housing BB 10 */}
+      <a className="csp-pcard featured live" href={filterHousingBB10Href} data-product="filterHousingBB10">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">44</span>
+          {(activeModels.has('filterHousingBB10')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingBB10Model} alt="Wide white BB 10 water filter housing with six grip ribs and external thread 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="30deg 72deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing BB 10</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
     </>
