@@ -768,6 +768,46 @@
         }
       ]
     },
+    "filterHousingBB10": {
+      "id": "filterHousingBB10",
+      "index": "44",
+      "slug": "water-filter-housing-bb-10",
+      "name": "Water Filter Housing BB 10",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/case-44-bb10-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A wide-body white water filter housing with six grip ribs and an external screw thread.",
+      "description": "A photo-based 3D study of a wide BB 10 water filter housing with a rounded closed end, a raised top ring and recessed centre disc, six vertical grip ribs, a broad flat flange and an external screw thread above a plain sealing skirt.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "6",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "External",
+          "unit": "",
+          "label": "Thread"
+        }
+      ]
+    },
     "bobbin": {
       "id": "bobbin",
       "index": "01",

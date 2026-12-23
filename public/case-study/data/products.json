@@ -51,6 +51,7 @@
     {"id": "toiletBrushHandle", "index": "40", "slug": "toilet-brush-handle", "name": "Toilet Brush Handle", "category": "Cleaning Accessories", "status": "live", "modelFile": "model/case-40-toilet-brush-handle.glb", "photos": [], "showPhotoGallery": false},
     {"id": "roundFoodContainer", "index": "41", "slug": "thin-wall-food-container", "name": "Thin Wall Food Container", "category": "Food Packaging", "status": "live", "modelFile": "model/case-41-round-food-container.glb", "photos": [], "showPhotoGallery": false},
     {"id": "filterHousingBlue", "index": "42", "slug": "water-filter-housing-blue", "name": "Water Filter Housing Blue", "category": "Water Filtration", "status": "live", "modelFile": "model/case-42-blue-filter-housing.glb", "photos": [], "showPhotoGallery": false},
-    {"id": "filterHousingWhite", "index": "43", "slug": "water-filter-housing-white", "name": "Water Filter Housing White", "category": "Water Filtration", "status": "live", "modelFile": "model/case-43-white-filter-housing.glb", "photos": [], "showPhotoGallery": false}
+    {"id": "filterHousingWhite", "index": "43", "slug": "water-filter-housing-white", "name": "Water Filter Housing White", "category": "Water Filtration", "status": "live", "modelFile": "model/case-43-white-filter-housing.glb", "photos": [], "showPhotoGallery": false},
+    {"id": "filterHousingBB10", "index": "44", "slug": "water-filter-housing-bb-10", "name": "Water Filter Housing BB 10", "category": "Water Filtration", "status": "live", "modelFile": "model/case-44-bb10-filter-housing.glb", "photos": [], "showPhotoGallery": false}
   ]
 }

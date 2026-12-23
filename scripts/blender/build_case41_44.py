@@ -1,8 +1,8 @@
-"""Case studies 41-43, reconstructed from the supplied product photos (2026-12-23):
-41 round 600 ml container, 42 blue filter housing, 43 white threaded filter housing.
+"""Case studies 41-44, reconstructed from the supplied product photos (2026-12-23):
+41 round 600 ml container, 42 blue filter housing, 43 white threaded filter housing, 44 wide BB 10 filter housing.
 Proportions are read off the photos; absolute dimensions are visual estimates, not measured data.
 Unbranded by request: maker names, logos and phone numbers are never modelled.
-Run: blender -b -t 4 --factory-startup --python this_file.py [-- 41 42 43]
+Run: blender -b -t 4 --factory-startup --python this_file.py [-- 41 42 43 44]
 """
 from pathlib import Path
 import math
@@ -432,7 +432,51 @@ def white_filter():
     export('case-43-white-filter-housing.glb', .85)
 
 
-BUILD = {'41': container, '42': blue_filter, '43': white_filter}
+# 44 ───────────────────────────────────────────────────────── wide BB 10 filter housing
+def bb10_filter():
+    reset()
+    mat = material('Filter white moulded PP', (212, 213, 208), .24)
+    top, shoulder = 312, 280
+    wall = lambda z: 75.6 - 5.4 * (z - 70) / (shoulder - 70)
+    rs = wall(shoulder)
+    d = [(rs - 25 + 25 * math.cos(math.radians(a)), shoulder + 30 * math.sin(math.radians(a))) for a in range(0, 86, 5)]
+    rings = [(69, .5), (69.5, 0), (75, 0), (75.6, .6), (75.8, 19.5), (76.4, 20.4), (78.2, 21), (78.4, 22), (78.4, 57.6),
+             (91.2, 57.6), (91.9, 58), (92.1, 58.7), (92.1, 63), (91.7, 63.7), (90.8, 64), (79.5, 66.2), (77, 67.3), (75.8, 69.4)]
+    rings += [(wall(72 + 26 * i), 72 + 26 * i) for i in range(8)] + [(rs + .25, shoulder - .5), (rs, shoulder + .2)] + d[1:]
+    rings += [(36, 310.3), (0, 310.3)]
+    inside = [(69, .5), (68.8, 60), (64, 274)] + arc(44, 284, 20, 0, 90, 12)
+    inside += [(33, 304), (32.6, 303.2), (31.4, 303.2), (31, 304), (15, 304), (14.5, 302.6), (12.5, 302.6), (12, 304),
+               (8, 304), (7.6, 301.6), (5.2, 301.6), (4.8, 304.6), (0, 304.6)]
+    lathe('Housing shell', inside[::-1] + rings[1:], mat, 256)
+    thread('Outer thread', 20.5, 56.8, 78.1, 4.3, 7.6, 4.8, 2.6, mat, 1, 224)
+    h = 5
+    contour = [(wall(z) + (1.6 if z < 68 else 0), z, h - (1.6 if z < 68 else 0)) for z in (64.6, 70, 110, 160, 210, 255, shoulder)]
+    contour += [(r, z, h + 1.2 * math.sin(math.pi * i / 17) - 3.2 * (i / 17) ** 2) for i, (r, z) in enumerate(d) if i]
+    contour += [(44, 310.2, 1.8), (41, 310.2, 1.8)]
+    for j in range(6):
+        rib('Grip rib', contour, 60 * j, 0, 14, mat)
+    plate('Raised top ring', poly(192, 46), poly(192, 35.8), 309, top, mat, .6)
+    lathe('Top disc', [(36.4, 310.9), (35.4, 310.9), (34, 310.9), (13.2, 310.9), (12.8, 310.7), (12.6, 310.2)], mat, 160)
+    lathe('Gate stub', [(4, 310), (3.9, 312.2), (3.5, 312.6), (0, 312.6)], mat, 48)
+    edge = material('Moulded marks in shadow', (184, 186, 182), .3)
+    k = Marks(Matrix.Translation((0, 0, top - 1.1)), edge, .5)
+    at = lambda px, py: ((px - 501) * .259, (773 - py) * .259)
+    k.text('BB 10" DOR', *at(427, 733), 4.9, 'arialbd.ttf', 242)
+    for px, py, turn in ((543, 697, 10), (458, 854, -25)):
+        x, y = at(px, py)
+        for r, w in ((8, .4), (4.7, .45), (3.6, .35)):
+            k.ring(x, y, r, w)
+        for i in range(12):
+            a = math.tau * i / 12
+            k.stroke([(-.6, 0), (.6, 0)], .38, origin=(x + 6.3 * math.cos(a), y + 6.3 * math.sin(a)), rot=math.degrees(a))
+        k.stroke([(0, -2.2), (0, 2.2)], .6, origin=(x, y), rot=turn)
+        k.stroke([(-1, 1.1), (0, 2.2), (1, 1.1)], .5, origin=(x, y), rot=turn)
+    slot = Marks(Matrix.Translation((0, 0, 312.6)), mat, .3)
+    slot.stroke([(-2.2, -1.2), (2.2, 1.2)], .6)
+    export('case-44-bb10-filter-housing.glb', .85)
+
+
+BUILD = {'41': container, '42': blue_filter, '43': white_filter, '44': bb10_filter}
 wanted = sys.argv[sys.argv.index('--') + 1:] if '--' in sys.argv else list(BUILD)
 for key in wanted:
     BUILD[key]()
