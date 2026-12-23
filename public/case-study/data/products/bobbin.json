@@ -121,6 +121,6 @@
     "verified": true,
     "source": "co2-lca"
   },
-  "modelFile": "model/bobbin.glb",
+  "modelFile": "model/01-bobbin.glb",
   "htmlPage": "bobbin.html"
 }

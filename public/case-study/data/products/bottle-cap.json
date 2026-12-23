@@ -5,7 +5,7 @@
   "name": "Bottle Cap",
   "category": "Bottle Closure",
   "status": "live",
-  "modelFile": "model/case-36-bottle-cap.glb",
+  "modelFile": "model/36-bottle-cap.glb",
   "photos": [
     {
       "src": "img/bottle-cap-reference.png",

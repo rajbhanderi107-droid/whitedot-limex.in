@@ -5,7 +5,7 @@
   "name": "D-250 Container",
   "category": "General Packaging",
   "status": "live",
-  "modelFile": "model/rectangle-container-d250.glb",
+  "modelFile": "model/13-rectangle-container.glb",
   "htmlPage": "product.html?p=rectangle-container  (generic template, no dedicated file)",
   "composition": [
     {

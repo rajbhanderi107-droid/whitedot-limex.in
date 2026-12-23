@@ -5,7 +5,7 @@
   "name": "Thin Wall Container",
   "category": "Thin-Wall Packaging",
   "status": "live",
-  "modelFile": "model/case-38-thin-wall-container.glb",
+  "modelFile": "model/38-thin-wall-container.glb",
   "photos": [
     {
       "src": "img/thin-wall-container-reference.png",

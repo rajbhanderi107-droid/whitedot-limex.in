@@ -285,6 +285,9 @@ def export(filename, strength, textured=False):
         bpy.ops.object.join()
         return bpy.context.object
 
+    for o in solids if textured else []:
+        if not o.data.uv_layers:
+            o.data.uv_layers.new(name='UVMap')
     body = join(solids)
     shade(body, strength)
     if relief:
@@ -358,6 +361,8 @@ def project_uvs(o):
     tiles = [(s.material.get('tile', 48) if s.material else 48) * MM for s in o.material_slots]
     vs = me.vertices
     for p in me.polygons:
+        if o.material_slots[p.material_index].material.get('keepuv'):
+            continue
         n, t = p.normal, tiles[p.material_index]
         a = max(range(3), key=lambda i: abs(n[i]))
         for li in p.loop_indices:
@@ -450,3 +455,131 @@ def loft(name, rings, mat, cap0=None, cap1=None, angle=40, thick=0):
 
 def level(P, z):
     return np.column_stack([P, np.full(len(P), z) if np.isscalar(z) else z])
+
+
+def rrect(w, h, r, n=480, bulge=0):
+    """Rounded rectangle outline, n points evenly spaced, optional outward bow of each side."""
+    pts = []
+    for cx, cy, a in ((w / 2 - r, h / 2 - r, 0), (r - w / 2, h / 2 - r, 90), (r - w / 2, r - h / 2, 180), (w / 2 - r, r - h / 2, 270)):
+        pts += arc(cx, cy, r, a, a + 90, 24)
+    g = np.array(pts + pts[:1], float)
+    s = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(g, axis=0).T))])
+    u = np.linspace(0, s[-1], n, endpoint=False)
+    P = np.column_stack([np.interp(u, s, g[:, 0]), np.interp(u, s, g[:, 1])])
+    if bulge:
+        x, y = P[:, 0] / (w / 2), P[:, 1] / (h / 2)
+        P = np.column_stack([P[:, 0] + bulge * np.sign(x) * np.abs(x) ** 3 * (1 - y ** 2), P[:, 1] + bulge * np.sign(y) * np.abs(y) ** 3 * (1 - x ** 2)])
+    return P
+
+
+def tub(name, rows, mat, floor=None, thick=.9, n=480, angle=45):
+    """Rectangular vessel from (width, depth, corner radius, z) rows, floor first, inside surface."""
+    return loft(name, [level(rrect(w, h, r, n), z) for w, h, r, z in rows], mat, cap0=floor or mat, angle=angle, thick=thick)
+
+
+def picture(m, path):
+    """Printed label: image as base colour on geometry that carries its own UVs."""
+    nt = m.node_tree
+    t = nt.nodes.new('ShaderNodeTexImage')
+    t.image = bpy.data.images.load(str(path))
+    t.image.pack()
+    nt.links.new(t.outputs['Color'], nt.nodes['Principled BSDF'].inputs['Base Color'])
+    m['keepuv'] = True
+    return m
+
+
+def cylinder_uvs(o, around=1, z0=0, tile=1):
+    """Wrap UVs around the z axis: u repeats `around` times per turn, v runs in `tile` mm steps from z0."""
+    me = o.data
+    layer = me.uv_layers.active or me.uv_layers.new(name='UVMap')
+    for p in me.polygons:
+        mid = math.atan2(p.center.y, p.center.x)
+        for li, vi in zip(p.loop_indices, p.vertices):
+            c = me.vertices[vi].co
+            a = mid + (math.atan2(c.y, c.x) - mid + math.pi) % math.tau - math.pi
+            layer.data[li].uv = (a / math.tau * around, (c.z / MM - z0) / tile)
+    o.data.materials[0]['keepuv'] = True
+
+
+def planar_uvs(o, x0, y0, w, h):
+    me = o.data
+    layer = me.uv_layers.active or me.uv_layers.new(name='UVMap')
+    for loop in me.loops:
+        c = me.vertices[loop.vertex_index].co / MM
+        layer.data[loop.index].uv = ((c.x - x0) / w, (c.y - y0) / h)
+
+
+def sweep(name, path, section, mat, angle=40):
+    """Closed section swept along a planar (x, z) path. section(i) returns (y, n) points, n along the path normal."""
+    P = np.array(path, float)
+    t = np.gradient(P, axis=0)
+    t /= np.linalg.norm(t, axis=1, keepdims=True)
+    rings = []
+    for i, (p, d) in enumerate(zip(P, t)):
+        s = np.asarray(section(i), float)
+        rings.append(np.column_stack([p[0] - d[1] * s[:, 1], s[:, 0], p[1] + d[0] * s[:, 1]]))
+    return loft(name, rings, mat, cap0=mat, cap1=mat, angle=angle)
+
+
+def oval(w, t, power=2.6, n=48):
+    a = np.linspace(0, math.tau, n, endpoint=False)
+    c, s = np.cos(a), np.sin(a)
+    return np.column_stack([w / 2 * np.sign(c) * np.abs(c) ** (2 / power), t / 2 * np.sign(s) * np.abs(s) ** (2 / power)])
+
+
+def place(objects, matrix):
+    m = Matrix.Scale(MM, 4) @ matrix @ Matrix.Scale(1 / MM, 4)
+    for o in objects:
+        o.data.transform(m)
+
+
+def drape(o, target, base):
+    """Lay flat relief drawn at height base onto the top of target."""
+    tree = BVHTree.FromPolygons([v.co for v in target.data.vertices], [p.vertices for p in target.data.polygons])
+    for v in o.data.vertices:
+        hit = tree.ray_cast(Vector((v.co.x, v.co.y, 1)), Vector((0, 0, -1)))[0]
+        if hit:
+            v.co.z += hit.z - base * MM
+    return o
+
+
+def pillow(name, w, h, top, mat, back=None, nx=120, ny=150, edge=None):
+    """Closed flat bag: front at +top(x, y), back at -top(x, y), sharing its outline."""
+    X, Y = np.meshgrid(np.linspace(-w / 2, w / 2, nx + 1), np.linspace(-h / 2, h / 2, ny + 1))
+    Z, mid = top(X, Y)
+    if edge:
+        X, Y = edge(X, Y)
+    rim = np.zeros_like(X, bool)
+    rim[0], rim[-1], rim[:, 0], rim[:, -1] = True, True, True, True
+    vs = [(x, y, m + (0 if r else z)) for x, y, z, m, r in zip(X.ravel(), Y.ravel(), Z.ravel(), mid.ravel(), rim.ravel())]
+    under, fs = {}, []
+    for k, (x, y, z, m, r) in enumerate(zip(X.ravel(), Y.ravel(), Z.ravel(), mid.ravel(), rim.ravel())):
+        under[k] = k if r else len(vs)
+        if not r:
+            vs.append((x, y, m - z))
+    c = nx + 1
+    quads = [(j * c + i, j * c + i + 1, (j + 1) * c + i + 1, (j + 1) * c + i) for j in range(ny) for i in range(nx)]
+    fs = quads + [tuple(under[v] for v in q[::-1]) for q in quads]
+    o = mesh(name, vs, fs, mat, 60)
+    if back:
+        o.data.materials.append(back)
+        for p in o.data.polygons:
+            p.material_index = int(p.index >= len(quads))
+    return o
+
+
+def noise_field(seed, lo, hi, w, h, n=256):
+    """Smooth random field sampled in mm over a w x h sheet."""
+    F = _noise(n, lo, hi, seed)
+    s = max(w, h)
+
+    def at(X, Y):
+        u, v = ((X / s + .5) * (n - 2)) % (n - 1), ((Y / s + .5) * (n - 2)) % (n - 1)
+        i, j = u.astype(int), v.astype(int)
+        a, b = u - i, v - j
+        return F[j, i] * (1 - a) * (1 - b) + F[j, i + 1] * a * (1 - b) + F[j + 1, i] * (1 - a) * b + F[j + 1, i + 1] * a * b
+    return at
+
+
+def tile_noise(n, lo, hi, seed, stretch=1):
+    return _noise(n, lo, hi, seed, stretch)
