@@ -22,8 +22,8 @@
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/03-motor-cover.glb" />
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/04-hand-wash-bottle.glb" />
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/05-hard-dish.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/06-concealed-pipe.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/07-soap-stand.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/06-concealed-pipe.glb?v=2" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/07-soap-stand.glb?v=2" />
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/08-food-oil-can.glb" />
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/09-dairy-products-container.glb" />
   <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/15-round-pipe.glb" />
@@ -881,7 +881,7 @@
   const full = isLive ? (specData[entry.id] || {}) : {};
 
   const MODEL_SRC = {
-    toiletBrushHandle: './model/40-toilet-brush-handle.glb',
+    toiletBrushHandle: './model/40-toilet-brush-handle.glb?v=2',
     roundFoodContainer: './model/41-round-food-container.glb',
     filterHousingBlue: './model/42-blue-filter-housing.glb',
     filterHousingWhite: './model/43-white-filter-housing.glb',
@@ -895,12 +895,12 @@
     motorCover: './model/03-motor-cover.glb',
     handWashBottle: './model/04-hand-wash-bottle.glb',
     hardDish: './model/05-hard-dish.glb',
-    consilePipe: './model/06-concealed-pipe.glb',
-    soapStand: './model/07-soap-stand.glb',
+    consilePipe: './model/06-concealed-pipe.glb?v=2',
+    soapStand: './model/07-soap-stand.glb?v=2',
     foodOilCan: './model/08-food-oil-can.glb',
     dairyProductsContainer: './model/09-dairy-products-container.glb',
     lunchBox: './model/10-lunch-box.glb',
-    dairySweetContainer: './model/11-dairy-sweet-container.glb',
+    dairySweetContainer: './model/11-dairy-sweet-container.glb?v=2',
     dairyRoundContainer: './model/12-d500-bowl.glb',
     rectangleContainer: './model/13-rectangle-container.glb',
     hook20mm: './model/14-hook-20mm.glb',
@@ -941,12 +941,12 @@
     motorCover: '35deg 72deg 112%',
     handWashBottle: '0deg 78deg 108%',
     hardDish: '0deg 80deg 115%',
-    consilePipe: '80deg 76deg 85%',
-    soapStand: '35deg 70deg 100%',
+    consilePipe: '24deg 68deg 100%',
+    soapStand: '28deg 72deg 132%',
     foodOilCan: '22deg 72deg 108%',
     dairyProductsContainer: '18deg 74deg 108%',
     lunchBox: '38deg 68deg 108%',
-    dairySweetContainer: '18deg 76deg 112%',
+    dairySweetContainer: '25deg 58deg 106%',
     dairyRoundContainer: '18deg 68deg 110%',
     rectangleContainer: '22deg 58deg 108%',
     hook20mm: '55deg 62deg 105%',
@@ -1091,7 +1091,7 @@
           interaction-prompt="none"
           shadow-intensity="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.9' : '0'}"
           shadow-softness="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.8' : '1'}"
-          exposure="${['hardDish', 'soapStand', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : '1.0'}"
+          exposure="${['hardDish', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : '1.0'}"
           tone-mapping="neutral"
           environment-image="neutral"
           camera-orbit="${CAMERA_ORBIT[entry.id] || '0deg 76deg 105%'}"

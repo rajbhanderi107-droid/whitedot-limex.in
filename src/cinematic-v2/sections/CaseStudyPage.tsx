@@ -22,15 +22,15 @@ const handWashModel  = `${basePath}/case-study/model/04-hand-wash-bottle.glb`;
 const hardDishHref   = `${basePath}/case-study/product.html?p=hard-dish`;
 const hardDishModel  = `${basePath}/case-study/model/05-hard-dish.glb`;
 const consilePipeHref  = `${basePath}/case-study/consile-pipe.html`;
-const consilePipeModel = `${basePath}/case-study/model/06-concealed-pipe.glb`;
+const consilePipeModel = `${basePath}/case-study/model/06-concealed-pipe.glb?v=2`;
 const soapStandHref  = `${basePath}/case-study/product.html?p=soap-stand`;
-const soapStandModel = `${basePath}/case-study/model/07-soap-stand.glb`;
+const soapStandModel = `${basePath}/case-study/model/07-soap-stand.glb?v=2`;
 const foodOilCanHref  = `${basePath}/case-study/product.html?p=food-oil-can`;
 const foodOilCanModel = `${basePath}/case-study/model/08-food-oil-can.glb`;
 const dairyContainerHref  = `${basePath}/case-study/product.html?p=dairy-products-container`;
 const dairyContainerModel = `${basePath}/case-study/model/09-dairy-products-container.glb`;
 const lunchboxModel = `${basePath}/case-study/model/10-lunch-box.glb`;
-const dairySweetContainerModel = `${basePath}/case-study/model/11-dairy-sweet-container.glb`;
+const dairySweetContainerModel = `${basePath}/case-study/model/11-dairy-sweet-container.glb?v=2`;
 const dairyRoundContainerModel = `${basePath}/case-study/model/12-d500-bowl.glb`;
 const rectangleContainerModel = `${basePath}/case-study/model/13-rectangle-container.glb`;
 const hook20mmModel = `${basePath}/case-study/model/14-hook-20mm.glb`;
@@ -72,7 +72,7 @@ const thinWallContainerModel = `${basePath}/case-study/model/38-thin-wall-contai
 const carryHandleCapHref = `${basePath}/case-study/product.html?p=carry-handle-cap`;
 const carryHandleCapModel = `${basePath}/case-study/model/39-carry-handle-cap.glb`;
 const toiletBrushHandleHref = `${basePath}/case-study/product.html?p=toilet-brush-handle`;
-const toiletBrushHandleModel = `${basePath}/case-study/model/40-toilet-brush-handle.glb`;
+const toiletBrushHandleModel = `${basePath}/case-study/model/40-toilet-brush-handle.glb?v=2`;
 const roundFoodContainerHref = `${basePath}/case-study/product.html?p=thin-wall-food-container`;
 const roundFoodContainerModel = `${basePath}/case-study/model/41-round-food-container.glb`;
 const filterHousingBlueHref = `${basePath}/case-study/product.html?p=water-filter-housing-blue`;
@@ -887,7 +887,7 @@ export default function CaseStudyPage() {
               exposure="1.0"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="80deg 76deg 60%"
+              camera-orbit="24deg 68deg 100%"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
             />
           ) : (
@@ -925,7 +925,7 @@ export default function CaseStudyPage() {
               exposure="1.1"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="35deg 70deg 92%"
+              camera-orbit="28deg 70deg 108%"
               autoplay
               animation-name="Explode"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
@@ -1051,7 +1051,7 @@ export default function CaseStudyPage() {
         <div className="csp-pmedia"><span className="csp-pidx">11</span>
           {(activeModels.has('dairySweetContainer')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={dairySweetContainerModel} alt="Dairy Sweet Container D-500 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.75" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 76deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={dairySweetContainerModel} alt="Dairy Sweet Container D-500 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.75" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="25deg 58deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}

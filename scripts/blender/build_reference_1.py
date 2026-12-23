@@ -2,10 +2,12 @@
 import sys
 from pathlib import Path
 import math
+import bpy
 from mathutils import Matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
-from casekit import reset, material, surface, rrect, level, loft, arc, sheet, lathe, place, export
+from casekit import reset, material, surface, rrect, level, loft, arc, sheet, lathe, place, export, Marks
+from build_reference_4 import food_safe
 
 
 def vessel(name, mat, rows):
@@ -73,9 +75,19 @@ def dairy():
         (175, 119, 3, 1.8), (173, 117, 2, 1.6)])
     gate = lathe('Round injection gate', [(0, 1.45), (6, 1.45), (6, 1.6),
                  (5.75, 1.9), (5.25, 2), (4.9, 1.74), (0, 1.74)], lid, 96)
+    gate['relief'] = True
     place([gate], Matrix.Translation((-67, 0, 0)))
-    place([cover, gate], Matrix.Translation((-54, 13, 53.5)) @ Matrix.Rotation(-.17, 4, 'Z'))
-    export('11-dairy-sweet-container.glb', .5, True)
+    place([cover, gate], Matrix.Translation((0, -169, 0)))
+    k = Marks(Matrix.Translation((0, 0, 1.62)), white, .3)
+    k.text('D-500', 0, 19, 5, 'arial.ttf')
+    k.text('REUSABLE', 0, -19, 4.6, 'arial.ttf')
+    food_safe(k, -16, -30, 7.5, 0, .45)
+    k.text('\u2672', 0, -30, 9.5, 'seguisym.ttf')
+    k.text('5', 0, -30.6, 3, 'arial.ttf')
+    k.text('\u2744', 16, -30, 9, 'seguisym.ttf')
+    for o in list(bpy.data.objects):
+        place([o], Matrix.Translation((0, 84.5, 0)))
+    export('11-dairy-sweet-container.glb', .4, True)
 
 
 BUILD = {'10': lunch, '11': dairy}
