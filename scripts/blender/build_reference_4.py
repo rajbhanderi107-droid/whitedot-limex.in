@@ -2,6 +2,7 @@
 from pathlib import Path
 import math
 import sys
+import bmesh
 import numpy as np
 from mathutils import Matrix
 
@@ -101,7 +102,7 @@ def bucket():
 
 def brush_handle():
     reset()
-    teal = surface(material('Turquoise moulded PP', (96, 214, 208), .2), .2)
+    teal = surface(material('Turquoise moulded PP', (122, 212, 206), .26), .26)
     W = np.array([(0, 26), (30, 25.7), (66, 25.2), (118, 24.8), (127, 24.3), (134, 22.2), (141, 19.8), (149, 18.9), (180, 18.4), (240, 16.6), (300, 15.1), (334, 14.4), (365, 13.2), (388, 12.4), (400, 12.4)], float)
     Z = np.array([(0, 21), (10, 20.5), (42, 13), (68, 8.4), (90, 6), (120, 4.8), (150, 5.2), (200, 8.6), (245, 11.4), (290, 11), (330, 7), (365, 1.5), (400, -6)], float)
 
@@ -226,11 +227,11 @@ def pipe():
     reset()
     R, B, L = 23., 16.6, 350.
     girth = TAU * R / 3
-    skin = lambda name, rgb, rough: surface(material(name, rgb, rough), rough, tile=girth, n=512, grain=.0035, wave=.005, vary=.05, stretch=7)
+    skin = lambda name, rgb, rough: surface(material(name, rgb, rough), rough, tile=girth, n=512, grain=.0035, wave=.0015, vary=.04, stretch=7)
     black = fleck(skin('Black extruded pipe', (24, 23, 22), .36), (23, 22, 21), (132, 122, 106), girth, 21)
     blue = fleck(skin('Blue marking stripe', (30, 104, 214), .3), (28, 100, 212), (150, 188, 236), girth, 31, .5)
     cutm = fleck(surface(material('Sawn end', (44, 41, 38), .8), .8, tile=24, n=512, grain=.02, wave=.03), (40, 38, 36), (128, 120, 108), 24, 41, 1.1, 1)
-    bore = surface(material('Pipe bore', (20, 20, 20), .5), .5, tile=30, n=512)
+    bore = surface(material('Pipe bore', (18, 18, 18), .82), .82, tile=30, n=512)
     n = 360
     th = np.linspace(0, TAU, n, endpoint=False)
     rng = np.random.default_rng(6)
@@ -282,6 +283,20 @@ def pipe():
             q = rad(38) - q
             v.co = (z, -r * math.cos(q), r * math.sin(q) + R * MM)
         o.data.update()
+    silver = surface(material('Silver stamped marking', (196, 194, 190), .38), .38, tile=20, n=512, grain=.01, wave=.02)
+    k = Marks(Matrix.Translation((0, 0, 0)), silver, .25)
+    marks = [k.text('0090', 92, 0, 14.6, 'consolab.ttf'), k.text('M', 118, 0, 13.6, 'arialbd.ttf', 0, .95), k.stroke([(44, .4), (73, .4)], 2.6), k.stroke([(128, 0), (143, 4.4), (143, -1.2)], 2.6, True)]
+    for o in marks:
+        bm = bmesh.new()
+        bm.from_mesh(o.data)
+        for yy in np.arange(-7, 7.1, .8):
+            bmesh.ops.bisect_plane(bm, geom=bm.verts[:] + bm.edges[:] + bm.faces[:], plane_co=(0, yy * MM, 0), plane_no=(0, 1, 0))
+        for v in bm.verts:
+            x, yy, h = v.co
+            q, r = yy / (R * MM), R * MM + h
+            v.co = (x, -r * math.cos(q), r * math.sin(q) + R * MM)
+        bm.to_mesh(o.data)
+        bm.free()
     export('06-concealed-pipe.glb', .5, True)
 
 
