@@ -218,6 +218,9 @@
   z-index: 1 !important;
 }
 
+/* Fixed-height cards: let the media shrink so two-line names and tags aren't clipped. */
+.csp-grid-section--all .csp-pmedia { min-height: 200px; }
+
 /* Product card */
 .csp-pcard {
   position: relative; border-radius: 24px; overflow: hidden;
