@@ -35,8 +35,9 @@ export const posts = json('products.json')
       return { pct: Number(m[1]), label, grade: isLimex ? m[2].replace(/^LIMEX\s*/i, '') : '' };
     });
     const whole = parts.length >= 2 && parts.every(Boolean) && parts.reduce((t, x) => t + x.pct, 0) === 100;
-    return pct && whole && f.moulding && f.application
-      ? { n: p.index, slug: p.slug, name: p.name, parts, proc: f.moulding, use: f.application }
+    // The process is shown only when the site records it; the card never guesses one.
+    return pct && whole && f.application
+      ? { n: p.index, slug: p.slug, name: p.name, parts, proc: f.moulding || '', use: f.application }
       : null;
   })
   .filter(Boolean);
@@ -141,7 +142,7 @@ body{width:1080px;height:1350px;font-family:Inter,sans-serif;position:relative;o
 <div class="blend"><div class="eyebrow">MATERIAL BLEND</div>
 <div class="bar">${p.parts.map((x) => `<div class="${x === L ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div>
 <div class="legend">${p.parts.map((x) => `<span><i style="background:${x === L ? '#3f8f63' : '#b9bdb7'}"></i><b>${x.pct}%</b> ${x === L ? 'Additive Masterbatch' : x.label === 'PP' ? 'PP homo-polymer' : x.label}</span>`).join('')}</div></div>
-<div class="cards"><div class="card"><small>PROCESS</small><b>${p.proc}</b></div><div class="card"><small>GRADE</small><b>${L.grade || 'Additive Masterbatch'}</b></div><div class="card"><small>MACHINE</small><b>Your existing line</b></div></div>
+<div class="cards"><div class="card">${p.proc ? `<small>PROCESS</small><b>${p.proc}</b>` : `<small>BASE POLYMER</small><b>${p.parts.filter((x) => x !== L).map((x) => (x.label === 'PP' ? 'PP homo-polymer' : x.label)).join(' + ')}</b>`}</div><div class="card"><small>GRADE</small><b>${L.grade || 'Additive Masterbatch'}</b></div><div class="card"><small>MACHINE</small><b>Your existing line</b></div></div>
 <div class="why">${['Limestone based', 'Lower polymer use', 'Samples for trial'].map((t) => `<span>${ic('M11 17.5l4 4 8-9')}${t}</span>`).join('')}</div>
 <div class="cta"><div><small>Samples and trial support · whitedotindia.in</small><div class="ph d">${PHONE[0]} <b>${PHONE[1]}</b></div></div><span class="btn">Request a sample</span></div>
 </body></html>`;
