@@ -5,7 +5,7 @@
   "name": "Rectangle Container",
   "category": "General Packaging",
   "status": "live",
-  "modelFile": "model/product-23-rectangle-box.glb",
+  "modelFile": "model/22-rectangle-box.glb",
   "htmlPage": "product.html?p=rectangle-box",
   "composition": [
     {

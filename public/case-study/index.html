@@ -568,14 +568,13 @@
          display:flex. Switch it to a real stacked grid (the marquee RAF loop is
          skipped on mobile in JS, so no inline transform fights this). */
       .product-grid {
-        display: grid;
-        grid-template-columns: 1fr;
+        display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
         width: 100%;
         gap: 16px;
         padding: 10px 0;
         transform: none;
       }
-      .p-card, .p-card.featured { width: 100%; height: 380px; }
+      .p-card, .p-card.featured { width: 100%; flex: 0 0 100%; scroll-snap-align: start; height: 380px; }
       /* Coverflow perspective and the edge fade only make sense on the marquee. */
       .lens-curve-wrapper { perspective: none; transform-style: flat; padding: 12px 0; }
       .product-grid-section { mask-image: none; -webkit-mask-image: none; }
@@ -784,7 +783,7 @@
       <!-- Stats strip -->
       <div class="hero-stats-strip" data-active-product="overview">
         <div class="hs-cell"><div class="hs-item"><span class="hs-num">44</span><span class="hs-label">Products Mapped</span></div></div>
-        <div class="hs-cell"><div class="hs-divider"></div><div class="hs-item"><span class="hs-num">08</span><span class="hs-label">Live Studies</span></div></div>
+        <div class="hs-cell"><div class="hs-divider"></div><div class="hs-item"><span class="hs-num">44</span><span class="hs-label">Live Studies</span></div></div>
         <div class="hs-cell"><div class="hs-divider"></div><div class="hs-item"><span class="hs-num">3D</span><span class="hs-label">Interactive</span></div></div>
         <div class="hs-cell"><div class="hs-divider"></div><div class="hs-item"><span class="hs-num orange">~38<small>%</small></span><span class="hs-label">CO2e Cut (LCA)</span></div></div>
       </div>
@@ -827,55 +826,56 @@
   const card = document.getElementById('heroCard');
   card.classList.add('expanded');
 
-  // Phones get a stacked static grid instead of the coverflow marquee (see the
+  // Phones get a native scrolling row instead of the coverflow marquee (see the
   // max-width:760px block above). Matches CaseStudyFeature.tsx's isMobileViewport
   // behaviour: no duplicated card set, and no per-frame transform loop.
   const isMobileViewport = window.innerWidth <= 760;
 
   const MODEL_SRC = {
-    toiletBrushHandle: './model/case-40-toilet-brush-handle.glb?v=draco-20261028',
-    roundFoodContainer: './model/case-41-round-food-container.glb',
-    filterHousingBlue: './model/case-42-blue-filter-housing.glb',
-    filterHousingWhite: './model/case-43-white-filter-housing.glb',
-    filterHousingBB10: './model/case-44-bb10-filter-housing.glb',
-    carryHandleCap: './model/case-39-carry-handle-cap.glb?v=draco-20261028',
-    thinWallContainer: './model/case-38-thin-wall-container.glb?v=draco-20261028',
-    ballValve: './model/case-37-ball-valve.glb?v=draco-20261028',
-    bottleCap: './model/case-36-bottle-cap.glb?v=draco-20261028',
-    bobbin: './model/bobbin.glb',
-    container: './model/paint-container-procedural-red-white.glb',
-    motorCover: './model/motor-cover-procedural-black.glb',
-    handWashBottle: './model/hand-wash-bottle-duo.glb',
-    hardDish: './model/lunchbox-tray-four-color-lineup.glb',
-    consilePipe: './model/consile-pipe-procedural.glb',
-    soapStand: './model/soap-stand-procedural.glb',
-    foodOilCan: './model/oil-bottle-card.glb',
-    lunchBox: './model/lunch-box.glb',
-    dairySweetContainer: './model/dairy-sweet-container-procedural.glb',
-    dairyRoundContainer: './model/D500_Bowl.glb',
-    rectangleContainer: './model/rectangle-container-d250.glb',
-    hook20mm: './model/product-15-g1-clip.glb',
-    roundPipe: './model/round-pipe-procedural.glb',
-    applianceTray: './model/product-17-appliance-tray.glb',
-    motorFanBlade: './model/product-18-impeller.glb',
-    cupContainer: './model/product-19-cup-container.glb',
-    toothBrush: './model/product-20-toothbrush-collection.glb',
-    petrolPipe: './model/product-21-petrol-pipe.glb',
-    proteinContainer: './model/unbranded-tall-round-container.glb',
-    rectangleBox: './model/product-23-rectangle-box.glb',
-    smallRoundBottle: './model/product-24-small-round-bottle.glb?v=bright-white-20260716',
-    saltBottle: './model/product-25-salt-bottle.glb',
-    lightWeightContainer: './model/unbranded-thin-wall-tray-photo-match.glb',
-    foodTrayDish: './model/product-27-food-tray-dish-photo-match.glb',
-    lightWeightDish: './model/product-28-thin-wall-circle-dish.glb',
-    dermicoolPowderBottle: './model/product-29-dermicool-powder-bottle.glb?v=rect-narrow-neck-20260717',
-    wovenThread: './model/product-30-woven-thread.glb',
-    toiletSeat: './model/product-33-toilet-seat.glb',
-    nonWovenBag: './model/product-34-nonwoven-bag.glb',
-    courierBag: './model/product-35-courier-bag.glb',
-    stripTape: './model/product-36-strip-tape.glb',
-    darkTalpatri: './model/product-37-dark-plastic-talpatri.glb',
-    circleContainer: './model/product-38-circle-container.glb?v=white-20260728',
+    toiletBrushHandle: './model/40-toilet-brush-handle.glb',
+    roundFoodContainer: './model/41-round-food-container.glb',
+    filterHousingBlue: './model/42-blue-filter-housing.glb',
+    filterHousingWhite: './model/43-white-filter-housing.glb',
+    filterHousingBB10: './model/44-bb10-filter-housing.glb',
+    carryHandleCap: './model/39-carry-handle-cap.glb',
+    thinWallContainer: './model/38-thin-wall-container.glb',
+    ballValve: './model/37-ball-valve.glb',
+    bottleCap: './model/36-bottle-cap.glb',
+    bobbin: './model/01-bobbin.glb',
+    container: './model/02-paint-bucket.glb',
+    motorCover: './model/03-motor-cover.glb',
+    handWashBottle: './model/04-hand-wash-bottle.glb',
+    hardDish: './model/05-hard-dish.glb',
+    consilePipe: './model/06-concealed-pipe.glb',
+    soapStand: './model/07-soap-stand.glb',
+    foodOilCan: './model/08-food-oil-can.glb',
+    dairyProductsContainer: './model/09-dairy-products-container.glb',
+    lunchBox: './model/10-lunch-box.glb',
+    dairySweetContainer: './model/11-dairy-sweet-container.glb',
+    dairyRoundContainer: './model/12-d500-bowl.glb',
+    rectangleContainer: './model/13-rectangle-container.glb',
+    hook20mm: './model/14-hook-20mm.glb',
+    roundPipe: './model/15-round-pipe.glb',
+    applianceTray: './model/16-fridge-washing-machine-tray.glb',
+    motorFanBlade: './model/17-motor-fan-blade.glb',
+    cupContainer: './model/18-cup-container.glb',
+    toothBrush: './model/19-toothbrush.glb',
+    petrolPipe: './model/20-petrol-pipe.glb',
+    proteinContainer: './model/21-protein-container.glb',
+    rectangleBox: './model/22-rectangle-box.glb',
+    smallRoundBottle: './model/23-small-round-bottle.glb',
+    saltBottle: './model/24-salt-bottle.glb',
+    lightWeightContainer: './model/25-light-weight-container.glb',
+    foodTrayDish: './model/26-food-tray-dish.glb',
+    lightWeightDish: './model/27-thermoforming-dish.glb',
+    dermicoolPowderBottle: './model/28-powder-bottle.glb',
+    wovenThread: './model/29-woven-thread.glb',
+    toiletSeat: './model/30-toilet-seat.glb',
+    nonWovenBag: './model/31-non-woven-bag.glb',
+    courierBag: './model/32-courier-bag.glb',
+    stripTape: './model/33-strip-tape.glb',
+    darkTalpatri: './model/34-dark-talpatri.glb',
+    circleContainer: './model/35-circle-container.glb',
   };
   const CAMERA_ORBIT = {
     toiletBrushHandle: '40deg 78deg 112%',
@@ -888,30 +888,37 @@
     ballValve: '-12deg 78deg 115%',
     bottleCap: '25deg 72deg 120%',
     bobbin: '30deg 75deg 105%',
-    container: '28deg 72deg 108%',
-    motorCover: '18deg 75deg 112%',
-    handWashBottle: '20deg 78deg 120%',
+    container: '12deg 74deg 108%',
+    motorCover: '35deg 72deg 112%',
+    handWashBottle: '0deg 78deg 108%',
     hardDish: '20deg 80deg 115%',
     consilePipe: '80deg 76deg 85%',
     soapStand: '26deg 76deg 118%',
     foodOilCan: '22deg 72deg 108%',
-    rectangleContainer: '18deg 68deg 112%',
-    hook20mm: '42deg 68deg 105%',
+    dairyProductsContainer: '18deg 74deg 108%',
+    rectangleContainer: '22deg 58deg 108%',
+    hook20mm: '55deg 62deg 105%',
     roundPipe: '80deg 76deg 92%',
     cupContainer: '20deg 78deg 112%',
-    proteinContainer: '22deg 76deg 112%',
-    rectangleBox: '18deg 70deg 112%',
+    proteinContainer: '0deg 78deg 110%',
+    rectangleBox: '22deg 60deg 108%',
     smallRoundBottle: '20deg 76deg 112%',
-    lightWeightContainer: '24deg 74deg 110%',
+    lightWeightContainer: '24deg 56deg 106%',
     foodTrayDish: '26deg 60deg 108%',
     lightWeightDish: '24deg 66deg 110%',
-    wovenThread: '30deg 75deg 105%',
-    toiletSeat: '22deg 72deg 115%',
-    nonWovenBag: '24deg 76deg 110%',
-    courierBag: '24deg 76deg 110%',
+    wovenThread: '20deg 74deg 105%',
+    toiletSeat: '10deg 78deg 106%',
+    nonWovenBag: '14deg 82deg 106%',
+    courierBag: '10deg 82deg 104%',
     stripTape: '24deg 68deg 110%',
     darkTalpatri: '20deg 48deg 108%',
     circleContainer: '20deg 76deg 112%',
+    applianceTray: '24deg 46deg 104%',
+    motorFanBlade: '28deg 58deg 106%',
+    toothBrush: '14deg 30deg 104%',
+    petrolPipe: '24deg 56deg 106%',
+    dairyRoundContainer: '18deg 68deg 110%',
+    saltBottle: '20deg 74deg 110%',
   };
   const CARD_BADGE = {
     bobbin: 'Featured',
@@ -986,7 +993,7 @@
          ${b ? `<span style="margin:0 4px;color:var(--wd-line-strong);font-size:8px;">·</span>
          <span class="comp-seg-dot limex"></span>
          <span class="comp-seg-label">${b.pct}% ${(b.name || '').split(' ')[0]}</span>` : ''}`
-      : `<span class="comp-seg-dot pp"></span><span class="comp-seg-label">${full && full.dataKind === 'photo-reference' ? 'Orange finish · Folding handle' : full && full.compositionNote ? (full.materialLabel || 'HDPE + LIMEX · Ratio under review') : 'Material spec pending'}</span>`;
+      : `<span class="comp-seg-dot pp"></span><span class="comp-seg-label">${full && full.dataKind === 'photo-reference' ? (entry.id === 'carryHandleCap' ? 'Orange finish · Folding handle' : 'Photo reference') : full && full.compositionNote ? (full.materialLabel || 'HDPE + LIMEX · Ratio under review') : 'Material spec pending'}</span>`;
 
     return `
       <a class="p-card featured live" href="${entry.slug === 'round-pipe' ? './round-pipe.html' : `./product.html?p=${entry.slug}`}" data-product="${entry.id}">
@@ -1002,9 +1009,9 @@
             interaction-prompt="none"
             shadow-intensity="${['foodOilCan', 'smallRoundBottle'].includes(entry.id) ? '0.9' : '0'}"
             shadow-softness="${['foodOilCan', 'smallRoundBottle'].includes(entry.id) ? '0.8' : '1'}"
-            exposure="${entry.id === 'foodOilCan' ? '1.0' : entry.id === 'smallRoundBottle' ? '1.25' : '1.15'}"
+            exposure="${['hardDish', 'soapStand', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : '1.0'}"
             tone-mapping="neutral"
-            environment-image="${entry.id === 'smallRoundBottle' ? 'legacy' : 'neutral'}"
+            environment-image="neutral"
             camera-orbit="${CAMERA_ORBIT[entry.id] || '30deg 75deg 105%'}">
             ${entry.id === 'soapStand' ? '<div class="mv-loader" slot="progress-bar"></div>' : ''}
           </model-viewer>
@@ -1024,9 +1031,10 @@
       </a>`;
   }
 
+  let entries = [];
   async function renderProductGrid() {
     const gridEl = document.getElementById('productGrid');
-    let entries = [];
+
     let specs = {};
     try {
       const [prodRes, specRes] = await Promise.all([
@@ -1166,6 +1174,17 @@
   const section = document.querySelector('.product-grid-section');
 
   let scrollX = 0;
+  let sliding = () => false;
+  if (!isMobileViewport) {
+    const { bindSlide } = await import('./js/slide.js');
+    sliding = bindSlide(grid, delta => {
+      const cycle = grid.children[grid.childElementCount / 2].offsetLeft - grid.children[0].offsetLeft;
+      if (!cycle) return;
+      currentSpeed = 0;
+      scrollX = ((scrollX + delta) % cycle + cycle) % cycle;
+      grid.style.transform = 'translate3d(' + -scrollX + 'px,0,0)';
+    }, () => true, new AbortController().signal);
+  }
   const BASE_SPEED = 0.65;
   let currentSpeed = 0; // eased toward target — no hard stop/start jank
   let isPaused = false;
@@ -1186,8 +1205,8 @@
     ballValve: [['37', 'Ball Valve', false], ['30%', 'LIMEX in Trial', false], ['70%', 'PP in Trial', false], ['29', 'Trial Record', true]],
     bottleCap: [['36', 'Bottle Cap', false], ['48.4 g', 'Original Weight', false], ['56.0 g', 'Trial Weight', false], ['TDS', 'Trial Record', true]],
     overview: [
-      ['44', 'Products Mapped', false],
-      ['09', 'Live Studies', false],
+      [String(entries.length), 'Products Mapped', false],
+      [String(entries.filter(e => e.status === 'live').length), 'Live Studies', false],
       ['3D', 'Interactive', false],
       ['~38<small>%</small>', 'CO2e Cut (LCA)', true],
     ],
@@ -1213,43 +1232,65 @@
       ['04', 'Hand Wash Bottle', false],
       ['2', 'Colorways', false],
       ['3D', 'Static Preview', false],
-      ['Live', 'Product 05', true],
+      ['Live', 'Product 04', true],
     ],
     hardDish: [
       ['05', 'Hard Dish', false],
       ['4', 'Colorways', false],
       ['3D', 'Photo-Matched', false],
-      ['Live', 'Product 06', true],
+      ['Live', 'Product 05', true],
     ],
     consilePipe: [
       ['06', 'Concealed Pipe', false],
-      ['ISI', 'Style Marking', false],
+      ['Blue', 'Stripe', false],
       ['3D', 'Photo-Matched', false],
-      ['Live', 'Product 07', true],
+      ['Live', 'Product 06', true],
     ],
     soapStand: [
       ['07', 'Soap Stand', false],
       ['3', 'Part Assembly', false],
       ['3D', 'Photo-Matched', false],
-      ['Live', 'Product 08', true],
+      ['Live', 'Product 07', true],
     ],
     foodOilCan: [
       ['08', 'Food Oil Can', false],
       ['145', 'mm Wide Face', false],
       ['3D', 'Photo-Matched', false],
-      ['Live', 'Product 09', true],
+      ['Live', 'Product 08', true],
     ],
     dairyProductsContainer: [
       ['09', 'Dairy Products Container', false],
       ['Dairy', 'Packaging', false],
       ['3D', 'Photo-Matched', false],
-      ['Live', 'Product 10', true],
+      ['Live', 'Product 09', true],
     ],
   };
+  for (const entry of entries) {
+    productStats[entry.id] ??= [
+      [entry.index, entry.name], ['3D', 'Interactive'],
+      [entry.status === 'live' ? 'Live' : 'Preview', entry.category],
+      [String(entries.length), 'Products Mapped', true],
+    ];
+  }
+  if (isMobileViewport && entries.length) {
+    const updateSelection = () => {
+      const stride = grid.children[1]?.offsetLeft - grid.children[0].offsetLeft;
+      const selected = entries[Math.round(grid.scrollLeft / stride)];
+      if (selected) setActiveProduct(selected.id);
+    };
+    grid.addEventListener('scroll', updateSelection, { passive: true });
+    updateSelection();
+  }
   function setActiveProduct(product) {
     if (!statsStrip || !productStats[product] || activeProduct === product) return;
     activeProduct = product;
     statsStrip.dataset.activeProduct = product;
+    const item = entries.find(p => p.id === product);
+    if (item) {
+      const arrow = document.querySelector('.go-btn');
+      document.querySelector('.explore-link').href = arrow.href = './product.html?p=' + item.slug;
+      arrow.setAttribute('aria-label', 'Open ' + item.name + ' case study');
+    }
     statsStrip.innerHTML = productStats[product].map((stat, index) => `
       <div class="hs-cell">
         ${index > 0 ? '<div class="hs-divider"></div>' : ''}
@@ -1311,17 +1352,17 @@
         nearestDistance = absT;
       }
     });
-    if (!isPaused && nearestProduct && nearestDistance < 0.34) setActiveProduct(nearestProduct);
+    if ((!isPaused || sliding()) && nearestProduct && nearestDistance < 0.34) setActiveProduct(nearestProduct);
   }
 
   function tick() {
     // Ease speed toward target — gentle decelerate on hover, gentle resume on leave
-    const targetSpeed = (isPaused || reduceMotion) ? 0 : BASE_SPEED;
+    const targetSpeed = (isPaused || sliding() || reduceMotion) ? 0 : BASE_SPEED;
     currentSpeed += (targetSpeed - currentSpeed) * 0.055;
     if (Math.abs(currentSpeed) < 0.002) currentSpeed = 0;
     if (currentSpeed > 0) {
       scrollX += currentSpeed;
-      const halfWidth = grid.scrollWidth / 2;
+      const halfWidth = grid.children[grid.childElementCount / 2].offsetLeft - grid.children[0].offsetLeft;
       if (scrollX >= halfWidth) scrollX -= halfWidth;
       grid.style.transform = `translate3d(${-scrollX}px, 0, 0)`;
     }

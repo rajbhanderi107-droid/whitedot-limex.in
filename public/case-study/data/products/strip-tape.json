@@ -5,7 +5,7 @@
   "name": "Strip Tape",
   "category": "Industrial Packaging",
   "status": "live",
-  "modelFile": "model/product-36-strip-tape.glb",
+  "modelFile": "model/33-strip-tape.glb",
   "htmlPage": "product.html?p=strip-tape  (generic template, no dedicated file)",
   "composition": [
     {

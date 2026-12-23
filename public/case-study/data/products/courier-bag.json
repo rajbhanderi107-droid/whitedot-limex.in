@@ -5,7 +5,7 @@
   "name": "Courier Bag",
   "category": "Logistics Packaging",
   "status": "live",
-  "modelFile": "model/product-35-courier-bag.glb",
+  "modelFile": "model/32-courier-bag.glb",
   "htmlPage": "product.html?p=courier-bag  (generic template, no dedicated file)",
   "composition": [
     {

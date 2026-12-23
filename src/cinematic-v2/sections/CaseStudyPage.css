@@ -541,3 +541,17 @@
 @media (max-width: 1023px) and (min-width: 761px) {
   .csp-grid-section--all .csp-pgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+.csp-grid-section.csp-swipe .csp-pgrid {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.csp-grid-section.csp-swipe .csp-pcard {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+@media (min-width: 761px) {
+  .csp-grid-section.csp-swipe .csp-pcard { flex-basis: calc(50% - 9px); }
+}

@@ -5,7 +5,7 @@
   "name": "Petrol Pipe",
   "category": "Automotive Component",
   "status": "live",
-  "modelFile": "model/product-21-petrol-pipe.glb",
+  "modelFile": "model/20-petrol-pipe.glb",
   "htmlPage": "product.html?p=petrol-pipe  (generic template, no dedicated file)",
   "composition": [
     {
