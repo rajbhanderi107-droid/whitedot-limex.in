@@ -1,7 +1,7 @@
 // Draws a short vertical teaching video for each case study:
 // public/social/reels/<index>-<slug>.mp4 (1080x1920, about 20 s, H.264 + silent
 // AAC so Instagram Reels and Facebook accept it). Seven scenes cross-fade: the
-// question; limestone; the LIMEX compound; the blend (pellets drawn in the
+// question; limestone; the masterbatch compound; the blend (pellets drawn in the
 // product's own ratio); the product (its real 3D model, turning); the machine;
 // and how to ask for a sample. Every claim is one the site already makes.
 //
@@ -38,8 +38,8 @@ const posts = json('products.json')
       return { pct: Number(m[1]), label: isLimex ? 'LIMEX' : m[2].replace(/^balance$/i, 'Other materials'), grade: isLimex ? m[2].replace(/^LIMEX\s*/i, '') : '' };
     });
     const whole = parts.length >= 2 && parts.every(Boolean) && parts.reduce((t, x) => t + x.pct, 0) === 100;
-    return /^\d{1,2}% LIMEX/.test(f.mixRatio || '') && whole && f.moulding && f.application
-      ? { n: p.index, slug: p.slug, name: p.name, parts, proc: f.moulding, use: f.application }
+    return /^\d{1,2}% LIMEX/.test(f.mixRatio || '') && whole && f.application
+      ? { n: p.index, slug: p.slug, name: p.name, parts, proc: f.moulding || '', use: f.application }
       : null;
   })
   .filter(Boolean);
@@ -62,7 +62,6 @@ await new Promise((d) => srv.listen(0, '127.0.0.1', d));
 const base = `http://127.0.0.1:${srv.address().port}`;
 const uri = (f) => 'data:image/png;base64,' + readFileSync(f).toString('base64');
 const logo = readFileSync(resolve(pub, 'assets/whitedot-logo-enhanced.svg'), 'utf8').replace(/<\?xml[^>]*>/, '');
-const tbm = uri(resolve(pub, 'assets/tbm-logo.png')), limex = uri(resolve(pub, 'assets/limex-wordmark.png'));
 const b = await chromium.launch({ executablePath: process.env.CHROME_PATH || undefined, args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 
 /** One full turn of the product as transparent PNG frames in `dir`; returns the box that holds it in every frame. */
@@ -124,7 +123,7 @@ body.dark{background:#3a3d3c;color:#fff}
 .sub{position:absolute;left:72px;top:1130px;font-size:34px;color:#6b706e}
 .mat{position:absolute;left:72px;bottom:400px;display:flex;align-items:center;gap:22px}.mat img{height:28px;filter:brightness(0) invert(1);opacity:.85}.mat img.l{height:32px}.mat span{font-size:15px;letter-spacing:3px;color:#aeb3b0}`;
 const page = (cls, body) => `<!doctype html><html><head><meta charset="utf-8"><style>${CSS}</style></head><body class="${cls}">
-<div class="top"><div class="brand">${logo}White Dot</div><div class="auth">AUTHORIZED LIMEX PARTNER</div></div>${body}</body></html>`;
+<div class="top"><div class="brand">${logo}White Dot</div><div class="auth">ADDITIVE MASTERBATCH</div></div>${body}</body></html>`;
 const blobs = '<div class="blob" style="width:380px;height:380px;right:-220px;top:240px"></div><div class="blob" style="width:280px;height:280px;left:-140px;top:1240px;opacity:.7"></div>';
 const withProduct = (n, cap) => page('', `${blobs}<div class="step">CASE STUDY ${n}</div><div class="stage"></div><div class="cap">${cap}</div>`);
 
@@ -141,7 +140,7 @@ const pellets = (cols) => { let out = '', k = 0;
     out += `<ellipse cx="${cx}" cy="${cy}" rx="17" ry="13" transform="rotate(${(k * 37) % 180} ${cx} ${cy})" fill="${cols(k++)}" stroke="rgba(60,64,62,.25)" stroke-width="1.5"/>`;
   }
   return { out, n: k }; };
-const compound = SVG(`${pellets(() => '#f4f2ec').out}<text x="300" y="545" text-anchor="middle" font-size="30" letter-spacing="5" font-weight="600" fill="#6b706e">LIMEX PELLETS</text>`);
+const compound = SVG(`${pellets(() => '#f4f2ec').out}<text x="300" y="545" text-anchor="middle" font-size="30" letter-spacing="5" font-weight="600" fill="#6b706e">MASTERBATCH PELLETS</text>`);
 const mix = (pct) => { const n = pellets(() => '').n, green = new Set();
   for (let i = 0; i < Math.round((n * pct) / 100); i++) green.add(Math.floor((i * n) / Math.round((n * pct) / 100)));
   return SVG(`${pellets((k) => (green.has(k) ? '#3f8f63' : '#c4c7c2')).out}`); };
@@ -150,16 +149,16 @@ const lesson = (step, art, title, line) => page('', `${blobs}<div class="step">$
 /** The teaching scenes, in order: [seconds on screen, html, product shown?]. */
 const scenes = (p) => {
   const lim = p.parts.find((x) => x.label === 'LIMEX'), other = p.parts.filter((x) => x.label !== 'LIMEX');
-  const blend = p.parts.map((x, k) => `${k ? '<i>+</i>' : ''}<span class="${x.label === 'LIMEX' ? 'l' : ''}"><b>${x.pct}%</b></span> ${x.label}`).join('');
+  const AM = 'Additive Masterbatch', lab = (x) => (x.label === 'LIMEX' ? AM : x.label);
+  const blend = p.parts.map((x, k) => `${k ? '<i>+</i>' : ''}<span class="${x.label === 'LIMEX' ? 'l' : ''}"><b>${x.pct}%</b></span> ${lab(x)}`).join('');
   return [
-    [2.8, page('', `${blobs}<div class="rule"></div><div class="big">Can a plastic part be made<b>with less plastic?</b></div><div class="sub">A 20-second lesson on LIMEX</div>`), false],
-    [3.4, lesson('STEP 1 · THE RAW MATERIAL', rock, '<h2>It starts with <b>limestone.</b></h2>', 'LIMEX is based on calcium carbonate, the main mineral in limestone.'), false],
-    [3.4, lesson('STEP 2 · THE COMPOUND', compound, '<h2>TBM, Japan turns it into <b>LIMEX.</b></h2>', 'A limestone-based compound, supplied as pellets.'), false],
-    [3.6, lesson('STEP 3 · THE BLEND', mix(lim.pct), `<h2>${blend}</h2><div class="bar">${p.parts.map((x) => `<div class="${x.label === 'LIMEX' ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div>`, `LIMEX pellets are blended with ${other.map((x) => x.label === 'PP' ? 'polypropylene (PP)' : x.label.toLowerCase()).join(' and ')} before moulding.`), false],
+    [2.8, page('', `${blobs}<div class="rule"></div><div class="big">Can a plastic part be made<b>with less plastic?</b></div><div class="sub">A 20-second lesson on Additive Masterbatch</div>`), false],
+    [3.4, lesson('STEP 1 · THE RAW MATERIAL', rock, '<h2>It starts with <b>limestone.</b></h2>', 'Additive Masterbatch is based on calcium carbonate, the main mineral in limestone.'), false],
+    [3.4, lesson('STEP 2 · THE COMPOUND', compound, '<h2>It becomes <b>Additive Masterbatch.</b></h2>', 'A limestone-based compound, supplied as pellets.'), false],
+    [3.6, lesson('STEP 3 · THE BLEND', mix(lim.pct), `<h2>${blend}</h2><div class="bar">${p.parts.map((x) => `<div class="${x.label === 'LIMEX' ? 'l' : 'o'}" style="width:${x.pct}%"></div>`).join('')}</div>`, `Masterbatch pellets are blended with ${other.map((x) => x.label === 'PP' ? 'polypropylene (PP)' : x.label.toLowerCase()).join(' and ')} before processing.`), false],
     [3.4, page('', `${blobs}<div class="step">STEP 4 · THE PRODUCT · CASE STUDY ${p.n}</div><div class="stage"></div><div class="cap"><h2><b>${p.name}</b></h2><p>${p.use}. Made with the blend above.</p></div>`), true],
-    [3.2, page('', `${blobs}<div class="step">STEP 5 · THE MACHINE</div><div class="stage"></div><div class="cap"><h2>Less plastic. <b>Same machine.</b></h2><p>${p.proc} on a standard line. Up to 80% LIMEX in selected grades, confirmed by trial.</p></div>`), true],
-    [2.8, page('dark', `<div class="rule"></div><div class="big">Try it on<b>your product.</b></div><div class="end"><small>Grade selection, samples and trial support</small><div class="ph">${PHONE[0]} <b>${PHONE[1]}</b></div><div class="web">whitedotindia.in</div></div>
-<div class="mat"><span>MATERIAL BY</span><img src="${tbm}"><img class="l" src="${limex}"></div>`), false],
+    [3.2, page('', `${blobs}<div class="step">STEP 5 · THE MACHINE</div><div class="stage"></div><div class="cap"><h2>Less plastic. <b>Same machine.</b></h2><p>${p.proc ? `${p.proc} on a standard line.` : 'Runs on a standard line.'} Grade and ratio are confirmed by trial on your product.</p></div>`), true],
+    [2.8, page('dark', `<div class="rule"></div><div class="big">Try it on<b>your product.</b></div><div class="end"><small>Grade selection, samples and trial support</small><div class="ph">${PHONE[0]} <b>${PHONE[1]}</b></div><div class="web">whitedotindia.in</div></div>`), false],
   ];
 };
 const FADE = 0.4;
