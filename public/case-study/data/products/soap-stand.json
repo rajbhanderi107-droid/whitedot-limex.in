@@ -71,7 +71,7 @@
       "verified": true
     }
   ],
-  "modelFile": "model/soap-stand-procedural.glb",
+  "modelFile": "model/07-soap-stand.glb",
   "htmlPage": "product.html?p=soap-stand  (generic template, no dedicated file)",
   "referenceGrade": "PE26 F-51",
   "mixRatio": "30% LIMEX PE26 F-51 + 70% PP Homo-Polymer",

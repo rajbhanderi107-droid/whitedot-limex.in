@@ -20,13 +20,13 @@ const motorCoverPoster = `${basePath}/case-study/img/motor-cover-hero.jpg`;
 const handWashHref   = `${basePath}/case-study/hand-wash-bottle.html`;
 const handWashModel  = `${basePath}/case-study/model/04-hand-wash-bottle.glb`;
 const hardDishHref   = `${basePath}/case-study/product.html?p=hard-dish`;
-const hardDishModel  = `${basePath}/case-study/model/lunchbox-tray-four-color-lineup.glb`;
+const hardDishModel  = `${basePath}/case-study/model/05-hard-dish.glb`;
 const consilePipeHref  = `${basePath}/case-study/consile-pipe.html`;
 const consilePipeModel = `${basePath}/case-study/model/06-concealed-pipe.glb`;
 const soapStandHref  = `${basePath}/case-study/product.html?p=soap-stand`;
-const soapStandModel = `${basePath}/case-study/model/soap-stand-procedural.glb`;
+const soapStandModel = `${basePath}/case-study/model/07-soap-stand.glb`;
 const foodOilCanHref  = `${basePath}/case-study/product.html?p=food-oil-can`;
-const foodOilCanModel = `${basePath}/case-study/model/oil-bottle-procedural.glb`;
+const foodOilCanModel = `${basePath}/case-study/model/08-food-oil-can.glb`;
 const dairyContainerHref  = `${basePath}/case-study/product.html?p=dairy-products-container`;
 const dairyContainerModel = `${basePath}/case-study/model/09-dairy-products-container.glb`;
 const lunchboxModel = `${basePath}/case-study/model/10-lunch-box.glb`;
@@ -58,11 +58,11 @@ const nonWovenBagModel = `${basePath}/case-study/model/31-non-woven-bag.glb`;
 const courierBagHref = `${basePath}/case-study/product.html?p=courier-bag`;
 const courierBagModel = `${basePath}/case-study/model/32-courier-bag.glb`;
 const stripTapeHref = `${basePath}/case-study/product.html?p=strip-tape`;
-const stripTapeModel = `${basePath}/case-study/model/product-36-strip-tape.glb`;
+const stripTapeModel = `${basePath}/case-study/model/33-strip-tape.glb`;
 const darkTalpatriHref = `${basePath}/case-study/product.html?p=dark-plastic-talpatri`;
-const darkTalpatriModel = `${basePath}/case-study/model/product-37-dark-plastic-talpatri.glb`;
+const darkTalpatriModel = `${basePath}/case-study/model/34-dark-talpatri.glb`;
 const circleContainerHref = `${basePath}/case-study/product.html?p=circle-container`;
-const circleContainerModel = `${basePath}/case-study/model/product-38-circle-container.glb?v=white-20260728`;
+const circleContainerModel = `${basePath}/case-study/model/35-circle-container.glb`;
 const bottleCapHref = `${basePath}/case-study/product.html?p=bottle-cap`;
 const bottleCapModel = `${basePath}/case-study/model/36-bottle-cap.glb`;
 const ballValveHref = `${basePath}/case-study/product.html?p=ball-valve`;
@@ -453,8 +453,24 @@ export default function CaseStudyPage() {
     const speed  = 0.65;
     let paused   = false;
 
-    grid.addEventListener('mouseenter', () => { paused = true; });
-    grid.addEventListener('mouseleave', () => { paused = false; });
+    const slideEvents = new AbortController();
+    const { signal } = slideEvents;
+    let sliding = () => false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!isMobileViewport) {
+      grid.addEventListener('mouseenter', () => { paused = true; }, { signal });
+      grid.addEventListener('mouseleave', () => { paused = false; }, { signal });
+      const slideUrl = basePath + '/case-study/js/slide.js';
+      import(/* @vite-ignore */ slideUrl).then(({ bindSlide }) => {
+        if (signal.aborted) return;
+        sliding = bindSlide(grid, (delta: number) => {
+          const cycle = (grid.children[grid.childElementCount / 2] as HTMLElement).offsetLeft - (grid.children[0] as HTMLElement).offsetLeft;
+          if (!cycle) return;
+          scrollX = ((scrollX + delta) % cycle + cycle) % cycle;
+          grid.style.transform = 'translate3d(' + -scrollX + 'px,0,0)';
+        }, () => !allProductsOpenRef.current, signal);
+      });
+    }
 
     const cardEls = [...grid.querySelectorAll<HTMLElement>('.csp-pcard')];
     cardEls.forEach((c, i) => c.style.setProperty('--ci', String(Math.min(i, 8))));
@@ -520,16 +536,16 @@ export default function CaseStudyPage() {
           nearestDistance = absT;
         }
       });
-      if (!paused && nearestProduct && nearestDistance < 0.34) {
+      if ((!paused || sliding()) && nearestProduct && nearestDistance < 0.34) {
         setActiveProductKey(nearestProduct);
       }
     }
 
     function tick() {
-      if (!paused) {
+      if (!paused && !sliding() && !reduced.matches && !allProductsOpenRef.current) {
         scrollX += speed;
-        const half = grid!.scrollWidth / 2;
-        if (scrollX >= half) scrollX = 0;
+        const half = (grid!.children[grid!.childElementCount / 2] as HTMLElement).offsetLeft - cardEls[0].offsetLeft;
+        if (scrollX >= half) scrollX -= half;
         grid!.style.transform = `translate3d(${-scrollX}px,0,0)`;
       }
       if (allProductsOpenRef.current) {
@@ -594,6 +610,7 @@ export default function CaseStudyPage() {
     }
 
     return () => {
+      slideEvents.abort();
       stopMobilePool?.();
       statSpy?.disconnect();
       window.clearTimeout(product13Warmup);
@@ -1039,7 +1056,7 @@ export default function CaseStudyPage() {
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
         </div>
-        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Dairy Sweet Container</div><div className="csp-ptag">Compact PP Container - Smaller Than Product 14</div><Composition k="dairySweetContainer">Food-grade PP</Composition></div><span className="csp-pgo">-&gt;</span></div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Dairy Sweet Container</div><div className="csp-ptag">Compact rectangular PP container</div><Composition k="dairySweetContainer">Food-grade PP</Composition></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
       {/* 12 D500 Bowl - live */}
@@ -1553,7 +1570,7 @@ export default function CaseStudyPage() {
             </div>
 
             {/* Product marquee */}
-            <div className={`csp-grid-section${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}${gridInView ? ' csp-inview' : ''}`} ref={sectionRef}>
+            <div className={`csp-grid-section${isMobileViewport && !allProductsOpen ? ' csp-swipe' : ''}${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}${gridInView ? ' csp-inview' : ''}`} ref={sectionRef}>
               <div className="csp-lens-wrap">
                 <div className="csp-pgrid" ref={gridRef}>
                   {cards}

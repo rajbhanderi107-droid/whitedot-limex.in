@@ -3,10 +3,10 @@ const LIVE_CASE_STUDY_MODELS = [
   '../model/02-paint-bucket.glb',
   '../model/03-motor-cover.glb',
   '../model/04-hand-wash-bottle.glb',
-  '../model/lunchbox-tray-four-color-lineup.glb',
+  '../model/05-hard-dish.glb',
   '../model/06-concealed-pipe.glb',
-  '../model/soap-stand-procedural.glb',
-  '../model/oil-bottle-procedural.glb',
+  '../model/07-soap-stand.glb',
+  '../model/08-food-oil-can.glb',
   '../model/09-dairy-products-container.glb',
 ].map((path) => new URL(path, import.meta.url).href);
 

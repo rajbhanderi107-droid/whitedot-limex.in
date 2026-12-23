@@ -517,7 +517,7 @@
           "alt": "Supplied bottle cap photograph showing the recessed interior and fine outer grip ribs"
         }
       ],
-      "tagline": "An ivory ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
+      "tagline": "A white ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
       "description": "An ivory bottle cap produced by injection moulding with HDPE M5018L and LIMEX PE 26-F51. The cap features a recessed interior, rounded rim and fine external grip ribs. Recorded product weights are 48.4 g for the original part and 56.0 g for the trial part.",
       "referenceGrade": "PE 26-F51",
       "mixRatio": "Trial formulation under review",
@@ -1862,7 +1862,7 @@
         },
         {
           "label": "Modelled Envelope",
-          "value": "200 x 140 x 50 mm (L x W x H), smaller than Product 14 on every axis",
+          "value": "200 x 140 x 50 mm (L x W x H)",
           "source": "user-corrected product relationship",
           "verified": false
         },
@@ -1880,7 +1880,7 @@
         },
         {
           "label": "Molded Markings",
-          "value": "HAVMOR PLAST PVT LTD. / D-500 / REUSABLE / FOOD SAFE / PP5 / FREEZER SAFE",
+          "value": "D-500 / REUSABLE / FOOD SAFE / PP5 / FREEZER SAFE",
           "source": "dairy-sweet-container-reference",
           "verified": true
         }
@@ -2069,8 +2069,8 @@
       "category": "Hardware",
       "status": "live",
       "application": "20 mm three-prong hook",
-      "tagline": "A flexible 20 mm retaining clip, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
-      "description": "A flexible W-profile 20 mm retaining clip with rounded prongs, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "tagline": "A 20 mm hook, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "description": "A 20 mm hook, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
       "highlights": [
         {
           "num": "3D",
@@ -2204,7 +2204,7 @@
         },
         {
           "label": "Model Asset",
-          "value": "round-pipe-procedural.glb",
+          "value": "15-round-pipe.glb",
           "source": "White Dot case-study model asset",
           "verified": true
         }
@@ -3756,8 +3756,8 @@
           "source": "circle-container-model-reference"
         }
       ],
-      "tagline": "A 3 litre circular bucket-style container with a wire bail handle.",
-      "description": "A 3 litre circular bucket-style container with a wire bail handle. Material composition pending verification.",
+      "tagline": "A 3 litre circular bucket-style container with a red plastic carry handle.",
+      "description": "A 3 litre circular bucket-style container with a red plastic carry handle. Material composition pending verification.",
       "index": "35",
       "name": "Circle Container",
       "category": "General Packaging",

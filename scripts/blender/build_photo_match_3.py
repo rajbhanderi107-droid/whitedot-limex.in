@@ -35,8 +35,8 @@ def hand_wash():
     reset()
     black = surface(material('Black pump PP', (22, 22, 23), .3), .3)
     N, R, D = 22, 44, 3.4
-    prof = np.array([(37.5, 1.6), (39.4, 5), (42, 16), (43.8, 30), (44, 46), (42.6, 62), (38.6, 76), (32.4, 86), (24.6, 93), (18, 96.6), (15.4, 98)])
-    zs = np.append(1.6 + 2.2 * np.arange(44), 98)
+    prof = np.array([(31,1.6),(33.6,4),(35.8,9),(38,14),(42.2,24),(43.2,33),(44,43),(43,53),(40,63),(36,72.5),(32,77.5),(27.4,82),(19.4,87),(15,90)])
+    zs = np.linspace(1.6,90,80)
     rs = np.interp(zs, prof[:, 1], prof[:, 0])
     rs = np.convolve(np.pad(rs, 4, 'edge'), np.ones(9) / 9, 'valid')
     row = 44.0
@@ -55,31 +55,21 @@ def hand_wash():
 
     for side, rgb in ((-1, (216, 212, 208)), (1, (136, 165, 22))):
         mat = surface(material('White glossy PP' if side < 0 else 'Lime glossy PP', rgb, .24), .24)
-        rings = [(0, 3), (30, 3), (33, .4), (35.6, 0), (37, .6)]
+        rings = [(0, 3), (26, 3), (28, .4), (30, 0), (31, .6)]
         for r, z in zip(rs, zs):
-            fade = min(1, max(0, z - 2) / 5) * min(1, max(0, 96 - z) / 9) * r / R
+            fade = min(1, max(0, z - 2) / 5) * min(1, max(0, 89 - z) / 9) * r / R
             rings.append((lambda t, r=r, z=z, f=fade: r - D * f * pit(t, z), z))
-        rings += [(15.4, 98.6), (14.6, 99.2), (14.4, 104), (0, 104)]
-        parts = [lathe('Bottle', rings, mat, N * 20, 70)]
-        bm = bmesh.new()
-        bm.from_mesh(parts[0].data)
-        far = lambda v: math.hypot(v.co.x, v.co.y)
-        for f in [f for f in bm.faces if len(f.verts) == 4]:
-            a, b, c, d = f.verts
-            pair = (a, c) if far(a) + far(c) > far(b) + far(d) else (b, d)
-            bmesh.utils.face_split(f, *pair)
-        bm.to_mesh(parts[0].data)
-        bm.free()
-        finish(parts[0], mat, 70, False)
-        parts.append(lathe('Collar', [(0, 100), (14.2, 100), (14.6, 100.4)] + [(lambda t, k=k: 14.6 + .22 * max(-1, min(1, 2.4 * math.cos(t * 72))), z) for k, z in enumerate((101, 114.6))] + [(14.2, 115.6), (13.4, 116), (0, 116)], black, 576, 40))
-        parts.append(lathe('Pump neck', [(0, 115), (9.6, 115), (9.6, 119.4), (9, 120), (6.6, 120.2), (6.4, 120.6), (6.4, 126), (0, 126)], black, 96))
+        rings += [(15.4, 90.6), (14.6, 91.2), (12.5, 91.8), (12.5, 104), (0, 104)]
+        parts = [lathe('Bottle', rings, mat, N * 32, 70)]
+        parts.append(lathe('Collar', [(0, 100), (14.2, 100), (14.6, 100.4)] + [(lambda t, k=k: 14.6 + .08 * max(-1, min(1, 2.4 * math.cos(t * 120))), z) for k, z in enumerate((101.7, 114.6))] + [(14.2, 115.6), (13.4, 116), (0, 116)], black, 576, 40))
+        parts.append(lathe('Pump neck', [(0, 115), (9.6, 115), (9.6, 119.4), (9, 120), (6.6, 120.2), (6.4, 120.6), (6.4, 129), (0, 129)], black, 96))
         x = np.linspace(-9, 29, 40)
         path = [(q, 128.6 + 2.6 * np.sin((q + 9) / 38 * math.pi) - (max(0, q - 23) ** 2) * .035) for q in x]
         w = np.interp(x, [-9, -7, 2, 10, 22, 29], [9, 13, 15.6, 13.6, 9.6, 6.4])
         t = np.interp(x, [-9, -7, 2, 10, 22, 29], [2, 3.6, 6, 5.2, 3.8, 2.6])
         parts.append(sweep('Pump lever', path, lambda i: oval(w[i], t[i], 2.8), black))
         for p in parts:
-            place([p], move(side * 51, 0, 0) @ turn(0 if side < 0 else 180, 'Z'))
+            place([p], move(side * 51, 0, 0 if p == parts[0] else -8) @ turn(0 if side < 0 else 180, 'Z'))
     export('04-hand-wash-bottle.glb', .75, True)
 
 
@@ -91,10 +81,14 @@ def dairy():
     k = Marks(move(-20, 16, 79), mat, .3)
     k.ring(0, 0, 4.6, .4)
     k.text('5', 0, 0, 4, 'arial.ttf')
-    fr = turn(-58, 'Z') @ move(44.8, 0, 72.6)
-    sheet('Tear tab', [[(-1, -5), (3.4, -4.6), (5.6, -3), (5.8, 3), (3.4, 4.6), (-1, 5)], [(1.4, -2.4), (3.6, -2), (3.6, 2), (1.4, 2.4)]], 0, 1.8, mat, .4, fr)
-    for y in (-7.4, 7.4):
-        sheet('Break bridge', [[(-1, y - .9), (1.9, y - .9), (1.9, y + .9), (-1, y + .9)]], -2.6, 2, mat, .3, fr)
+    for start,end in ((-74,-60),(-59.4,-42)):
+        points = []
+        for t in np.linspace(start,end,30):
+            r = 45.1 + 4.6 * min(1,(t+74)/10)
+            points.append((r*math.cos(math.radians(t)),r*math.sin(math.radians(t))))
+        inside = [(x*(1-1.6/math.hypot(x,y)),y*(1-1.6/math.hypot(x,y))) for x,y in reversed(points)]
+        sheet('Tear band', [points+inside],71,77,mat,.2)
+    sheet('Tab joint', [[(45,-.8),(49,-.8),(49,.8),(45,.8)]],71,77,mat,.15,turn(-55,'Z'))
     export('09-dairy-products-container.glb', .7, True)
 
 
@@ -147,7 +141,7 @@ def appliance_tray():
         return P
     win = lambda w, h, r: rrect(w, h, r, n) + np.array([-9, 7])
     rings = [level(outline(588, 474, 14, 24), 0), level(outline(585, 471, 14, 24), 36), level(outline(582, 468, 14, 24), 41), level(outline(575, 461, 13, 23), 44),
-             level(outline(548, 436, 14, 16), 44.6), level(outline(536, 424, 14, 10), 43), level(win(500, 334, 12), 31), level(win(494, 328, 11), 29.4), level(win(462, 270, 8), 28.6), level(win(457, 265, 7), 27), level(win(456, 264, 6), 14)]
+             level(outline(548, 436, 14, 16), 44.6), level(win(506, 340, 15), 44), level(win(502, 336, 13), 42), level(win(500, 334, 12), 31), level(win(494, 328, 11), 29.4), level(win(462, 270, 8), 28.6), level(win(457, 265, 7), 27), level(win(456, 264, 6), 14)]
     loft('Frame shell', rings, mat, angle=28, thick=3)
     skirt = [level(win(500, 312, 12), 29), level(win(500, 312, 12), 8)]
     loft('Inner frame wall', skirt, mat, thick=2.6)
@@ -155,10 +149,10 @@ def appliance_tray():
         for sy in (-1, 1):
             c = (sx * 252, sy * 214)
             box = lambda w, h, r, k=64: [tuple(p + np.array(c)) for p in rrect(w, h, r, k)]
-            sheet('Corner socket', [box(74, 38, 6), box(46, 19, 3)[::-1]], 0, 55, mat, 1.6)
-            for q in range(5):
-                x = c[0] - 26 + q * 13
-                sheet('Socket flute', [[(x - 1.4, c[1] - 21), (x + 1.4, c[1] - 21), (x + 1.4, c[1] + 21), (x - 1.4, c[1] + 21)]], .5, 24, mat, .5)
+            sheet('Corner socket', [box(72,45,6),box(58,28,4)[::-1]], -13,44.8,mat,1)
+            for x in (-21,-7,7,21):
+                for y in (-22,22):
+                    sheet('Socket rib', [circle(3,24,c[0]+x,c[1]+y)],-12,36,mat,.4)
     bar = lambda x0, y0, x1, y1, z=22: sheet('Rib', [[(x0, y0), (x1, y0), (x1, y1), (x0, y1)]], 2, z, mat, .3)
     for x in (-150, -52, 46, 144):
         bar(x - 1.2, 162, x + 1.2, 232)
@@ -203,7 +197,7 @@ def toothbrush():
     red = surface(material('Red glossy PP', (196, 22, 40), .22), .22)
     dark = material('Hole shadow', (58, 56, 56), .8)
     oval_line = lambda cx, a, b, n=36: [(cx + a * math.cos(TAU * i / n), b * math.sin(TAU * i / n)) for i in range(n)]
-    grid = lambda L, f, step=3.05: [(x, y) for i, x in enumerate(np.arange(3.4, L - 2, step)) for y in np.arange(-6, 6.1, 2.75) + (1.37 if i % 2 else 0) if abs(y) < f(x) - 1.7]
+    grid = lambda L, f, step=2.8: [(x, y) for i, x in enumerate(np.arange(2.4, L - 1.8, step)) for y in np.arange(-5.2, 5.3, 2.6) + (1.3 if i % 2 else 0) if abs(y) < f(x) - 1.25]
     egg = lambda L, w: [(0, -2.6), (3, -w * .82), (9, -w), (18, -w * .97), (26, -w * .72), (L - 1.4, -w * .34), (L, 0), (L - 1.4, w * .34), (26, w * .72), (18, w * .97), (9, w), (3, w * .82), (0, 2.6)]
     eggf = lambda L, w: lambda x: np.interp(x, [0, 3, 9, 18, 26, L], [2.6, w * .82, w, w * .97, w * .72, 1])
     brush('Brush A', white, dark, 27, [(0, 6, 5), (4, 9.4, 6), (16, 11.8, 7), (40, 14.8, 8), (61, 15.8, 8.6), (77, 13, 8), (92, 9.6, 7), (106, 14.6, 8), (117, 15.8, 8), (127, 13, 7.4), (140, 7, 6), (160, 4.8, 5)],
@@ -222,8 +216,8 @@ def toothbrush():
 
 def petrol_pipe():
     reset()
-    shades = [surface(material('Extruded green pipe ' + s, c, .3), .3, wave=.008, stretch=.35) for s, c in (('light', (80, 184, 38)), ('mid', (46, 164, 46)), ('lime', (100, 182, 46)))]
-    for mat, x0, L, bow, squash, off in ((shades[0], -52, 176, 11, .95, 0), (shades[1], 0, 214, 25, .9, 8), (shades[2], 52, 148, 7, .88, 4)):
+    shades = [surface(material('Extruded green pipe ' + s, c, .3), .3, wave=.008, stretch=.35) for s, c in (('light', (128, 193, 84)), ('mid', (100, 184, 64)), ('lime', (120, 178, 71)))]
+    for mat, x0, L, bow, squash, off in ((shades[0], -72, 176, -6.5, .95, 0), (shades[1], 0, 214, -16, .9, 8), (shades[2], 70, 148, -6, .88, 4)):
         t = np.linspace(-1, 1, 70)
         path = [(q * L / 2, bow * (1 - q * q)) for q in t]
 
@@ -234,7 +228,7 @@ def petrol_pipe():
         ring = lambda i, R: np.column_stack([P[i, 0] - d[i, 1] * sec(R, .008)[:, 1], sec(R, .008)[:, 0], P[i, 1] + d[i, 0] * sec(R, .008)[:, 1]])
         n = len(P)
         o = loft('Pipe', [ring(i, 11) for i in range(n)] + [ring(n - 1, 10.7), ring(n - 1, 8.5)] + [ring(i, 8.2) for i in range(n - 1, -1, -1)] + [ring(0, 8.5), ring(0, 10.7), ring(0, 11)], mat, angle=50)
-        place([o], move(x0, off, 11) @ turn(90 + (4, 0, -5)[shades.index(mat)], 'Z') @ turn(90, 'X'))
+        place([o], move(x0, off, 11) @ turn(90 + (-3, -1, -5)[shades.index(mat)], 'Z') @ turn(90, 'X'))
     export('20-petrol-pipe.glb', .8, True)
 
 
@@ -242,16 +236,16 @@ def woven_thread():
     reset()
     n, tile = 1536, 42
     v, u = np.mgrid[0:n, 0:n] / n
-    lay = 26
+    lay = 60
     pro = lambda s, k: np.abs(np.sin(math.pi * (v * lay + s * u * k)))
     a, b = pro(1, 2) ** .45, pro(-1, 2) ** .45
     over = np.sin(TAU * (v * 3 + u * 2)) + np.sin(TAU * (v * 2 - u * 3)) + .5 * tile_noise(n, 2, 20, 4, .2)
-    m = 1 / (1 + np.exp(-over * 7))
-    height = (a * m + b * (1 - m)) * .16
+    m = 1 / (1 + np.exp(-over * 1.5))
+    height = (a * m + b * (1 - m)) * .03
     fibre = tile_noise(n, 60, 400, 12, .05) * .004
     mat = surface(material('White PP tape', (222, 222, 221), .34), .34, tile=tile, n=n, grain=.0004, wave=.006, height=height + fibre)
     nt = mat.node_tree
-    tone = np.clip(.72 + .28 * (height / .16), 0, 1) * (.985 + .015 * np.sign(over))
+    tone = np.clip(.94 + .06 * (height / .03), 0, 1) * (.985 + .015 * np.sign(over))
     im = bpy.data.images.new('Tape tone', n, n)
     im.pixels.foreach_set(np.dstack([tone * .86, tone * .86, tone * .858, np.ones_like(tone)]).astype(np.float32).ravel())
     im.pack()
@@ -307,7 +301,7 @@ def toilet_seat():
     mat = surface(material('Glossy white seat', (219, 218, 217), .1), .1, wave=.0025, vary=.012)
     k = .91
     inset = lambda P, d: P * (1 + d / np.hypot(P[:, 0], P[:, 1]))[:, None]
-    out = polar([(0, -227 * k), (100 * k, -219 * k), (165 * k, -206 * k), (197 * k, -197 * k), (198 * k, -180 * k), (190 * k, -60 * k), (185 * k, 60 * k), (182 * k, 150 * k), (184 * k, 215 * k), (192 * k, 246 * k), (190 * k, 262 * k), (124 * k, 264 * k), (116 * k, 236 * k), (106 * k, 230 * k), (0, 230 * k)], blur=22)
+    out = polar([(0, -227 * k), (100 * k, -219 * k), (165 * k, -206 * k), (197 * k, -197 * k), (198 * k, -180 * k), (190 * k, -60 * k), (185 * k, 60 * k), (182 * k, 150 * k), (184 * k, 215 * k), (192 * k, 246 * k), (190 * k, 262 * k), (130 * k, 264 * k), (123 * k, 263 * k), (121 * k, 258 * k), (121 * k, 242 * k), (117 * k, 237 * k), (110 * k, 236 * k), (0, 236 * k)], blur=5)
     a = np.linspace(-math.pi, math.pi, 900, endpoint=False)
     hole = lambda w, h, e=5: np.column_stack([w * np.sign(np.cos(a)) * np.abs(np.cos(a)) ** (2 / e), h * np.sign(np.sin(a)) * np.abs(np.sin(a)) ** (2 / e)])
 
@@ -352,21 +346,21 @@ def nonwoven_bag():
     seam = material('Side stitching', (184, 184, 180), .7)
     W, H = 300, 362
     f1, f2, f3 = noise_field(21, 1, 5, W, H), noise_field(22, 2, 11, W, H), noise_field(23, 5, 22, W, H)
-    fold = lambda d, w, a: -a * np.exp(-np.abs(d) / w)
+    fold = lambda d, w, a: -a * np.exp(-(d / w)**2)
 
     def top(X, Y):
         e = np.minimum(W / 2 - np.abs(X), H / 2 - np.abs(Y))
         puff = 7.5 * np.clip(e / 90, 0, 1) ** .8 * np.clip((H / 2 - 44 - Y) / 120, 0, 1) ** .7
-        mid = 2.6 * f1(X, Y) + .45 * f2(X, Y) + .1 * f3(X, Y) + fold(X - 3 + .012 * Y, 7, 6) + fold(Y + 2, 6, 5) + fold(Y - 92, 5, 2.6) + fold(Y + 96, 5, 3)
+        mid = 2.6 * f1(X, Y) + .45 * f2(X, Y) + .1 * f3(X, Y) + fold(X - 3 + .012 * Y, 7, 3) + fold(Y + 2, 6, 2.8) + fold(Y - 92, 5, 2.6) + fold(Y + 96, 5, 3)
         return .35 + puff + np.clip(e / 30, 0, 1) * .2 * np.abs(f2(X, Y)) * np.clip((H / 2 - 44 - Y) / 60, 0, 1), mid * np.clip(e / 24 + .35, 0, 1)
     wavy = lambda X, Y: (X + 1.6 * np.sin(Y / 31) * X / 150 + .7 * f2(X * 0 + 40, Y), Y + 1.3 * f1(X, Y * 0 + 30))
-    bag = pillow('Bag', W, H, top, mat, nx=132, ny=160, edge=wavy)
+    bag = pillow('Bag', W, H, top, mat, nx=200, ny=240, edge=wavy)
     slot = [(-42, 0), (-39, 7), (-30, 8.6), (-14, 8.6), (-5, 10.4), (0, 13), (5, 10.4), (14, 8.6), (30, 8.6), (39, 7), (42, 0), (39, -7), (30, -8.6), (-30, -8.6), (-39, -7)]
     tool = sheet('Handle tool', [[tuple(p) for p in spline(slot, 120)]], -40, 40, mat, .01, move(0, 152, 0))
     m = bag.modifiers.new('cut', 'BOOLEAN'); m.object, m.operation, m.solver = tool, 'DIFFERENCE', 'EXACT'
     bpy.context.view_layer.objects.active = bag
     bpy.ops.object.modifier_apply(modifier='cut'); bpy.data.objects.remove(tool)
-    finish(bag, mat, 60, False)
+    finish(bag, mat, 110, False)
     from mathutils.bvhtree import BVHTree
     tree = BVHTree.FromPolygons([v.co for v in bag.data.vertices], [p.vertices for p in bag.data.polygons])
     vs, fs = [], []
@@ -386,7 +380,8 @@ def nonwoven_bag():
         for x in (-W / 2 + 7, -W / 2 + 10.4, W / 2 - 7, W / 2 - 10.4):
             dash(x, y, x, y + 3.2)
     for x in np.arange(-W / 2 + 14, W / 2 - 14, 5):
-        dash(x, H / 2 - 40, x + 3.2, H / 2 - 40, .4)
+        for depth in (17,44):
+            dash(x, H / 2 - depth, x, H / 2 - depth - 2, .35)
     mesh('Stitching', vs, fs, seam)
     place([o for o in bpy.data.objects], move(0, 0, H / 2 + 2) @ turn(86, 'X'))
     export('31-non-woven-bag.glb', .7, True)
@@ -438,13 +433,14 @@ def ball_valve():
     lathe('Valve body', body, mat, 256, 36)
     lathe('Lower seam', [(38.4, 65.6), (39.3, 65.8), (39.3, 66.4), (38.4, 66.6)], mat, 256)
     for i in range(8):
-        az = i * 45 + 22.5
-        rib('Lower strap', [(33.1, 3, 1.5), (32.7, 18, 1.5), (32.3, 30, 1.5), (32, 41, 1.5), (33, 45.6, 1.2)], az, 0, 15, mat)
-        rib('Upper strap', [(33.2, 141, 1.5), (32.8, 128, 1.5), (32.3, 113, 1.5), (32, 101.6, 1.5), (33, 97.6, 1.2)], az, 0, 15, mat)
+        az = i * 45 + 5
+        rib('Lower strap', [(33.1, 4.5, 1.1), (32.7, 18, 1.5), (32.3, 30, 1.5), (32, 41, 1.5), (33, 45.6, 1.2)], az, 0, 13, mat)
+        rib('Upper strap', [(33.2, 139.5, 1.1), (32.8, 128, 1.5), (32.3, 113, 1.5), (32, 101.6, 1.5), (33, 97.6, 1.2)], az, 0, 13, mat)
     side = move(0, 0, 71) @ turn(-90, 'Y')
-    collar = lathe('Stem collar', [(0, 34), (15, 34), (15, 41), (16.6, 41.6), (17, 42.4), (17, 54), (16.4, 54.8), (12, 55), (11.6, 53), (0, 53)], mat, 160)
-    slots = [sheet('Stop lug', [[(-5, y - 2.4), (5, y - 2.4), (5, y + 2.4), (-5, y + 2.4)]], 53, 58, mat, .5) for y in (-14.2, 14.2)]
-    stub = [sheet('Handle stub', [[tuple(p) for p in rrect(16, 16, 3, 64)]], 50, 68, black, .8), sheet('Handle blade', [[tuple(p) for p in rrect(11, 20, 2, 64)]], 67, 84, black, .8)]
+    collar = lathe('Stem collar', [(0, 32), (19, 32), (19, 45.4), (18.4, 46), (0, 46)], mat, 160)
+    slots = [sheet('Stop lug', [[(x-2,-3),(x+2,-3),(x+2,3),(x-2,3)]], 45, 51, mat, .5) for x in (-16,16)]
+    stub = [lathe('Handle disc', [(0,45),(12.5,45),(12.5,51.5),(12,52),(0,52)],black,96),
+            sheet('Handle blade', [[tuple(p) for p in rrect(8.5,23,1.5,64)]],51,69,black,.7)]
     place([collar] + slots + stub, side)
     k = Marks(move(24, -30.6, 69.2) @ turn(90, 'X'), mat, .5)
     export('37-ball-valve.glb', .75, True)
@@ -453,12 +449,13 @@ def ball_valve():
 def thin_wall():
     reset()
     mat = surface(material('White thin-wall PP', (214, 213, 209), .28), .28)
-    lathe('Bowl', [(0, 1.4), (38, 1.4), (39.4, .4), (40.6, 0), (42.6, .5), (44, 2.4), (45, 5), (55, 39.4), (55.4, 40.2), (56, 40.6), (57.6, 48.4), (58, 49), (60, 49), (60.6, 49.3), (61, 50), (60.8, 51), (60, 51.6), (58.6, 51.8), (57.4, 51.4), (56.9, 50.4), (55.3, 41.4), (54.6, 40.4), (54.2, 39.4), (44.2, 5.6), (42.8, 3), (40.4, 2.2), (1.6, 2.2), (1.2, 2.6), (0, 2.6)], mat, 256)
+    lathe('Bowl', [(0, 1.4), (43,1.4),(45,.4),(46.6,0),(48.4,.8),(49.5,2.5),(50,5),(55, 39.4), (55.4, 40.2), (56, 40.6), (57.6, 48.4), (58, 49), (60, 49), (60.6, 49.3), (61, 50), (60.8, 51), (60, 51.6), (58.6, 51.8), (57.4, 51.4), (56.9, 50.4), (55.3, 41.4), (54.6, 40.4), (54.2, 39.4), (49.2, 5.6), (48, 3), (45.5, 2.2), (1.6, 2.2), (1.2, 2.6), (0, 2.6)], mat, 256)
     for i in range(6):
         rib('Stacking lug', [(56.1, 40.8, .8), (56.8, 44.6, .8), (57.6, 48.6, .8)], i * 60 + 12, 0, 1.6, mat)
     for i in range(6):
         fr = turn(i * 60 + 12, 'Z') @ move(56.2, 0, 41.2)
         sheet('Inner lug', [[(-1.6, -.8), (.6, -.8), (.6, .8), (-1.6, .8)]], 0, 8, mat, .25, fr)
+    place(list(bpy.data.objects), Matrix.Diagonal((1,1,.92,1)))
     export('38-thin-wall-container.glb', .8, True)
 
 
@@ -467,10 +464,10 @@ def carry_cap():
     mat = surface(material('Orange glossy PP', (222, 88, 6), .2), .2, wave=.002, vary=.01)
     lathe('Cap', [(0, 27), (43, 27), (46, 26.8), (47.6, 25.8), (48.2, 24), (49, 3), (49.2, .8), (48.6, 0), (47.2, 0), (46.8, .8), (46.5, 3), (46, 21.6), (45, 22.6), (41, 22.8), (40.4, 21.8), (39.8, 21.8), (39.2, 22.8), (30, 23), (29.4, 22), (28.8, 22), (28.2, 23), (2.2, 23), (1.6, 21.6), (0, 21.4)], mat, 256)
     thread('Inner thread', 4, 18.6, 46.5, 1.7, 5.4, 2.8, .9, mat, -1, 240)
-    a = np.linspace(-.12, math.pi + .12, 90)
+    a = np.linspace(-.03, math.pi + .03, 90)
     path = [(-37 * math.cos(t), 27 + 41 * math.sin(t)) for t in a]
     chan = [(-7, -2.6), (7, -2.6), (7.4, -2.2), (7.4, 3), (7, 3.5), (5.8, 3.5), (5.4, 3), (5.2, .4), (4.8, 0), (-4.8, 0), (-5.2, .4), (-5.4, 3), (-5.8, 3.5), (-7, 3.5), (-7.4, 3), (-7.4, -2.2)]
-    sweep('Handle', path, lambda i: chan, mat, 35)
+    sweep('Handle', path, lambda i: [(2.9-1.6*v,.82*u) for u,v in chan], mat, 35)
     for x in (-37, 37):
         sheet('Handle foot', [[tuple(p) for p in rrect(9, 19, 2.4, 48) + np.array([x, 0])]], 26.4, 30, mat, .9)
     export('39-carry-handle-cap.glb', .7, True)

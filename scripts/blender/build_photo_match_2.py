@@ -24,41 +24,24 @@ def bucket():
     reset()
     red = surface(material('Red moulded PP', (222, 34, 24), .2), .2)
     lidm = surface(material('White lid PP', (214, 210, 209), .3), .3)
-    steel = material('Galvanised wire', (196, 198, 200), .3)
-    steel.node_tree.nodes['Principled BSDF'].inputs['Metallic'].default_value = 1
-    outer = [(0, 2), (76, 2), (77, 0), (79.5, 0), (82.5, 1), (84, 4), (84.6, 9), (99.6, 206), (103.4, 206.4), (103.8, 207), (103.8, 209.6), (103.2, 210.2), (100.4, 210.4), (100.6, 216), (99, 217), (97.6, 216), (82.6, 11), (80, 4.6), (0, 4.2)]
+    outer = [(0, 2), (76, 2), (77, 0), (79.5, 0), (82.5, 1), (84, 4), (84.6, 9), (99.6, 206), (108, 206), (108.4, 206.4), (108.4, 207.2), (108, 207.6), (101, 207.6), (101, 223.6), (99, 224), (97.6, 223.6), (82.6, 11), (80, 4.6), (0, 4.2)]
     lathe('Bucket', outer, red, 256)
-    R = 108
-    lid = [(101.5, 211.5), (101.8, 208), (106.6, 208), (107.2, 208.6), (107.5, 218), (107, 221), (105, 223.4), (102, 224.4), (96, 224.6), (92.6, 224), (91.2, 222.4), (90.6, 217), (89.6, 216.2),
+    lid = [(101.5, 211.5), (101.8, 208), (106.6, 208), (107.5, 208.6), (107.5, 211), (106.6, 211.3), (106.2, 222.8), (105.6, 223.9), (104.6, 224.4), (96, 224.6), (92.6, 224), (91.2, 222.4), (90.6, 217), (89.6, 216.2),
            (64, 216.6), (63.4, 217.3), (62.6, 217.3), (62, 216.7), (35, 217), (34.4, 217.7), (33.6, 217.7), (33, 217), (1.6, 217.1), (1.2, 217.7), (0, 217.8)]
-    lathe('Lid', lid, lidm, 256)
-    k = Marks(Matrix.Translation((0, 0, 216.4)), lidm, .45)
+    lathe('Lid', [(r,z+7) for r,z in lid], lidm, 256)
+    k = Marks(Matrix.Translation((0, 0, 223.4)), lidm, .7)
     t = 'BREAK TAB AT SLOT BELOW ARROW TO OPEN LID'
     for i, ch in enumerate(t):
         if ch != ' ':
             a = math.radians(178 - i * 4.1)
             k.text(ch, 82 * math.cos(a), 82 * math.sin(a), 6.4, 'arialbd.ttf', math.degrees(a) - 90)
     a = math.radians(188)
-    tear = [mesh('Tear tab', [(x, y, z) for x in (106.6, 110.6) for y in (-8 + 5.6 * j, -4.4 + 5.6 * j) for z in (209, 217)],
+    tear = [mesh('Tear tab', [(x, y, z) for x in (106.6, 110.6) for y in (-8 + 5.6 * j, -4.4 + 5.6 * j) for z in (216, 224)],
                  [(0, 1, 3, 2), (4, 6, 7, 5), (0, 4, 5, 1), (2, 3, 7, 6), (0, 2, 6, 4), (1, 5, 7, 3)], lidm) for j in range(3)]
     for o in tear:
         o.data.transform(Matrix.Rotation(a, 4, 'Z'))
-    for s in (1, -1):
-        fr = Matrix.Rotation(0 if s > 0 else math.pi, 4, 'Z') @ Matrix.Translation((97.4, 0, 196)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
-        sheet('Handle boss', [circle(8.5, 48)], 0, 5.4, red, .8, fr)
-        sheet('Handle pivot', [circle(3.4, 32)], 5.2, 8.6, red, .6, fr)
-    fr = Matrix.Rotation(math.radians(-78), 4, 'Z') @ Matrix.Translation((98.2, 0, 198)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
-    sheet('Moulded tab', [[(-13, -8), (13, -8), (13, 8), (-13, 8)]], -1, 2.6, red, .5, fr)
-    sheet('Tab detail', [circle(1.6, 24)], 2.4, 3.6, red, .4, fr)
-    c = bpy.data.curves.new('Bail', 'CURVE')
-    c.dimensions, c.bevel_depth, c.bevel_resolution, c.use_fill_caps = '3D', 1.5 * MM, 4, True
-    pts = [(-107, 0, 196), (-107.5, -4, 192)] + [(-107 * math.cos(q), -112 * math.sin(q), 196 - 128 * math.sin(q)) for q in np.linspace(.12, math.pi - .12, 40)] + [(107.5, -4, 192), (107, 0, 196)]
-    sp = c.splines.new('POLY'); sp.points.add(len(pts) - 1)
-    for p, q in zip(sp.points, pts):
-        p.co = (*[v * MM for v in q], 1)
-    tmp = bpy.data.objects.new('Bail', c); bpy.context.collection.objects.link(tmp); bpy.context.view_layer.update()
-    me = bpy.data.meshes.new_from_object(tmp.evaluated_get(bpy.context.evaluated_depsgraph_get())); bpy.data.objects.remove(tmp)
-    o = bpy.data.objects.new('Bail handle', me); bpy.context.collection.objects.link(o); finish(o, steel, 60, False)
+    fr = Matrix.Rotation(math.radians(-78), 4, 'Z') @ Matrix.Translation((97.2, 0, 197)) @ Matrix.Rotation(math.pi / 2, 4, 'Y') @ Matrix.Rotation(math.pi / 2, 4, 'Z')
+    sheet('Moulded lug', [[(-14, 9), (-13, -9), (13, -9), (14, 9), (12.5, 9), (11.5, -7.5), (-11.5, -7.5), (-12.5, 9)]], -1, 5, red, .45, fr)
     export('02-paint-bucket.glb', .55, True)
 
 
@@ -82,16 +65,17 @@ def d250():
 def fan():
     reset()
     mat = surface(material('Milky moulded PP', (216, 216, 219), .36), .36)
-    disc = [(8, 1.2), (8, 21), (8.8, 22), (14.6, 22), (15.6, 21.2), (16.4, 6.2), (18, 4.6), (22, 4), (57.6, 2.4), (58.4, 1.9), (58.4, .4), (57.8, 0), (14, 1.2), (8, 1.2)]
-    lathe('Backplate and hub', disc, mat, 192)
-    prof = [(14, 2), (14, 20), (17, 23), (22, 29.4), (28, 35), (34, 38.8), (40, 40.8), (46, 41.2), (52, 39.6), (58, 35.6), (64, 28.6), (69, 19.6), (73, 9.6), (75.4, 0), (74, -.6), (66, .2), (58, 1), (40, 2)]
-    P = np.array(prof, float)
-    top = spline(P, 400)
-    xs = 14.2 + (75.2 - 14.2) * (.5 - .5 * np.cos(np.linspace(0, math.pi, 34)))
-    lo, hi = [], []
-    for x in xs:
-        z = [q[1] + (r[1] - q[1]) * (x - q[0]) / (r[0] - q[0]) for q, r in zip(top, np.roll(top, -1, 0)) if (q[0] - x) * (r[0] - x) <= 0 and q[0] != r[0]]
-        lo.append(min(z)); hi.append(max(z))
+    disc = [(8, 1.2), (8, 16), (8.6, 16.5), (11.5, 16.5), (11.5, 16.2), (11.9, 16.2), (11.9, 16.5), (14.6, 16.5), (15.6, 15.9), (16.4, 6.2), (18, 4.6), (22, 4), (57.6, 2.4), (58.4, 1.9), (58.4, .4), (57.8, 0), (14, 1.2), (8, 1.2)]
+    hub = lathe('Backplate and hub', disc, mat, 192)
+    rot = Matrix.Rotation(math.pi/2, 4, 'Y')
+    place([hub], rot)
+    cut(hub, 12, 0, 1.2, -20, 20)
+    place([hub], rot.inverted())
+    prof = [(14.2,4.8),(20,10),(28,17),(36,23.2),(42,26.6),(47,27.5),(53,26.5),(59,23.5),(65,18),(70,11),(73.5,4.5),(75.4,0)]
+    xs = np.linspace(14.2,75.2,62)
+    hi = np.interp(xs,*zip(*prof))
+    hi[1:-1] = (hi[:-2]+2*hi[1:-1]+hi[2:])/4
+    lo = np.interp(xs,[14.2,22,57.6,65,75.4],[3,3.5,1.8,.3,0])
     ring = []
     for f in np.linspace(0, 1, 13):
         ring.append([(x, a + (b - a) * f) for x, a, b in zip(xs, lo, hi)])
@@ -108,8 +92,8 @@ def fan():
         fs += [(at(0, *a), at(1, *a), at(1, *b), at(0, *b)) for a, b in zip(edge, edge[1:] + edge[:1])]
         place([mesh('Blade', vs, fs, mat, 50)], fr)
     for i in range(3):
-        a = TAU * i / 3 + .26
-        sheet('Ejector mark', [circle(2.6, 32, 40 * math.cos(a), 40 * math.sin(a))], 2.9, 3.35, mat, .1)
+        a = math.radians(30+60*i)
+        sheet('Ejector mark', [circle(3.6, 32, 36 * math.cos(a), 36 * math.sin(a))], 3, 3.58, mat, .1)
     k = Marks(Matrix.Rotation(math.radians(-8), 4, 'Z') @ Matrix.Translation((0, 0, 2.9)), mat, .5)
     k.text('71', 17, 44, 7, 'arial.ttf', -20); k.text('H', 14, 36, 7, 'arial.ttf', -20)
     export('17-motor-fan-blade.glb', .7, True)
@@ -120,7 +104,7 @@ def cup():
     mat = surface(material('White thin-wall PP cup', (214, 211, 208), .28), .28)
     lidm = surface(material('Clear-white snap lid', (222, 223, 222), .16), .16, n=512)
     lathe('Cup', [(0, 1.8), (26.4, 1.8), (27, .4), (27.8, 0), (28.8, .2), (29.1, 1), (29.3, 4), (38.2, 121), (38.4, 122), (39.4, 123), (39.4, 127), (38, 127.6), (37, 127), (36.6, 121), (28, 4.4), (0, 3)], mat, 224)
-    lathe('Snap lid', [(41, 123.4), (43.6, 123.4), (44.4, 123.8), (44.5, 125), (43.4, 125.8), (43.2, 128), (43.9, 128.8), (44.2, 130.4), (43.8, 132.4), (42.4, 133.6), (40.8, 133.8), (39.4, 133.2), (38.6, 131.8), (38, 129.4), (37, 128.8),
+    lathe('Snap lid', [(38, 127), (43.6, 127), (43.6, 125.2), (44.6, 125.2), (44.6, 129), (44.1, 129.3), (44.1, 132.8), (43.6, 133.6), (42.6, 133.8), (39.4, 133.2), (38.6, 131.8), (38, 129.4), (37, 128.8),
                        (21.6, 129.2), (21, 129.5), (3.4, 129.5), (2.6, 128.9), (1, 128.9), (.7, 129.6), (0, 129.7)], lidm, 224)
     export('18-cup-container.glb', .65, True)
 
@@ -174,7 +158,7 @@ def salt():
     mat = surface(material('White moulded HDPE', (216, 211, 206), .33), .33)
     black = surface(material('Speckled black cap', (20, 20, 22), .24), .24, vary=.03)
     dark = material('Hole shadow', (22, 21, 20), .8)
-    sec = lambda w, z, r=6: level(rrect(w * .93, w * .93, min(r, 4.4), 400, 5 * w / 58), z)
+    sec = lambda w, z, r=6: level(rrect(w * .93, w * .93, min(r, 1.8*w/56), 640, 5 * w / 58), z)
     rings = [sec(8, 0, 1), sec(28, 1.8, 2.6), sec(44, 3.4, 4), sec(52.6, 4.5, 4.4), sec(55, 5.4, 4.4), sec(56, 7, 6), sec(56.4, 10, 6)]
     rings += [sec(56.4 + .6 * f, 10 + 95 * f, 6) for f in np.linspace(.1, 1, 9)] + [sec(56.4, 106.4, 6), sec(54, 107, 6), sec(44, 107, 8)]
     body = loft('Salt bottle', rings, mat, cap0=mat, cap1=mat, angle=24)
@@ -182,9 +166,9 @@ def salt():
         cut(body, x, y, 2.6, -4, 9)
         sheet('Hole shadow', [circle(2.58, 32, x, y)], 6, 6.6, dark, .1)
     finish(body, mat, 24, False)
-    n = 88 * 8
+    n = 120 * 8
     th = np.linspace(0, TAU, n, endpoint=False)
-    rib = np.clip(np.cos(th * 88) * 1.6, -1, 1) * .55
+    rib = np.clip(np.cos(th * 120) * 1.5, -1, 1) * .28
     ring = lambda r, z, g=0: np.column_stack([(r + g * rib) * np.cos(th), (r + g * rib) * np.sin(th), np.full(n, z)])
     ring = (lambda f: lambda r, z, g=0: f(r * 1.055, z, g))(ring)
     loft('Fluted cap', [ring(27.4, 107), ring(28, 107.1, .6), ring(28.4, 107.7, 1), ring(28.4, 113.6, 1), ring(28, 114.5, .7), ring(27.2, 115), ring(25.4, 115.2), ring(24.8, 114.8), ring(24.2, 113.2), ring(23.4, 112.7), ring(12.6, 112.4), ring(12, 112.2)], black, cap1=black, angle=40)
@@ -194,22 +178,28 @@ def salt():
 def ribbed_tray():
     reset()
     mat = surface(material('White thermoformed PP', (209, 211, 210), .26), .26)
-    n = 1440
-    base = rrect(172, 112, 10, n)
-    per = np.concatenate([[0], np.cumsum(np.hypot(*np.diff(base, axis=0).T))])
-    pitch = per[-1] / round(per[-1] / 4.3)
-    wave = .5 - .5 * np.cos(per / pitch * TAU)
-    wave = np.clip(wave * 1.35 - .15, 0, 1)
-    keep = np.clip(np.minimum((86 - np.abs(base[:, 0])) + (56 - np.abs(base[:, 1])) - 12, 5) / 5, 0, 1)
-    rib = wave * keep
+    def outline(w, h, r):
+        points, waves = [], []
+        for i, count in enumerate((21,14,21,14)):
+            a, b = (w/2,h/2) if i%2==0 else (h/2,w/2)
+            for x in np.linspace(-a+r,a-r,count*12,endpoint=False):
+                points.append((x,-b))
+                waves.append(.5-.5*math.cos(TAU*(x/6.4+count/2)) if abs(x)<count*3.2 else 0)
+            for t in np.linspace(-math.pi/2,0,24,endpoint=False):
+                points.append((a-r+r*math.cos(t),-b+r+r*math.sin(t)))
+                waves.append(0)
+            for j in range(1, count*12+25):
+                x,y = points[-j]
+                points[-j] = ((x,y),(-y,x),(-x,-y),(y,-x))[i]
+        return np.array(points), np.array(waves)
     rows = [(101, 59, 6, 2.2, 0), (103, 61, 7, 2, 0), (104.4, 62.4, 7.4, .6, 0), (106, 64, 8, .4, 0), (132, 74, 8, .3, 0), (136, 77.4, 8, .3, .6), (141, 82, 8, .4, 1.1), (150, 91, 8.4, .8, 1.3), (155, 96, 9, 2, 1.4), (157.6, 98.6, 9.4, 4.4, 1.4)]
     rows += [(157.6 + 12 * f, 98.6 + 12 * f, 9.6 + 1.2 * f, 4.4 + 29 * f, 1.4) for f in (.2, .4, .6, .8, 1)]
     rows += [(171, 112, 11, 34.6, .5), (173.4, 114.4, 11.4, 35, 0), (174.6, 115.6, 11.8, 36.4, 0), (176, 117, 12.4, 39.6, 0), (177.4, 118.4, 13, 40.4, 0), (180, 121, 14, 40.6, 0), (197, 138, 17, 40.2, 0), (199.4, 140.4, 17.6, 39.4, 0), (200, 141, 17.8, 38, 0)]
-    wall = rrect(141, 82, 6, n)
+    rows[10:10] = [(158,99,9,5.4,1.8),(161,102,9,5.7,1.4)]
     rings = []
     for w, h, r, z, g in rows:
-        P = offset(wall, (w - 141) / 2) if w >= 132 else rrect(w, h, r, n)
-        lift = np.full(n, float(z)) + (rib * .9 if z < 1.5 and g else 0)
+        P, rib = outline(w,h,min(r,8 if z<35 else 11.5 if w<190 else 14.5))
+        lift = np.full(len(P), float(z)) + (rib * .9 if z < 1.5 and g else 0)
         rings.append(level(offset(P, -g * rib if z > 1.5 else 0), lift))
     loft('Ribbed tray', rings, mat, cap0=mat, angle=50, thick=.55)
     k = Marks(Matrix.Translation((0, 0, 2.2)), mat, .3)

@@ -109,7 +109,7 @@ def bobbin():
 # 03 ─────────────────────────────────────────────────────────
 def motor_cover():
     reset()
-    mat = surface(material('Gloss black moulded PP', (24, 24, 28), .17), .17, vary=.012)
+    mat = material('Gloss black moulded PP', (24, 24, 28), .17)
     out = [(63.6, 4.6), (63.9, 1.2), (64.6, .2), (65.6, .1), (77, 9.6), (77.8, 10.8), (79, 61.5), (79.1, 62.2), (79.9, 62.6), (80.2, 63.2), (80.6, 83), (80.2, 83.6)]
     ins = [(78.4, 83.6), (78, 83), (77.4, 62), (75.8, 12.4), (64.4, 2.9), (63.7, 7)]
     body = lathe('Cover shell', out + ins, mat, 288)
@@ -167,7 +167,7 @@ def round_pipe():
 # 26 ─────────────────────────────────────────────────────────
 def food_tray():
     reset()
-    mat = surface(material('Black thermoformed PP', (33, 33, 37), .27), .27)
+    mat = material('Black thermoformed PP', (33, 33, 37), .27)
     waffle = surface(material('Black embossed waffle', (35, 35, 39), .3), .3, tile=28, n=1024, height=grid_height(1024, 8, .5))
     px = .268
     at = lambda pts: [((x - 469) * px, (366 - y) * px) for x, y in pts]
@@ -195,11 +195,13 @@ def food_tray():
         rows += [(-5.2, -37.4, 1.4), (-6.8, -39.8, 1.4), (-9, -41.7, 1.2), (-11.4, -42.8, .7), (-12.6, -43, 0), (-13.4, -42.9, 0), (-14, -42.1, 0), (-14.6, -41.9, 0)]
         rings = [level(offset(P, d - a * rib), z) for d, z, a in rows]
         loft('Ribbed compartment', rings, mat, cap1=waffle, angle=50, thick=.55)
-    sheet('Tray deck', [[tuple(q) for q in offset(rim, -7.9)[::2]]] + holes, -.45, .12, mat, .05)
     for x, y, a in ((451, 55, -90), (487, 292, 0), (866, 280, 180), (478, 650, 90)):
         X, Y = at([(x, y)])[0]
-        fr = Matrix.Translation((X, Y, 0)) @ Matrix.Rotation(math.radians(a), 4, 'Z')
-        sheet('Stiffening triangle', [poly(3, 6.6, 0, .16)], -.2, 1.5, mat, .5, fr)
+        triangle = np.array(poly(3,9.3,a,.16))
+        origin = np.array((X,Y))
+        holes.append([tuple(p) for p in triangle+origin])
+        loft('Triangle recess', [level(triangle*f+origin,z) for f,z in [(1,.12),(.94,-.2),(.82,-1.8),(.72,-2.1)]], mat,cap1=mat,thick=.5)
+    sheet('Tray deck', [[tuple(q) for q in offset(rim, -7.9)[::2]]] + holes, -.45, .12, mat, .05)
     out = offset(rim, .6)
     pick = [tuple(q) for q in out if q[0] > 84 and q[1] > 52]
     tab = pick + [(84, 88)] + [(113 + 5 * math.cos(q), 83 + 5 * math.sin(q)) for q in np.linspace(math.pi / 2, 0, 8)] + [(118, 52)]
@@ -220,21 +222,20 @@ def round_dish():
     white = (216, 214, 207)
     mat = surface(material('White thermoformed sheet', white, .34), .34)
     waffle = surface(material('White embossed waffle', white, .38), .38, tile=20, height=grid_height(1024, 10, .32))
-    ribs, per = 60, 14
+    ribs, per = 66, 20
     th = np.linspace(0, TAU, ribs * per, endpoint=False)
     ph = np.abs(((th * ribs / TAU) % 1) - .5) * 2
-    groove = np.clip((ph - .62) / .22, 0, 1)
+    groove = np.clip((ph - .62) / .12, 0, 1)
     groove = groove * groove * (3 - 2 * groove)
     fine = np.clip((np.abs(((th * ribs * 2 / TAU) % 1) - .5) * 2 - .8) / .15, 0, 1)
-    rows = [(35, 1.3, 0, 0), (35.7, 1.2, 0, 0), (36.4, .1, 0, 0), (37.2, 0, 0, 0), (44, 0, 0, 0), (46.4, .1, 0, 0), (47.4, .2, .5, 0), (48.4, .3, 1, 0), (51, .6, 1.2, 0), (54.5, 1.6, 1.3, 0),
-            (58, 3.6, 1.35, 0), (61.5, 6.8, 1.35, 0), (66, 12.4, 1.35, 0), (70.5, 18.4, 1.35, 0), (74.5, 24, 1.3, 0), (76.4, 26.8, 1, 0), (77.2, 27.9, .4, 0), (78.2, 28.5, 0, 0),
-            (79.4, 28.8, 0, .5), (82, 29, 0, 1), (86.5, 28.7, 0, 1), (88.6, 28, 0, .8), (89.6, 27, 0, 0), (90, 25.8, 0, 0)]
+    rows = [(35, 1.3, 0, 0), (35.7, 1.2, 0, 0), (36.4, .1, 0, 0), (37.2, 0, 0, 0), (44, 0, 0, 0), (46.4, .1, 0, 0), (47.4, .2, .5, 0), (48.4, .3, 1, 0), (54,2,1.3,0),(61,4,1.35,0),(65.3,5.3,1.35,0),(66,5.6,1.35,0),(66.6,6.4,1.35,0),
+            (72,14.3,1.35,0),(78,23.1,1.35,0),(80.6,27,1.3,0),(81,27.5,1,0),(81.6,28,.1,0),(82.5,28.6,0,.5),(84,29,0,1),(86.5, 28.7, 0, 1), (88.6, 28, 0, .8), (89.6, 27, 0, 0), (90, 25.8, 0, 0)]
     rings = []
     for i, (r, z, g, f) in enumerate(rows):
         a, b = rows[max(0, i - 1)], rows[min(len(rows) - 1, i + 1)]
         d = math.hypot(b[0] - a[0], b[1] - a[1])
         nr, nz = (b[1] - a[1]) / d, -(b[0] - a[0]) / d
-        q = g * groove + .28 * f * fine
+        q = g * groove + .45 * f * fine
         rings.append(np.column_stack([(r + nr * q) * np.cos(th), (r + nr * q) * np.sin(th), z + nz * q]))
     loft('Ribbed dish', rings, mat, cap0=waffle, angle=50, thick=.6)
     for o in bpy.data.objects:

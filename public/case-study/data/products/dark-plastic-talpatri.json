@@ -5,7 +5,7 @@
   "name": "Dark Plastic Talpatri",
   "category": "Industrial Sheeting",
   "status": "live",
-  "modelFile": "model/product-37-dark-plastic-talpatri.glb",
+  "modelFile": "model/34-dark-talpatri.glb",
   "htmlPage": "product.html?p=dark-plastic-talpatri  (generic template, no dedicated file)",
   "composition": [
     {
