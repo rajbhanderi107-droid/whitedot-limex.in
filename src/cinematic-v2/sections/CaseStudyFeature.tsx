@@ -480,8 +480,8 @@ export default function CaseStudyFeature() {
       // `opacity: 0`, every card rendered as a blank white rectangle on phones.
       if ('IntersectionObserver' in window) {
         const revealIO = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) {
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
               setGridInView(true);
               revealIO.disconnect();
             }
