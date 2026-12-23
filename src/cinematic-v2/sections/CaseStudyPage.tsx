@@ -375,6 +375,7 @@ export default function CaseStudyPage() {
   // actually approach the viewport.
   const [activeModels, setActiveModels] = useState<Set<string>>(() => new Set());
   const [allProductsOpen, setAllProductsOpen] = useState(false);
+  const [gridInView, setGridInView] = useState(false);
   const setActiveProductKey = useCallback((key: ProductKey) => {
     if (activeProductRef.current === key) return;
     activeProductRef.current = key;
@@ -462,7 +463,7 @@ export default function CaseStudyPage() {
       const revealIO = new IntersectionObserver(
         ([entry]) => {
           if (entry.isIntersecting) {
-            section!.classList.add('csp-inview');
+            setGridInView(true);
             revealIO.disconnect();
           }
         },
@@ -470,7 +471,7 @@ export default function CaseStudyPage() {
       );
       revealIO.observe(section);
     } else {
-      section.classList.add('csp-inview');
+      setGridInView(true);
     }
 
     function applyCardTransforms() {
@@ -1530,7 +1531,7 @@ export default function CaseStudyPage() {
             </div>
 
             {/* Product marquee */}
-            <div className={`csp-grid-section${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}`} ref={sectionRef}>
+            <div className={`csp-grid-section${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}${gridInView ? ' csp-inview' : ''}`} ref={sectionRef}>
               <div className="csp-lens-wrap">
                 <div className="csp-pgrid" ref={gridRef}>
                   {cards}
