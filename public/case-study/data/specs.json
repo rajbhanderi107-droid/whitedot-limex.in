@@ -648,6 +648,126 @@
         }
       ]
     },
+    "roundFoodContainer": {
+      "id": "roundFoodContainer",
+      "index": "41",
+      "slug": "thin-wall-food-container",
+      "name": "Thin Wall Food Container",
+      "category": "Food Packaging",
+      "status": "live",
+      "modelFile": "model/case-41-round-food-container.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Packaging Design",
+      "tdsAvailable": false,
+      "tagline": "An open round white tub with a stepped rim and a 600 ml capacity mark.",
+      "description": "A photo-based 3D study of a round thin-wall food container with a rolled lip, a stepped rim carrying short moulded ribs, gently tapered walls and moulded freezer, food-safe, microwave and PP recycling marks on the base.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Food Packaging",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "600 ml",
+          "unit": "",
+          "label": "Marked Capacity"
+        },
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "Stepped",
+          "unit": "",
+          "label": "Snap Rim"
+        }
+      ]
+    },
+    "filterHousingBlue": {
+      "id": "filterHousingBlue",
+      "index": "42",
+      "slug": "water-filter-housing-blue",
+      "name": "Water Filter Housing Blue",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/case-42-blue-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A blue water filter body with raised grip ribs and an internally threaded socket.",
+      "description": "A photo-based 3D study of a blue water filter housing with a domed closed end, a raised hexagonal web, ten vertical grip ribs and a flared socket with an internal thread and seal seat.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "Blue",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "10",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "Internal",
+          "unit": "",
+          "label": "Thread"
+        }
+      ]
+    },
+    "filterHousingWhite": {
+      "id": "filterHousingWhite",
+      "index": "43",
+      "slug": "water-filter-housing-white",
+      "name": "Water Filter Housing White",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/case-43-white-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A white water filter body with raised grip ribs and an external screw thread.",
+      "description": "A photo-based 3D study of a white water filter housing with a domed closed end, a raised centre disc, ten vertical grip ribs, a rounded collar and an external screw thread at the open end.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "10",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "External",
+          "unit": "",
+          "label": "Thread"
+        }
+      ]
+    },
     "bobbin": {
       "id": "bobbin",
       "index": "01",

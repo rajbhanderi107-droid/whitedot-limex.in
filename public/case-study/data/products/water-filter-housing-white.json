@@ -1,0 +1,41 @@
+{
+  "id": "filterHousingWhite",
+  "index": "43",
+  "slug": "water-filter-housing-white",
+  "name": "Water Filter Housing White",
+  "category": "Water Filtration",
+  "status": "live",
+  "modelFile": "model/case-43-white-filter-housing.glb",
+  "photos": [],
+  "showPhotoGallery": false,
+  "lastUpdated": "2026-12-23",
+  "dataKind": "photo-reference",
+  "designTag": "Product Design",
+  "tdsAvailable": false,
+  "tagline": "A white water filter body with raised grip ribs and an external screw thread.",
+  "description": "A photo-based 3D study of a white water filter housing with a domed closed end, a raised centre disc, ten vertical grip ribs, a rounded collar and an external screw thread at the open end.",
+  "referenceGrade": "",
+  "mixRatio": "",
+  "moulding": "",
+  "application": "Water Filter Body",
+  "composition": [],
+  "specs": [],
+  "highlights": [
+    {
+      "num": "White",
+      "unit": "",
+      "label": "Finish"
+    },
+    {
+      "num": "10",
+      "unit": "",
+      "label": "Grip Ribs"
+    },
+    {
+      "num": "External",
+      "unit": "",
+      "label": "Thread"
+    }
+  ],
+  "htmlPage": "product.html?p=water-filter-housing-white"
+}
