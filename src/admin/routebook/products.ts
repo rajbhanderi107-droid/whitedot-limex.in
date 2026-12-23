@@ -1,12 +1,13 @@
 import type { RbStop, RbMark } from './types.js';
 import { VERIFIED_PRODUCTS } from './verifiedProducts.js';
-import { canadaCategories, type CanadaProduct } from './region.js';
+import { canadaCategories, isCanadian, CANADA_PRODUCTS, type CanadaProduct } from './region.js';
 
 export const PRODUCTS = [
   ['hm-bags', 'HM / HDPE bags'], ['plastic-bags', 'Plastic carry & garbage bags'],
   ['woven-bags', 'Woven bags & sacks'], ['nonwoven-bags', 'Non-woven bags'],
   ['toys', 'Plastic toys'], ['thinwall', 'Thin-wall containers'],
   ['dairy', 'Ice-cream & curd tubs, disposable cups'], ['bottles', 'Blow-moulded bottles'], ['jars', 'Plastic jars'],
+  ['pp-boxes', 'PP corrugated boxes & sheets'], ['injection', 'Injection-moulded opaque goods'],
 ] as const;
 export type Product = typeof PRODUCTS[number][0];
 /** 'all', or one or more product ids joined by commas ('toys,jars'). A company
@@ -15,6 +16,10 @@ export type Product = typeof PRODUCTS[number][0];
 export type ProductFilter = 'all' | string;
 export const productList = (f: ProductFilter): (Product | CanadaProduct)[] =>
   f === 'all' || !f ? [] : (f.split(',').filter(Boolean) as (Product | CanadaProduct)[]);
+/** Does a product filter belong to this region's product list? A filter kept
+ *  for the day can outlive a region switch made in another book. */
+export const productFitsRegion = (f: ProductFilter, region: 'IN' | 'CA'): boolean =>
+  productList(f).every((id) => (region === 'CA' ? CANADA_PRODUCTS : PRODUCTS).some(([k]) => k === id));
 export const productFilterOf = (ids: readonly string[]): ProductFilter => (ids.length ? ids.join(',') : 'all');
 export type ReviewFilter = 'verified' | 'review' | 'excluded' | 'all';
 export interface ProductProfile {
@@ -46,7 +51,7 @@ export function suggestedProducts(s: RbStop): Product[] {
   if (/non[ -]?woven/.test(t)) categories.push('nonwoven-bags');
   if (/(?<!non-)(?<!non )\bwoven\b.*\b(bag|sack|fibc)|\bfibc\b|jumbo bags?/.test(t.replace(/non[ -]?woven/g,''))) categories.push('woven-bags');
   if (/\btoys?\b/.test(t)) categories.push('toys');
-  if (/thin[ -]?wall|takeaway containers?/.test(t)) categories.push('thinwall');
+  if (/thin[ -]?wall|takeaway containers?|\btubs?\b/.test(t)) categories.push('thinwall');
   // Disposable cup and glass makers run the same thin PP/PS cup lines as curd
   // and ice-cream cups, so Raj files them under this product too.
   if (/ice[ -]?cream|curd|dairy.*(tub|cup|container)|yog[hu]+rt.*(tub|cup|container)|disposable (plastic )?(cups?|glass(es)?)|plastic (disposable )?(cups?|glass(es)?)/.test(t)) categories.push('dairy');
@@ -56,8 +61,69 @@ export function suggestedProducts(s: RbStop): Product[] {
   // because clear PET is out of scope.
   if (/carboy|jerry ?cans?/.test(t) || (/bottles?/.test(t) && /hdpe|blow|milky|opaque/.test(t))) categories.push('bottles');
   if (/\bjars?\b/.test(t)) categories.push('jars');
+  // Raj sells into PP corrugated (fluted) box and sheet makers too; LIMEX goes
+  // into the opaque PP sheet.
+  if (/\bpp\b[^.]{0,25}\b(corrugated|fluted?|hollow)\b|corrugated pp|polypropylene (corrugated|fluted?|hollow)|\bpp (corrugated )?(boxes|box)\b/.test(t)) categories.push('pp-boxes');
+  // Injection moulders of opaque PP/HDPE goods: crates, caps and closures,
+  // buckets and pails, chairs and stools, furniture fittings, trolleys, auto
+  // and appliance parts, household ware. LIMEX fills opaque injection grades
+  // as well as blow-moulding ones. A toolroom or machine maker that only makes
+  // the moulds buys steel, not resin, so it never counts here.
+  const mouldMaker = /mou?lds? (?:maker|manufactur)|injection mou?lds\b|tool ?room|die ?maker|moulds? for|mou?lding machines?/.test(t)
+    && !/also (?:manufactur|mou?ld)/.test(t);
+  if (!mouldMaker && /inject(?:ion|ed)?[ -]?mou?ld|\bcrates?\b|flip[ -]?top|\bcaps?\b|\bclosures?\b|\bbuckets?\b|\bpails?\b|household (?:plastic|articles?|products?|ware)|plastic (?:chairs?|furniture|stools?)|moulded furniture|furniture fittings|caster wheels?|cylinder trolleys?|moulded (?:parts|components|goods)/.test(t)) categories.push('injection');
   return categories;
 }
+/* Transparent-only makers. LIMEX is a calcium-carbonate compound, so it comes
+ * out opaque: a company whose every listed product is clear (PET bottles and
+ * preforms, transparent jars and cups, stretch film, BOPP tape) has nothing to
+ * use it in. A company that also lists an opaque, coloured, HDPE, woven or
+ * similar line stays, because that line can take LIMEX. A recorded product
+ * profile overrules the text either way. Hidden, never deleted: the
+ * "Transparent only" status shows them again with their history. */
+const CLEAR_RE = /transparent|crystal[- ]clear|see.?through|\bclear (?:plastic |pp |pet )?(?:containers?|jars?|bags?|cups?|glass(?:es)?|films?|bottles?|boxes?)|\bpet (?:bottles?|jars?|preforms?|containers?)|\bpreforms?\b|bopp (?:tapes?|films?)|cling films?|stretch films?|\bpvc films?|polycarbonate sheets?/;
+const OPAQUE_RE = /opaque|milky|white|colou?red|black|pink|blue|green|\bred\b|yellow|\bhdpe\b|\bhm\b|woven|garbage|toys?|ice.?cream|curd|carboy|jerry|printed|\bcaps?\b|closures?|buckets?|pails?|crates?/;
+const TRANSPARENT_CACHE = new WeakMap<object, { p: string | null | undefined; v: boolean }>();
+export function isTransparentOnly(s: RbStop, m?: RbMark): boolean {
+  const hit = TRANSPARENT_CACHE.get(s);
+  if (hit && hit.p === m?.productProfile) return hit.v;
+  const p = productProfile(s, m);
+  let v: boolean;
+  if (p && p.opacity !== 'unknown') v = p.opacity === 'transparent';
+  else {
+    // GSPMA rows say "pet or hdpe not stated" — that is not a PET product.
+    const t = `${s.makes ?? ''} ${(s.tags ?? []).map((x) => x.t).join(' ')}`.toLowerCase()
+      .replace(/pet or hdpe not stated|opacity not stated[^.]*/g, '');
+    v = CLEAR_RE.test(t) && !OPAQUE_RE.test(t);
+  }
+  TRANSPARENT_CACHE.set(s, { p: m?.productProfile, v });
+  return v;
+}
+/* The book keeps only LIMEX targets: companies that make one of the products
+ * LIMEX can go into (the product list above — opaque and milky-white bottles,
+ * jars, thin-wall containers, tubs and cups, bags, woven sacks, toys,
+ * injection-moulded caps, buckets and crates; the
+ * partner's three in Canada). Everything else is hidden, never deleted, and
+ * the "Not a LIMEX target" status shows it again with its history. Returns
+ * why a company is out, or '' when it stays.
+ *
+ * A company the team is already working — a lead or customer, starred, or
+ * added on the road — always stays, so nothing in progress disappears. */
+export type OffTarget = '' | 'not-buyer' | 'transparent' | 'excluded' | 'no-product' | 'other-product';
+export const OFF_TARGET_LABEL: Record<Exclude<OffTarget, ''>, string> = {
+  'not-buyer': 'Not a buyer', transparent: 'Transparent products only', excluded: 'Trader, machinery or raw material',
+  'no-product': 'No product recorded', 'other-product': 'Products LIMEX does not go into',
+};
+export function offTarget(s: RbStop, m?: RbMark): OffTarget {
+  if (s.userAdded || m?.starred || (m?.stage && m.stage !== 'PROSPECT')) return '';
+  if (s.fit === 'no' || s.fit === 'clear') return 'not-buyer';
+  if (isTransparentOnly(s, m)) return 'transparent';
+  if (reviewState(s, m) === 'excluded') return 'excluded';
+  const cats = isCanadian(s, m) ? canadaCategories(s) : categoriesOf(s, m);
+  if (!cats.length) return (s.makes ?? '').trim() || productProfile(s, m) ? 'other-product' : 'no-product';
+  return '';
+}
+export const isLimexTarget = (s: RbStop, m?: RbMark) => offTarget(s, m) === '';
 export const categoriesOf = (s: RbStop, m?: RbMark) => productProfile(s,m)?.categories ?? suggestedProducts(s);
 /** Invalid directory rows are retained so their history can still be corrected. */
 export const isProductNamedRecord = (s: RbStop): boolean => /^(?:12|18|24|36|48|72|96)\s*mm\s*bopp tape$|^ldpe stretch film$/i.test(s.name.trim());

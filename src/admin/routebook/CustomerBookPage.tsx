@@ -2,7 +2,7 @@ import { PhotosLink } from "./photos.js";
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { ProductPanel } from "./ProductPanel.js";
-import { matchesProduct, type ProductFilter } from "./products.js";
+import { matchesProduct, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
@@ -30,24 +30,28 @@ import { BookSplit, type RowSummary } from "./BookSplit.js";
 import { BookShell, MoreMenu, Empty, Field, useBook } from "./BookBits.js";
 import { exportCustomerBookDocx, exportCustomerBookXlsx, exportCustomerStatement } from "./exports.js";
 import { OrderDialog } from "./OrderDialog.js";
+import { useDayState } from "../lib/dayState.js";
 
 const monthOf = (d: string) => d.slice(0, 7);
 
 export function CustomerBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("cb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("cb:product", "all");
   const { folder, setFolder } = useSourceFolder();
   const rb = useRb();
-  const [focus, setFocus] = useState("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState("cb:focus", "all");
+  const [q, setQ] = useDayState("cb:q", "");
   const dq = useDeferredValue(q);
   const [ordering, setOrdering] = useState<Row | null>(null);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   const customers = useMemo(
     () => rows.filter((r) => isCustomer(r.m) && !r.m?.removed)

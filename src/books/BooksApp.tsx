@@ -36,6 +36,7 @@ import "../admin/ui/theme.css";
 import "../admin/ui/layout.css";
 import "../admin/ui/polish.css";
 import { startTheme } from "../admin/ui/themeMode.js";
+import { DealsLayout } from "../admin/routebook/DealsTabs.js";
 
 startTheme();
 
@@ -91,10 +92,10 @@ export default function BooksApp() {
           <Route element={<PortalShell user={user} onLogout={logout} />}>
             <Route path="/admin/dashboard" element={<BookDesk />} />
             <Route path="/admin/route-book" element={<RouteBookPage />} />
-            <Route path="/admin/visit-followups" element={<FollowUpBookPage />} />
-            <Route path="/admin/lead-book" element={<LeadBookPage />} />
-            <Route path="/admin/customer-book" element={<CustomerBookPage />} />
-            <Route path="/admin/trial-book" element={<TrialBookPage />} />
+            <Route path="/admin/visit-followups" element={<DealsLayout><FollowUpBookPage /></DealsLayout>} />
+            <Route path="/admin/lead-book" element={<DealsLayout><LeadBookPage /></DealsLayout>} />
+            <Route path="/admin/customer-book" element={<DealsLayout><CustomerBookPage /></DealsLayout>} />
+            <Route path="/admin/trial-book" element={<DealsLayout><TrialBookPage /></DealsLayout>} />
             <Route path="/admin/book-settings" element={<SettingsPage />} />
             <Route path="/admin/*" element={<ToPortal />} />
           </Route>

@@ -1,0 +1,41 @@
+{
+  "id": "filterHousingBlue",
+  "index": "42",
+  "slug": "water-filter-housing-blue",
+  "name": "Water Filter Housing Blue",
+  "category": "Water Filtration",
+  "status": "live",
+  "modelFile": "model/case-42-blue-filter-housing.glb",
+  "photos": [],
+  "showPhotoGallery": false,
+  "lastUpdated": "2026-12-23",
+  "dataKind": "photo-reference",
+  "designTag": "Product Design",
+  "tdsAvailable": false,
+  "tagline": "A blue water filter body with raised grip ribs and an internally threaded socket.",
+  "description": "A photo-based 3D study of a blue water filter housing with a domed closed end, a raised hexagonal web, ten vertical grip ribs and a flared socket with an internal thread and seal seat.",
+  "referenceGrade": "",
+  "mixRatio": "",
+  "moulding": "",
+  "application": "Water Filter Body",
+  "composition": [],
+  "specs": [],
+  "highlights": [
+    {
+      "num": "Blue",
+      "unit": "",
+      "label": "Finish"
+    },
+    {
+      "num": "10",
+      "unit": "",
+      "label": "Grip Ribs"
+    },
+    {
+      "num": "Internal",
+      "unit": "",
+      "label": "Thread"
+    }
+  ],
+  "htmlPage": "product.html?p=water-filter-housing-blue"
+}

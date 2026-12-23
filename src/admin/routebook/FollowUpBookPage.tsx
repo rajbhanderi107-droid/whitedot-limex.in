@@ -2,7 +2,7 @@ import { PhotosLink } from "./photos.js";
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { ProductPanel } from "./ProductPanel.js";
-import { matchesProduct, type ProductFilter } from "./products.js";
+import { matchesProduct, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
@@ -29,13 +29,14 @@ import {
 } from "lucide-react";
 import type { Row } from "./logic.js";
 import {
-  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, fmtDate,
+  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, canWhatsApp, fmtDate,
 } from "./logic.js";
 import { patchMark, setStage } from "./store.js";
 import { toast } from "./ctx.js";
 import { BookSplit, type RowSummary } from "./BookSplit.js";
 import { BookShell, Empty, MoreMenu, useBook } from "./BookBits.js";
 import { exportFollowUpBookDocx, exportFollowUpBookXlsx } from "./exports.js";
+import { useDayState } from "../lib/dayState.js";
 
 /** Pushing a date forward is the commonest act on this page, so it is one tap
  *  on the row rather than a trip into the Route Book. */
@@ -57,17 +58,20 @@ const FOCUS: { key: FocusKey; label: string; match: (r: Row) => boolean }[] = [
 
 export function FollowUpBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("fb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("fb:product", "all");
   const { folder, setFolder } = useSourceFolder();
-  const [focus, setFocus] = useState<FocusKey>("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState<FocusKey>("fb:focus", "all");
+  const [q, setQ] = useDayState("fb:q", "");
   const dq = useDeferredValue(q);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
 
   /* Overdue first, then due soonest, then the most recent visit — the order
@@ -197,7 +201,7 @@ export function FollowUpBookPage() {
               </div>
               <div className="rb-bacts">
                 {phone && <a className="wd-ghost-btn" href={telHref(phone)}><Phone size={13} /> Call</a>}
-                {phone && (
+                {canWhatsApp(phone) && (
                   <a className="wd-ghost-btn" href={waHref(phone)} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={13} /> WhatsApp
                   </a>

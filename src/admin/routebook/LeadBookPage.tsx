@@ -2,7 +2,7 @@ import { PhotosLink } from "./photos.js";
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { ProductPanel } from "./ProductPanel.js";
-import { matchesProduct, type ProductFilter } from "./products.js";
+import { matchesProduct, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import type { Row } from "./logic.js";
 import {
-  addrOf, conOf, expectedMtOf, fmtDate, isDue, isLead, looksPositive, mt, num, openSamplesOf, noNextStep, phoneOf, relDays, sampleStalled, samplesOf, telHref, tonnesOf, today, waHref,
+  addrOf, conOf, expectedMtOf, fmtDate, isDue, isLead, looksPositive, mt, num, openSamplesOf, noNextStep, phoneOf, relDays, sampleStalled, samplesOf, telHref, tonnesOf, today, waHref, canWhatsApp,
 } from "./logic.js";
 import { patchMark, setStage, useRb } from "./store.js";
 import { toast } from "./ctx.js";
@@ -28,22 +28,26 @@ import { BookSplit, type RowSummary } from "./BookSplit.js";
 import { BookShell, MoreMenu, Empty, Field, useBook } from "./BookBits.js";
 import { exportLeadBook } from "./exports.js";
 import { OrderDialog } from "./OrderDialog.js";
+import { useDayState } from "../lib/dayState.js";
 
 export function LeadBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("lb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("lb:product", "all");
   const { folder, setFolder } = useSourceFolder();
   const rb = useRb();
-  const [focus, setFocus] = useState("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState("lb:focus", "all");
+  const [q, setQ] = useDayState("lb:q", "");
   const dq = useDeferredValue(q);
   const [winning, setWinning] = useState<Row | null>(null);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   const leads = useMemo(
     () => rows.filter((r) => isLead(r.m) && !r.m?.removed)
@@ -180,7 +184,7 @@ export function LeadBookPage() {
               </div>
               <div className="rb-bacts">
                 {phone && <a className="wd-ghost-btn" href={telHref(phone)}><Phone size={13} /> Call</a>}
-                {phone && <a className="wd-ghost-btn" href={waHref(phone, `Hello${c.n ? " " + c.n : ""}, WhiteDot here about the LIMEX trial.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} /> WhatsApp</a>}
+                {canWhatsApp(phone) && <a className="wd-ghost-btn" href={waHref(phone, `Hello${c.n ? " " + c.n : ""}, WhiteDot here about the LIMEX trial.`)} target="_blank" rel="noopener noreferrer"><MessageCircle size={13} /> WhatsApp</a>}
                 <Link className="wd-ghost-btn" to={`/admin/route-book?s=${encodeURIComponent(r.s.id)}`}><MapPin size={13} /> In the book</Link>
                 <PhotosLink className="wd-ghost-btn" s={r.s} m={r.m} />
               </div>

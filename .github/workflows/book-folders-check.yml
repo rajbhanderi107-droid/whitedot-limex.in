@@ -8,7 +8,8 @@ on:
       - '.github/workflows/book-folders-check.yml'
 jobs:
   books:
-    runs-on: ubuntu-latest
+    # ubuntu-latest became 26.04, which Playwright 1.60 cannot install Chromium on.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v6

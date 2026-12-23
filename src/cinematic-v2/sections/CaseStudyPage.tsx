@@ -73,11 +73,17 @@ const carryHandleCapHref = `${basePath}/case-study/product.html?p=carry-handle-c
 const carryHandleCapModel = `${basePath}/case-study/model/case-39-carry-handle-cap.glb?v=draco-20261028`;
 const toiletBrushHandleHref = `${basePath}/case-study/product.html?p=toilet-brush-handle`;
 const toiletBrushHandleModel = `${basePath}/case-study/model/case-40-toilet-brush-handle.glb?v=draco-20261028`;
-type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle';
+const roundFoodContainerHref = `${basePath}/case-study/product.html?p=thin-wall-food-container`;
+const roundFoodContainerModel = `${basePath}/case-study/model/case-41-round-food-container.glb`;
+const filterHousingBlueHref = `${basePath}/case-study/product.html?p=water-filter-housing-blue`;
+const filterHousingBlueModel = `${basePath}/case-study/model/case-42-blue-filter-housing.glb`;
+const filterHousingWhiteHref = `${basePath}/case-study/product.html?p=water-filter-housing-white`;
+const filterHousingWhiteModel = `${basePath}/case-study/model/case-43-white-filter-housing.glb`;
+type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite';
 
 const productStats: Record<ProductKey, { value: ReactNode; label: string; green?: boolean }[]> = {
   overview: [
-    { value: '40', label: 'Active Studies' },
+    { value: '43', label: 'Active Studies' },
     { value: '3D', label: 'Interactive' },
     { value: <>100<small>%</small></>, label: 'LIMEX + Color' },
     { value: <>~38<small>%</small></>, label: 'CO2e Cut (LCA)', green: true },
@@ -280,6 +286,24 @@ const productStats: Record<ProductKey, { value: ReactNode; label: string; green?
     { value: 'Pending', label: 'Verified Specs' },
     { value: 'Live', label: 'Product 34', green: true },
 ],
+  filterHousingWhite: [
+    { value: '43', label: 'Water Filter Housing White' },
+    { value: 'White', label: 'Finish' },
+    { value: '10', label: 'Grip Ribs' },
+    { value: 'External', label: 'Thread' },
+  ],
+  filterHousingBlue: [
+    { value: '42', label: 'Water Filter Housing Blue' },
+    { value: 'Blue', label: 'Finish' },
+    { value: '10', label: 'Grip Ribs' },
+    { value: 'Internal', label: 'Thread' },
+  ],
+  roundFoodContainer: [
+    { value: '41', label: 'Thin Wall Food Container' },
+    { value: '600 ml', label: 'Marked Capacity' },
+    { value: 'White', label: 'Finish' },
+    { value: 'Stepped', label: 'Snap Rim' },
+  ],
   toiletBrushHandle: [
     { value: '40', label: 'Toilet Brush Handle' },
     { value: '140 g', label: 'Original Weight' },
@@ -1414,6 +1438,48 @@ export default function CaseStudyPage() {
           )}
         </div>
         <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Toilet Brush Handle</div><div className="csp-ptag">Injection Moulding - Trial 34</div><div className="csp-ptag">PP + CP + LIMEX</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 41 Thin Wall Food Container */}
+      <a className="csp-pcard featured live" href={roundFoodContainerHref} data-product="roundFoodContainer">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">41</span>
+          {(activeModels.has('roundFoodContainer')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={roundFoodContainerModel} alt="Thin Wall Food Container open round white tub with stepped rim 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="15deg 64deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Thin Wall Food Container</div><div className="csp-ptag">Food Packaging</div><div className="csp-ptag">White finish · 600 ml · Stepped rim</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 42 Water Filter Housing Blue */}
+      <a className="csp-pcard featured live" href={filterHousingBlueHref} data-product="filterHousingBlue">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">42</span>
+          {(activeModels.has('filterHousingBlue')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingBlueModel} alt="Blue water filter housing with raised grip ribs and threaded socket 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="66deg 66deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing Blue</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">Blue finish · Grip ribs · Threaded socket</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 43 Water Filter Housing White */}
+      <a className="csp-pcard featured live" href={filterHousingWhiteHref} data-product="filterHousingWhite">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">43</span>
+          {(activeModels.has('filterHousingWhite')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingWhiteModel} alt="White water filter housing with raised grip ribs and external thread 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="30deg 72deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing White</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
     </>

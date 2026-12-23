@@ -19,7 +19,7 @@ cinematic/premium design. Full mission and design rules: `CLAUDE.md` (repo root)
   "Deploy Frontend" job runs `npm run build` fresh on the CI runner, then `scp`s the
   resulting `dist/` to the VPS via `appleboy/scp-action`. **The repo's own committed
   `dist/` folder is never actually deployed** — CI rebuilds it from scratch every time.
-- Never suggest Render, Vercel, Railway, Heroku, Fly.io, or hosted Supabase for this project.
+- Never suggest third-party auto-deploy services, Vercel, Railway, Heroku, Fly.io, or hosted Supabase for this project.
 
 ## Known gotchas (read before editing product/case-study data)
 

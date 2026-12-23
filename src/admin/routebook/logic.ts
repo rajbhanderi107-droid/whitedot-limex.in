@@ -1,4 +1,7 @@
+import { areaKm, areaOf, areaRank, type Place } from "./areas.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
+import { newFirst, isNewStop } from "./fresh.js";
+import { isTransparentOnly, isLimexTarget } from "./products.js";
 /* LIMEX Route Book — pure helpers. No React, no network: everything here
  * takes a stop plus its (optional) mark and answers a question about it, so
  * the same rules drive the cards, the filters, the exports and the tests. */
@@ -109,20 +112,31 @@ export function needsFollowUp(m: RbMark | undefined, ref = today()): boolean {
 export const pinOf = (addr: string) => /\b(\d{6})\b/.exec(addr)?.[1] ?? "";
 
 export const mapsSearch = (q: string) => "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q);
+/** The exact spot saved at the gate, "lat,lng", when someone stood there. */
+export const gateOf = (m?: RbMark) => / · gate (-?\d+\.\d+,-?\d+\.\d+)/.exec(` · ${m?.addrOverride ?? ""}`)?.[1] ?? null;
 export function mapOf(s: RbStop, m?: RbMark): string {
+  if (gateOf(m)) return mapsSearch(gateOf(m)!);
   if (m?.addrOverride) return mapsSearch(`${s.name}, ${m.addrOverride}`);
   return s.map || mapsSearch([s.name, s.addr].filter(Boolean).join(", "));
 }
 export function placeOf(s: RbStop, m?: RbMark): string {
+  if (gateOf(m)) return gateOf(m)!;
   if (m?.addrOverride) return `${s.name}, ${m.addrOverride}`;
   try {
     if (s.map) { const p = new URL(s.map).searchParams.get("query"); if (p) return p; }
   } catch { /* fall through */ }
   return [s.name, s.addr].filter(Boolean).join(", ");
 }
+/** WhatsApp needs a mobile. Landlines and the directory forwarding lines
+ *  (0804…, 0794…) only take a call. */
+export function canWhatsApp(phone: string): boolean {
+  const d = phone.replace(/\D/g, "");
+  if (d.length > 10 && !/^(0|91|091)[6-9]\d{9}$/.test(d)) return phone.trim().startsWith("+") && !d.startsWith("91");
+  return /^[6-9]\d{9}$/.test(d.slice(-10)) && !/^(804|79[2-46])/.test(d.slice(-10)) && !/^0?79\d{8}$/.test(d.length === 11 ? d : "");
+}
 export function waHref(phone: string, text?: string): string {
   const d = phone.replace(/\D/g, "");
-  const num = d.length === 10 ? "91" + d : d;
+  const num = d.length === 10 ? "91" + d : d.replace(/^0(?=[6-9]\d{9}$)/, "91");
   return `https://wa.me/${num}${text ? "?text=" + encodeURIComponent(text) : ""}`;
 }
 export const telHref = (phone: string) => "tel:" + phone.replace(/[^\d+]/g, "");
@@ -190,9 +204,12 @@ export function fromViewFilters(v: ViewFilters): Filters {
 
 export function matchStop(s: RbStop, m: RbMark | undefined, f: Filters, leg?: RbLeg, famId?: string): boolean {
   if (!f.parked && PARKED(s)) return false;
-  if (isDNC(m) && !f.state.has("dnc")) return false;
-  if (isMerged(m) && !f.state.has("merged")) return false;
-  if (isRemoved(m) && !f.state.has("removed")) return false;
+  const inactive = isDNC(m) || isMerged(m) || isRemoved(m);
+  // Explicit recovery views show matching saved records regardless of product fit.
+  const recovering = (isDNC(m) && f.state.has("dnc")) ||
+    (isMerged(m) && f.state.has("merged")) || (isRemoved(m) && f.state.has("removed"));
+  if (inactive && !recovering) return false;
+  if (!recovering && !isLimexTarget(s, m) && !f.state.has("offtarget") && !f.state.has("transparent")) return false;
   if (f.fam && famId && famId !== f.fam) return false;
   if (f.fit.size && !f.fit.has(s.fit)) return false;
   if (f.q) {
@@ -213,15 +230,30 @@ export function matchStop(s: RbStop, m: RbMark | undefined, f: Filters, leg?: Rb
     for (const k of f.status) if (stateHit(k, s, m)) { ok = true; break; }
     if (!ok) return false;
   }
-  if (f.extra.size) {
+  // Distance and plastic narrow the list; the rest of `extra` is any-of.
+  const any = [...f.extra].filter((k) => !/^(km|mat):/.test(k));
+  for (const k of f.extra) {
+    if (k.startsWith("km:")) { const km = areaKm(famId ?? areaOf({ s, m })); if (km === null || km > Number(k.slice(3))) return false; }
+    if (k.startsWith("mat:") && !plasticsOf(s, m).includes(k.slice(4))) return false;
+  }
+  if (any.length) {
     let ok = false;
-    for (const k of f.extra) {
+    for (const k of any) {
       if (k === "note") { if (noteOf(m)) ok = true; }
+      else if (k === "precise" || k === "plot") { if (stateHit(k, s, m)) ok = true; }
       else if (outOf(m) === k) ok = true;
     }
     if (!ok) return false;
   }
   return true;
+}
+
+/** Plastics on record: what was asked at the factory, else what the register says. */
+export function plasticsOf(s: RbStop, m?: RbMark): string[] {
+  const asked = polymersOf(m) as string[];
+  if (asked.length) return asked;
+  const t = `${s.makes ?? ""} ${(s.tags ?? []).map((x) => x.t).join(" ")}`;
+  return [/\bPP\b|polypropylene/i.test(t) && "PP", /\b(HDPE|HM)\b/i.test(t) && "HDPE", /\bLDPE\b/i.test(t) && "LDPE", /\bLLDPE\b/i.test(t) && "LLDPE"].filter((x): x is string => !!x);
 }
 
 /* ─── state chips ─── */
@@ -236,9 +268,12 @@ export function stateHit(k: string, s: RbStop, m?: RbMark): boolean {
     case "phone": return !!phoneOf(s, m);
     case "nophone": return !phoneOf(s, m);
     case "mine": return !!s.userAdded;
+    case "new": return isNewStop(s);
     case "dnc": return isDNC(m);
     case "merged": return isMerged(m);
     case "removed": return isRemoved(m);
+    case "transparent": return isTransparentOnly(s, m);
+    case "offtarget": return !isLimexTarget(s, m);
     case "due": return isDue(m);
     case "stale": return needsFollowUp(m);
     case "promoted": return !!m?.companyId;
@@ -297,10 +332,18 @@ export function stateCounts(rows: Row[]): Record<string, number> {
 }
 
 
-export type SortMode = "leg" | "az" | "fit" | "open";
+export type SortMode = "leg" | "near" | "use" | "az" | "fit" | "open";
 const AZ = new Intl.Collator();
-export function sortRows(rows: Row[], mode: SortMode): Row[] {
-  if (mode === "leg") return rows;
+/** Companies you can drive to come first, nearest area first; the ones still
+ *  missing an exact address follow in the same area order. Stable. */
+export function visitOrder(rows: Row[], from?: Place): Row[] {
+  const rank = new Map(rows.map((r) => [r, (preciseOf(r.s, r.m) ? 0 : 10_000) + areaRank(areaOf(r), from)]));
+  return rows.slice().sort((a, b) => rank.get(a)! - rank.get(b)!);
+}
+export function sortRows(rows: Row[], mode: SortMode, from?: Place): Row[] {
+  if (mode === "near") return visitOrder(rows, from);
+  if (mode === "use") return rows.slice().sort((x, y) => (tonnesOf(y.m) ?? -1) - (tonnesOf(x.m) ?? -1));
+  if (mode === "leg") return newFirst(visitOrder(rows));
   const a = rows.slice();
   if (mode === "az") a.sort((x, y) => AZ.compare(x.s.name, y.s.name));
   if (mode === "fit") a.sort((x, y) => (FITRANK[x.s.fit] ?? 9) - (FITRANK[y.s.fit] ?? 9));
@@ -348,7 +391,7 @@ export function mergePlan(group: Row[]): { keep: Row; rest: Row[]; patches: (Mar
 export interface LegSuggestion { leg: RbLeg; open: Row[]; prime: number; good: number; score: number }
 export function legSuggestions(legs: RbLeg[], rowsByLeg: Map<string, Row[]>, skipFams: Set<string>, take = 3): LegSuggestion[] {
   return legs.filter((l) => !skipFams.has(l.familyId)).map((l) => {
-    const open = (rowsByLeg.get(l.id) ?? []).filter((r) => !PARKED(r.s) && !isTicked(r.m) && !isRemoved(r.m) && !isDNC(r.m));
+    const open = (rowsByLeg.get(l.id) ?? []).filter((r) => !PARKED(r.s) && !isTicked(r.m) && !isRemoved(r.m) && !isDNC(r.m) && !isMerged(r.m) && !isTransparentOnly(r.s, r.m));
     const prime = open.filter((r) => r.s.fit === "prime").length;
     const good = open.filter((r) => r.s.fit === "good").length;
     return { leg: l, open, prime, good, score: prime * 3 + good };
@@ -358,7 +401,7 @@ export function legSuggestions(legs: RbLeg[], rowsByLeg: Map<string, Row[]>, ski
 export function clusters(pool: Row[], take = 10): { pin: string; rows: Row[] }[] {
   const pinMap = new Map<string, Row[]>();
   for (const r of pool) {
-    if (isTicked(r.m) || !(r.s.fit === "prime" || r.s.fit === "good")) continue;
+    if (isTicked(r.m) || isRemoved(r.m) || isDNC(r.m) || isMerged(r.m) || isTransparentOnly(r.s, r.m) || !(r.s.fit === "prime" || r.s.fit === "good")) continue;
     const pin = pinOf(addrOf(r.s, r.m)); if (!pin) continue;
     (pinMap.get(pin) ?? pinMap.set(pin, []).get(pin)!).push(r);
   }

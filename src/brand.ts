@@ -9,7 +9,7 @@
 // can read getBrandLogo() after init.
 // ─────────────────────────────────────────────────────────────────────────────
 export const BRAND_LOGO_SRC =
-  `${import.meta.env.BASE_URL}assets/whitedot-main-logo.png`.replace(/([^:]\/)\/+/g, "$1");
+  `${typeof document !== "undefined" && document.documentElement.dataset.book === "portal" ? "/" : import.meta.env.BASE_URL}assets/whitedot-main-logo.png`.replace(/([^:]\/)\/+/g, "$1");
 
 let currentLogo = BRAND_LOGO_SRC;
 const listeners = new Set<() => void>();

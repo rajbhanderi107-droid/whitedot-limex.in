@@ -6,7 +6,7 @@ const globalForPrisma = globalThis;
 export const prisma = globalForPrisma.prisma ??
     new PrismaClient({
         log: env.isProduction ? ["error"] : ["warn", "error"],
-        // Connection pool — tuned for Render free tier (limited connections)
+        // Keep the database connection pool bounded
         datasources: {
             db: {
                 url: env.DATABASE_URL,

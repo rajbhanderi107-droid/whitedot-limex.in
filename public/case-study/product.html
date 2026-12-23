@@ -843,6 +843,9 @@
 
   const MODEL_SRC = {
     toiletBrushHandle: './model/case-40-toilet-brush-handle.glb?v=draco-20261028',
+    roundFoodContainer: './model/case-41-round-food-container.glb',
+    filterHousingBlue: './model/case-42-blue-filter-housing.glb',
+    filterHousingWhite: './model/case-43-white-filter-housing.glb',
     carryHandleCap: './model/case-39-carry-handle-cap.glb?v=draco-20261028',
     thinWallContainer: './model/case-38-thin-wall-container.glb?v=draco-20261028',
     ballValve: './model/case-37-ball-valve.glb?v=draco-20261028',
@@ -885,6 +888,9 @@
   };
   const CAMERA_ORBIT = {
     toiletBrushHandle: '40deg 78deg 112%',
+    roundFoodContainer: '15deg 64deg 108%',
+    filterHousingBlue: '66deg 66deg 108%',
+    filterHousingWhite: '30deg 72deg 108%',
     carryHandleCap: '25deg 62deg 110%',
     thinWallContainer: '18deg 66deg 108%',
     ballValve: '-12deg 78deg 115%',
@@ -1034,7 +1040,7 @@
           interaction-prompt="none"
           shadow-intensity="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.9' : '0'}"
           shadow-softness="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.8' : '1'}"
-          exposure="${entry.id === 'foodOilCan' ? '1.0' : entry.id === 'dairyRoundContainer' ? '1.08' : entry.id === 'smallRoundBottle' ? '1.25' : entry.id === 'foodTrayDish' ? '0.55' : '1.15'}"
+          exposure="${entry.id === 'foodOilCan' ? '1.0' : entry.id === 'dairyRoundContainer' ? '1.08' : entry.id === 'smallRoundBottle' ? '1.25' : entry.id === 'foodTrayDish' ? '0.55' : ['roundFoodContainer', 'filterHousingBlue', 'filterHousingWhite'].includes(entry.id) ? '1.0' : '1.15'}"
           tone-mapping="neutral"
           environment-image="${entry.id === 'smallRoundBottle' ? 'legacy' : 'neutral'}"
           camera-orbit="${CAMERA_ORBIT[entry.id] || '0deg 76deg 105%'}"
@@ -1125,7 +1131,7 @@
   // ── Header ──
   document.getElementById('glassEyebrow').textContent = entry.category;
   document.getElementById('glassProductName').textContent = entry.name;
-  document.getElementById('glassTag').textContent = full.dataKind === 'photo-reference' ? 'Packaging Design' : isLive ? 'LIMEX Composite' : 'Coming Soon';
+  document.getElementById('glassTag').textContent = full.dataKind === 'photo-reference' ? (full.designTag || 'Packaging Design') : isLive ? 'LIMEX Composite' : 'Coming Soon';
   document.getElementById('glassIndexMark').textContent = entry.index;
 
   // ── Real Product Photography gallery (branches on photos.length, like the 3D stage) ──
