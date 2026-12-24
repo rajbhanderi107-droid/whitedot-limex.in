@@ -6,15 +6,15 @@ import AnimatedText from '../AnimatedText';
 /* ---------------------------------------------------------------------------
    MaterialStory — the limestone-to-industry film (cinematic-v2).
    ---------------------------------------------------------------------------
-   8 full-bleed video scenes, all stacked on ONE fixed-height section,
+   7 full-bleed scenes, all stacked on ONE fixed-height section,
    crossfading every 15s. No separate pages, no GSAP scroll-scrub.
 
    First viewing is gated: once the section fully fills the viewport, page
    scroll is captured — scroll/swipe/arrow input advances to the next scene
    instead of moving the page, so the viewer can't skip past the section
-   without passing through all 8, but can move through them as fast as they
+   without passing through all of them, but can move through them as fast as they
    like by scrolling. Each scene still auto-advances on its own after 15s if
-   left alone. Scroll releases automatically once scene 8 is passed.
+   left alone. Scroll releases automatically once the last scene is passed.
 
    After that first full watch, the section is "completed" for this mount
    and behaves as a normal ambient loop (auto-advances forever while on
@@ -34,15 +34,17 @@ const asset = (p: string) => `${BASE}${p}`.replace(/\/{2,}/g, '/');
 const STORY_ASSET_VERSION = '20260715-scene4-moulding-4k-sharp';
 const storyAsset = (p: string) => `${asset(p)}?v=${STORY_ASSET_VERSION}`;
 
-const N = 8;
-const SCENE_IDS = Array.from({ length: N }, (_, i) => i + 1);
+/* Asset numbers of the scenes shown, in order. Scene 4 (bottle moulding) is
+   withdrawn; its files stay in place so the numbering does not shift. */
+const SCENE_IDS = [1, 2, 3, 5, 6, 7, 8];
+const N = SCENE_IDS.length;
 
 /* Scenes rendered as live, code-animated slides instead of video.
-   Index → component. (Scene 3 = science diagram, scene 5 = impact icons.
+   Scene number → component. (3 = science diagram, 5 = impact icons.
    Scene 8 plays the rendered brand film video — no live override.) */
 const LIVE_SCENES: Record<number, typeof SceneScience> = {
-  2: SceneScience,
-  4: SceneImpact,
+  3: SceneScience,
+  5: SceneImpact,
 };
 
 export default function MaterialStory() {
@@ -207,15 +209,15 @@ export default function MaterialStory() {
     return () => io.disconnect();
   }, []);
 
-  // Once the viewer has watched (or scrolled through) all 8 scenes once,
+  // Once the viewer has watched (or scrolled through) all scenes once,
   // never capture scroll again.
   const [completed, setCompleted] = useState(false);
 
   /* ---------------- Gate + captured playthrough ----------------
      While captured: wheel/touch/arrow input advances (or rewinds) one scene
      per gesture instead of moving the page — so the viewer can blow through
-     all 8 in seconds by scrolling, or leave it alone and each scene
-     auto-advances after 15s. Scrolling forward past scene 8, or the scene-8
+     them all in seconds by scrolling, or leave it alone and each scene
+     auto-advances after 15s. Scrolling forward past the last scene, or its
      timer firing, releases capture for good (this mount never re-locks).
      Scrolling backward out of scene 0 releases capture without marking it
      complete, so returning to the section later re-arms the gate. */
@@ -423,13 +425,13 @@ export default function MaterialStory() {
     >
       <div className="v2story__viewport" ref={viewportRef}>
         {SCENE_IDS.map((n, i) => {
-          const Live = LIVE_SCENES[i];
+          const Live = LIVE_SCENES[n];
           const poster = storyAsset(`assets/videos/story/scene-${n}-poster.jpg`);
           return (
             <article
               key={n}
               className={`v2story__scene${i === active ? ' is-active' : ''}`}
-              data-scene={i}
+              data-scene={n - 1}
             >
               <div className="v2story__media">
                 {Live ? (
@@ -503,7 +505,7 @@ export default function MaterialStory() {
               <button
                 type="button"
                 className={`v2story__dot${i === active ? ' is-active' : ''}`}
-                aria-label={`View material story scene ${n}`}
+                aria-label={`View material story scene ${i + 1}`}
                 aria-current={i === active ? 'step' : undefined}
                 onClick={() => {
                   setActive(i);
