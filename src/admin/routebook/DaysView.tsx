@@ -101,7 +101,8 @@ export function DaysView({ rows }: { rows: Row[] }) {
     if (!plan.length) return;
     patchMany(plan.map((r) => ({ stopId: r.s.id, starred: false })));
     const ids = plan.map((r) => r.s.id), before = st.prefs.order ?? "";
-    setPrefs({ order: "" });
+    // A filter can hide part of the run: those stops keep their star and place.
+    setPrefs({ order: before.split(",").filter((id) => id && !ids.includes(id)).join(",") });
     toast(`Today’s run cleared, ${ids.length} removed`, () => { patchMany(ids.map((stopId) => ({ stopId, starred: true }))); setPrefs({ order: before }); });
   };
   const printSheet = () => printPage(`Run sheet · ${today()}`, `<h1>Run sheet · ${escHtml(fmtDate(today()))}</h1><p class="sub">${plan.length} stops from ${escHtml(ui.home)}</p><ol>${plan.map((r) => {

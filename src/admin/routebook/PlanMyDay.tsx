@@ -22,7 +22,8 @@ export function PlanMyDay({ rows }: { rows: Row[] }) {
   const fresh = () => {
     const before = st.prefs.order ?? "", ids = plan.map((r) => r.s.id);
     patchMany([...old.map((stopId) => ({ stopId, starred: false })), ...ids.map((stopId) => ({ stopId, starred: true }))]);
-    setPrefs({ order: ids.join(",") });
+    // Stops hidden by a filter are not part of this swap, so they keep their place.
+    setPrefs({ order: [...before.split(",").filter((id) => id && !old.includes(id) && !ids.includes(id)), ...ids].join(",") });
     toast(`New run: ${ids.length} stops in ${area}`, () => { patchMany([...ids.map((stopId) => ({ stopId, starred: false })), ...old.map((stopId) => ({ stopId, starred: true }))]); setPrefs({ order: before }); });
   };
   const add = () => {

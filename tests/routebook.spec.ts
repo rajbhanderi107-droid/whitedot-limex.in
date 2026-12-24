@@ -1095,6 +1095,9 @@ test('an old run can be cleared or replaced in one tap, and undone', async ({ pa
   await page.addInitScript(() => { localStorage.setItem('wd_admin_token', 'mock-jwt'); });
   const { marks } = await mockPortal(page);
   marks.set('N1-gamma', { stopId: 'N1-gamma', starred: true, note: 'Keep me', samples: [], orders: [] });
+  const saved: { order?: string } = {};
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({ ...bootstrap, marks: [...marks.values()], prefs: { order: 'N1-hidden,N1-gamma' } })));
+  await page.route('**/api/portal/route-book/prefs', async r => { const b = r.request().postDataJSON() as { data?: { order?: string } } | null; if (b?.data) saved.order = b.data.order; await r.fulfill(ok(b?.data ?? {})); });
   await page.goto('/#/admin/route-book?view=plan');
   const run = page.locator('.rb-dsec').filter({ hasText: 'Today’s run' });
   await expect(run).toContainText('1 stop');
@@ -1106,6 +1109,7 @@ test('an old run can be cleared or replaced in one tap, and undone', async ({ pa
   await expect(run).toContainText('Gamma Containers');
   await run.getByRole('button', { name: 'Start fresh' }).click();
   await expect(run).toContainText('Nothing planned yet');
+  await expect.poll(() => saved.order).toBe('N1-hidden');   // a stop a filter hides keeps its place
   await expect.poll(() => marks.get('N1-gamma')?.starred).toBe(false);
   expect(marks.get('N1-gamma')?.note).toBe('Keep me');
 });
