@@ -28,7 +28,8 @@
     "wd-owner-2026-07-28": "White Dot owner-supplied product data (2026-07-28): grade PE26-F51, 30% LIMEX + 70% PP",
     "limex-grade-nomenclature": "LIMEX grade nomenclature - the numeric prefix is the ash / CaCO3 content, confirmed across published grades PE78-02M (78%), PP80-24L (80%) and PP60-19M (60%) on Green Sourcing Hub. PE26-F51 has no published datasheet; 26% is read from the grade name, not cited.",
     "strip-tape-model-reference": "Strip Tape 3D model reference: 138 mm outer diameter, 76.5 mm core, 20 mm web",
-    "circle-container-model-reference": "Circle Container 3D model reference: photo-matched 3 L bucket with bail handle"
+    "circle-container-model-reference": "Circle Container 3D model reference: photo-matched 3 L bucket with bail handle",
+    "wd-owner-2026-12-24": "White Dot owner-confirmed product data (2026-12-24): soap stand LIMEX share is 15%, matching the marking on the sample; PP is the balance of the blend"
   },
   "products": {
     "toiletBrushHandle": {
@@ -1445,13 +1446,13 @@
       "category": "Bathroom Accessory",
       "status": "live",
       "application": "Covered Soap Dish with Drain Insert",
-      "tagline": "A three-part covered soap dish with a drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
-      "description": "A three-part covered soap dish with an embossed lid, base tray and wavy-rimmed drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "tagline": "A three-part covered soap dish with a drain insert, moulded from a 15% LIMEX PE26 F-51 + 85% PP blend.",
+      "description": "A three-part covered soap dish with an embossed lid, base tray and wavy-rimmed drain insert, moulded from a 15% LIMEX PE26 F-51 + 85% PP blend.",
       "highlights": [
         {
           "num": "15%",
-          "label": "LIMEX (marked on sample)",
-          "source": "soap-stand-photo-reference",
+          "label": "LIMEX",
+          "source": "wd-owner-2026-12-24",
           "verified": true
         },
         {
@@ -1476,9 +1477,9 @@
         },
         {
           "label": "Mixing Ratio",
-          "value": "30% LIMEX + 70% PP",
+          "value": "15% LIMEX + 85% PP",
           "verified": true,
-          "source": "wd-pp-limex-notebook-2026-07-20"
+          "source": "wd-owner-2026-12-24"
         },
         {
           "label": "LIMEX Grade",
@@ -1494,7 +1495,7 @@
         },
         {
           "label": "Parts",
-          "value": "Embossed Lid + Drain Insert (13 Slots) + Scalloped Base",
+          "value": "Embossed Lid + Wavy-Rim Drain Insert (8 Slots) + Base Tray",
           "source": "soap-stand-photo-reference",
           "verified": true
         },
@@ -1512,21 +1513,21 @@
         }
       ],
       "referenceGrade": "PE26 F-51",
-      "mixRatio": "30% LIMEX PE26 F-51 + 70% PP Homo-Polymer",
+      "mixRatio": "15% LIMEX PE26 F-51 + 85% PP Homo-Polymer",
       "composition": [
         {
           "name": "LIMEX PE26 F-51",
-          "pct": 30,
+          "pct": 15,
           "color": "#4f9a35",
           "verified": true,
-          "source": "wd-pp-limex-notebook-2026-07-20"
+          "source": "wd-owner-2026-12-24"
         },
         {
           "name": "PP Homo-Polymer",
-          "pct": 70,
+          "pct": 85,
           "color": "#c4c7c0",
           "verified": true,
-          "source": "wd-pp-limex-notebook-2026-07-20"
+          "source": "wd-owner-2026-12-24"
         }
       ]
     },

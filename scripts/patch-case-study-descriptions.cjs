@@ -38,8 +38,8 @@ const COPY = {
     description: 'A rigid electrical conduit pipe for concealed civil/wall wiring, moulded from a 20% LIMEX PE26 F-51 + 80% PP blend.',
   },
   soapStand: {
-    tagline: 'A three-part covered soap dish with a drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.',
-    description: 'A three-part covered soap dish with an embossed lid, scalloped base and drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.',
+    tagline: 'A three-part covered soap dish with a drain insert, moulded from a 15% LIMEX PE26 F-51 + 85% PP blend.',
+    description: 'A three-part covered soap dish with an embossed lid, base tray and wavy-rimmed drain insert, moulded from a 15% LIMEX PE26 F-51 + 85% PP blend.',
   },
   foodOilCan: {
     tagline: 'A wide oil can with an offset fluted cap, moulded from a 30% LIMEX PE78-29L + 70% PP blend.',
