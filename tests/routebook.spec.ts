@@ -1084,6 +1084,14 @@ test("a list without a header keeps its first company, even one named Company", 
   expect(raj.map((r) => [r.name, r.addr, r.tel, r.makes])).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
 });
 
+test("a heading row is still read when the sheet has extra columns", () => {
+  const read = (t: string) => parseSheet(t).map((r) => [r.name, r.addr, r.tel, r.makes]);
+  expect(read("Company Name,GST No,Address,Mobile 2,Pincode,Products\nDelta Polymers,24ABC,Sanand GIDC,9825012345,382110,Crates")).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
+  expect(read("Name of the Company and Owner,Tonnes/month,Address\nDelta Polymers,40,Sanand GIDC")).toEqual([["Delta Polymers", "Sanand GIDC", "", ""]]);
+  // One column of names: the first is a company, not a heading.
+  expect(read("Acme Company\nFirm Pack")).toEqual([["Acme Company", "", "", ""], ["Firm Pack", "", "", ""]]);
+});
+
 test("a pipe inside a quoted CSV field does not change how columns split", () => {
   const rows = parseSheet('Name,Address,Phone,Makes\nNova Closures,Sanand,9825012345,"Caps | Closures"\nBol Blow,Bol,,Bottles');
   expect(rows.map((r) => [r.name, r.addr, r.tel, r.makes])).toEqual([["Nova Closures", "Sanand", "9825012345", "Caps | Closures"], ["Bol Blow", "Bol", "", "Bottles"]]);

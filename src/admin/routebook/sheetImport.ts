@@ -79,18 +79,15 @@ function colOf(h: string): Col {
   return "skip";
 }
 
-/** Labels that name a column we leave out (serial number, contact person,
- *  email, visit date...). Only used to tell a header row from data. */
-const SKIP_LABEL = /^(?:sr|s no|sr no|serial|serial no|no|#|contact person|person|email|email id|e mail|date|date of visit|visit|status|remarks?|notes?|source|link|url|website)$/;
-/** A header cell is a short column label: no digits, a few words, and a
- *  field we read or a column we know to skip. A company name such as
- *  "Acme Company" alone is not enough to make a row a header. */
-function isLabel(c: string): boolean {
-  const raw = c.trim();
-  if (!raw) return true;
-  if (/\d/.test(raw) || raw.split(/\s+/).length > 4) return false;
-  const t = raw.toLowerCase().replace(/[^a-z# ]+/g, " ").replace(/\s+/g, " ").trim();
-  return SKIP_LABEL.test(t) || (colOf(raw) !== "skip" && !/[a-z]{3,} (?:pvt|ltd|llp|industries|enterprise|plast|polymers?)\b/.test(t));
+/** Is this cell the heading of the company column, and not a company? Every
+ *  word must be a heading word, so "Name of the Company" is a heading while
+ *  "Acme Company" and "Firm Pack" are companies. The other cells are not
+ *  judged: a sheet may carry any extra column (GST No, Pincode, Mobile 2). */
+const NAME_WORDS = /^(?:names?|company|companies|firms?|units?|manufacturers?|factory|owner|address|details|of|the|and|s)$/;
+function isNameHeading(c: string): boolean {
+  if (/\d/.test(c) || colOf(c) !== "name") return false;
+  const t = c.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  return /^(?:company|firm|unit|manufacturer)(?: s)? name\b/.test(t) || t.split(" ").every((w) => NAME_WORDS.test(w));
 }
 
 /** One number per entry: "98250 12345 / 98250 98765" holds two. */
@@ -112,7 +109,7 @@ export function parseSheet(text: string): SheetRow[] {
 
   let map: Col[] | null = null;
   const head = cells[0].map(colOf);
-  if (head.includes("name") && cells[0].every(isLabel)) map = head;
+  if (cells[0].some(isNameHeading) && cells[0].every((c) => !/\d{6,}/.test(c))) map = head;
   const body = map ? cells.slice(1) : cells;
   const offset = map ? 2 : 1;
 
