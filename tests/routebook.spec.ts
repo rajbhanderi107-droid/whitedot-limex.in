@@ -1088,6 +1088,8 @@ test("a heading row is still read when the sheet has extra columns", () => {
   const read = (t: string) => parseSheet(t).map((r) => [r.name, r.addr, r.tel, r.makes]);
   expect(read("Company Name,GST No,Address,Mobile 2,Pincode,Products\nDelta Polymers,24ABC,Sanand GIDC,9825012345,382110,Crates")).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
   expect(read("Name of the Company and Owner,Tonnes/month,Address\nDelta Polymers,40,Sanand GIDC")).toEqual([["Delta Polymers", "Sanand GIDC", "", ""]]);
+  for (const h of ["Name of the Customer", "Name of Party", "Name & Address", "Company / Client", "Manufacturer's Name", "Company Name (as per GST)"])
+    expect(read(`${h},Phone,Address,Products\nDelta Polymers,9825012345,Sanand GIDC,Crates`), h).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
   // One column of names: the first is a company, not a heading.
   expect(read("Acme Company\nFirm Pack")).toEqual([["Acme Company", "", "", ""], ["Firm Pack", "", "", ""]]);
 });

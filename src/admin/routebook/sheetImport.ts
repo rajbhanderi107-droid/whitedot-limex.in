@@ -83,11 +83,11 @@ function colOf(h: string): Col {
  *  word must be a heading word, so "Name of the Company" is a heading while
  *  "Acme Company" and "Firm Pack" are companies. The other cells are not
  *  judged: a sheet may carry any extra column (GST No, Pincode, Mobile 2). */
-const NAME_WORDS = /^(?:names?|company|companies|firms?|units?|manufacturers?|factory|owner|address|details|of|the|and|s)$/;
+const NAME_WORDS = /^(?:names?|full|company|companies|firms?|units?|manufacturers?|factory|factories|customers?|clients?|part(?:y|ies)|buyers?|suppliers?|business|organi[sz]ation|owners?|contact|address|location|area|profile|details?|list|of|the|and|or|s)$/;
 function isNameHeading(c: string): boolean {
   if (/\d/.test(c) || colOf(c) !== "name") return false;
   const t = c.toLowerCase().replace(/[^a-z]+/g, " ").trim();
-  return /^(?:company|firm|unit|manufacturer)(?: s)? name\b/.test(t) || t.split(" ").every((w) => NAME_WORDS.test(w));
+  return /^(?:(?:company|firm|unit|manufacturer)(?: s)? names?|names? (?:of|and|in|as))\b/.test(t) || t.split(" ").every((w) => NAME_WORDS.test(w));
 }
 
 /** One number per entry: "98250 12345 / 98250 98765" holds two. */
