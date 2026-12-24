@@ -1090,3 +1090,22 @@ test('the report counts only the chosen region in Who did what', async ({ page }
   await expect(page.getByTestId('rp-team')).toContainText('Ben');
   await expect(page.getByTestId('rp-team')).not.toContainText('Asha');
 });
+
+test('an old run can be cleared or replaced in one tap, and undone', async ({ page }) => {
+  await page.addInitScript(() => { localStorage.setItem('wd_admin_token', 'mock-jwt'); });
+  const { marks } = await mockPortal(page);
+  marks.set('N1-gamma', { stopId: 'N1-gamma', starred: true, note: 'Keep me', samples: [], orders: [] });
+  await page.goto('/#/admin/route-book?view=plan');
+  const run = page.locator('.rb-dsec').filter({ hasText: 'Today’s run' });
+  await expect(run).toContainText('1 stop');
+  await page.getByRole('button', { name: /^Start new run with \d+/ }).click();
+  await expect(run.locator('.rb-planrow').filter({ hasText: 'Gamma Containers' })).toHaveCount(0);
+  await expect(run.locator('.rb-planrow').first()).toBeVisible();
+  await page.getByRole('button', { name: 'Undo' }).first().click();
+  await expect(run.locator('.rb-planrow')).toHaveCount(1);
+  await expect(run).toContainText('Gamma Containers');
+  await run.getByRole('button', { name: 'Start fresh' }).click();
+  await expect(run).toContainText('Nothing planned yet');
+  await expect.poll(() => marks.get('N1-gamma')?.starred).toBe(false);
+  expect(marks.get('N1-gamma')?.note).toBe('Keep me');
+});

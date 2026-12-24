@@ -2,7 +2,7 @@
  * of every day anyone worked the book — kept in the portal DB for good. */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowUp, ArrowDown, Navigation, Copy, MessageCircle, Printer, Star, MapPin, History, RefreshCw, Trash2, X, Shuffle } from "lucide-react";
+import { ArrowUp, ArrowDown, Navigation, Copy, MessageCircle, Printer, MapPin, History, RefreshCw, Trash2, X, Shuffle, RotateCcw } from "lucide-react";
 import type { RbEvent } from "./types.js";
 import type { Row } from "./logic.js";
 import { isStar, addrOf, mapsLinks, routeURL, dayLabel, fmtDate, rollDay, wasVisited, OUTMAP, mapOf, today } from "./logic.js";
@@ -100,7 +100,9 @@ export function DaysView({ rows }: { rows: Row[] }) {
   const clearStars = () => {
     if (!plan.length) return;
     patchMany(plan.map((r) => ({ stopId: r.s.id, starred: false })));
-    toast(`${plan.length} stars cleared`, () => patchMany(plan.map((r) => ({ stopId: r.s.id, starred: true }))));
+    const ids = plan.map((r) => r.s.id), before = st.prefs.order ?? "";
+    setPrefs({ order: "" });
+    toast(`Today’s run cleared, ${ids.length} removed`, () => { patchMany(ids.map((stopId) => ({ stopId, starred: true }))); setPrefs({ order: before }); });
   };
   const printSheet = () => printPage(`Run sheet · ${today()}`, `<h1>Run sheet · ${escHtml(fmtDate(today()))}</h1><p class="sub">${plan.length} stops from ${escHtml(ui.home)}</p><ol>${plan.map((r) => {
     const c = r.m ? [r.m.contactName, r.m.contactPhone || r.s.tel].filter(Boolean).join(" · ") : (r.s.tel || "");
@@ -120,9 +122,11 @@ export function DaysView({ rows }: { rows: Row[] }) {
     <div className="rb-days">
       <PlanMyDay rows={rows} />
       <section className="rb-dsec">
-        <div className="rb-dhead"><h3>Today’s run</h3><span className="rb-dcount">{plan.length} starred</span></div>
+        <div className="rb-dhead"><h3>Today’s run</h3><span className="rb-dcount">{plan.length} {plan.length === 1 ? "stop" : "stops"}</span>
+          {plan.length > 0 && <button type="button" className="wd-ghost-btn rb-fresh" onClick={clearStars}><RotateCcw size={13} /> Start fresh</button>}</div>
+        {plan.length > 15 && <p className="wd-hint rb-oldrun">That is more than one day. Stops stay here until you remove them, so <b>Start fresh</b> clears the old ones. Visits and notes are kept.</p>}
         {!plan.length ? (
-          <p className="rb-empty">Nothing starred yet. Tap the star on any stop to build the run, or filter the book and use <b>Star all showing</b> in Stops.</p>
+          <p className="rb-empty">Nothing planned yet. Use <b>Plan my day</b> above, tap the star on any stop to build the run, or filter the book and use <b>Star all showing</b> in Stops.</p>
         ) : (
           <>
             <div className="rb-tools">
@@ -130,7 +134,6 @@ export function DaysView({ rows }: { rows: Row[] }) {
               <button type="button" className="wd-ghost-btn" onClick={copyList}><Copy size={13} /> Copy list</button>
               <button type="button" className="wd-ghost-btn" onClick={share}><MessageCircle size={13} /> Share on WhatsApp</button>
               <button type="button" className="wd-ghost-btn" onClick={printSheet}><Printer size={13} /> Run sheet</button>
-              <button type="button" className="wd-ghost-btn" onClick={clearStars}><Star size={13} /> Clear stars</button>
             </div>
             {plan.slice(0, planLimit).map((r, i) => (
               <div key={r.s.id} className="rb-planrow">
