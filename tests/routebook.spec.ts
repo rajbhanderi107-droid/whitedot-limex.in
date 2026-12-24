@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { clusters, legSuggestions, type Row } from "../src/admin/routebook/logic.js";
 import { blankProductProfile, categoriesOf, productProfile, reviewState } from "../src/admin/routebook/products.js";
 import { areaOf, areaRank } from "../src/admin/routebook/areas.js";
+import { parseSheet, checkRows, indexBook } from "../src/admin/routebook/sheetImport.js";
 
 /* LIMEX Route Book — runs against a mocked /api/portal/route-book so it
  * needs no backend. Mirrors the shapes in src/admin/routebook/types.ts. */
@@ -1073,6 +1074,34 @@ test("injection moulders of opaque goods count as a LIMEX product", () => {
   expect(categoriesOf(s("Injection-moulded automotive parts."))).toContain("injection");
   expect(categoriesOf(s("Makes PP woven sacks."))).not.toContain("injection");
   expect(categoriesOf(s("Injection moulding machines and moulds."))).not.toContain("jars");
+});
+
+test("a list without a header keeps its first company, even one named Company", () => {
+  const rows = parseSheet("Acme Company | Sanand | | Buckets\nBeta Plast | Vatva | | Caps");
+  expect(rows.map((r) => [r.name, r.addr, r.makes])).toEqual([["Acme Company", "Sanand", "Buckets"], ["Beta Plast", "Vatva", "Caps"]]);
+  // A real header is still read, Raj's customer list included.
+  const raj = parseSheet("Sr. No.\tName\tAddress\tContact Person\tPhone\tEmail-ID\tApplication\tDate of Visit\n1\tDelta Polymers\tSanand GIDC\tMr A\t9825012345\ta@b.in\tCrates\t12/12");
+  expect(raj.map((r) => [r.name, r.addr, r.tel, r.makes])).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
+});
+
+test("a heading row is still read when the sheet has extra columns", () => {
+  const read = (t: string) => parseSheet(t).map((r) => [r.name, r.addr, r.tel, r.makes]);
+  expect(read("Company Name,GST No,Address,Mobile 2,Pincode,Products\nDelta Polymers,24ABC,Sanand GIDC,9825012345,382110,Crates")).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
+  expect(read("Name of the Company and Owner,Tonnes/month,Address\nDelta Polymers,40,Sanand GIDC")).toEqual([["Delta Polymers", "Sanand GIDC", "", ""]]);
+  for (const h of ["Name of the Customer", "Name of Party", "Name & Address", "Company / Client", "Manufacturer's Name", "Company Name (as per GST)"])
+    expect(read(`${h},Phone,Address,Products\nDelta Polymers,9825012345,Sanand GIDC,Crates`), h).toEqual([["Delta Polymers", "Sanand GIDC", "9825012345", "Crates"]]);
+  // One column of names: the first is a company, not a heading.
+  expect(read("Acme Company\nFirm Pack")).toEqual([["Acme Company", "", "", ""], ["Firm Pack", "", "", ""]]);
+});
+
+test("a pipe inside a quoted CSV field does not change how columns split", () => {
+  const rows = parseSheet('Name,Address,Phone,Makes\nNova Closures,Sanand,9825012345,"Caps | Closures"\nBol Blow,Bol,,Bottles');
+  expect(rows.map((r) => [r.name, r.addr, r.tel, r.makes])).toEqual([["Nova Closures", "Sanand", "9825012345", "Caps | Closures"], ["Bol Blow", "Bol", "", "Bottles"]]);
+});
+
+test("a row with two phone numbers counts both when checking repeats in the list", () => {
+  const rows = parseSheet("Alpha Moulders | Sanand | 9825012345 / 9825098765 | Caps\nBeta Moulders | Bol | 9825012345 | Crates\nGamma Moulders | Bol | 9825098765 | Crates");
+  expect(checkRows(rows, indexBook([], {})).map((v) => v.kind)).toEqual(["new", "repeat", "repeat"]);
 });
 
 test('the report counts only the chosen region in Who did what', async ({ page }) => {

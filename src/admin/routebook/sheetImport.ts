@@ -79,6 +79,21 @@ function colOf(h: string): Col {
   return "skip";
 }
 
+/** Is this cell the heading of the company column, and not a company? Every
+ *  word must be a heading word, so "Name of the Company" is a heading while
+ *  "Acme Company" and "Firm Pack" are companies. The other cells are not
+ *  judged: a sheet may carry any extra column (GST No, Pincode, Mobile 2). */
+const NAME_WORDS = /^(?:names?|full|company|companies|firms?|units?|manufacturers?|factory|factories|customers?|clients?|part(?:y|ies)|buyers?|suppliers?|business|organi[sz]ation|owners?|contact|address|location|area|profile|details?|list|of|the|and|or|s)$/;
+function isNameHeading(c: string): boolean {
+  if (/\d/.test(c) || colOf(c) !== "name") return false;
+  const t = c.toLowerCase().replace(/[^a-z]+/g, " ").trim();
+  return /^(?:(?:company|firm|unit|manufacturer)(?: s)? names?|names? (?:of|and|in|as))\b/.test(t) || t.split(" ").every((w) => NAME_WORDS.test(w));
+}
+
+/** One number per entry: "98250 12345 / 98250 98765" holds two. */
+const phonesOf = (tel: string | undefined): string[] =>
+  (tel ?? "").split(/[,/;]| or /).map(phoneKey).filter(Boolean);
+
 /** Rows from pasted text or a file: tab-separated (copied out of Google
  *  Sheets or Excel), CSV, or the old "Name | Address | Phone | Makes" lines.
  *  A header row is recognised and used; without one the order is
@@ -86,13 +101,15 @@ function colOf(h: string): Col {
 export function parseSheet(text: string): SheetRow[] {
   const lines = records(text).filter((l) => l.trim());
   if (!lines.length) return [];
-  const sample = lines.slice(0, 5).join("\n");
+  // A comma or pipe inside a quoted field ("Caps | Closures") says nothing
+  // about how the columns are separated.
+  const sample = lines.slice(0, 5).join("\n").replace(/"[^"]*"/g, "");
   const sep = sample.includes("\t") ? "\t" : sample.includes("|") ? "|" : ",";
   const cells = lines.map((l) => (sep === "," ? splitCsvLine(l, ",") : l.split(sep).map((x) => x.trim().replace(/^"(.*)"$/, "$1"))));
 
   let map: Col[] | null = null;
   const head = cells[0].map(colOf);
-  if (head.includes("name") && cells[0].every((c) => !/\d{6,}/.test(c))) map = head;
+  if (cells[0].some(isNameHeading) && cells[0].every((c) => !/\d{6,}/.test(c))) map = head;
   const body = map ? cells.slice(1) : cells;
   const offset = map ? 2 : 1;
 
@@ -141,9 +158,8 @@ export function checkOne(item: Pick<NewStop, "name" | "tel">, idx: BookIndex): V
   const k = dupKey(item.name);
   const byName = k ? idx.byName.get(k) : undefined;
   if (byName) return { kind: "in-book", match: byName, by: "name" };
-  for (const one of (item.tel ?? "").split(/[,/;]| or /)) {
-    const p = phoneKey(one);
-    const byPhone = p ? idx.byPhone.get(p) : undefined;
+  for (const p of phonesOf(item.tel)) {
+    const byPhone = idx.byPhone.get(p);
     if (byPhone) return { kind: "in-book", match: byPhone, by: "phone" };
   }
   return { kind: "new" };
@@ -156,11 +172,11 @@ export function checkRows(rows: SheetRow[], idx: BookIndex): Verdict[] {
   return rows.map((r) => {
     const v = checkOne(r, idx);
     if (v.kind !== "new") return v;
-    const k = dupKey(r.name), p = phoneKey(r.tel);
-    const earlier = (k && seenName.get(k)) || (p && seenPhone.get(p));
+    const k = dupKey(r.name), phones = phonesOf(r.tel);
+    const earlier = (k && seenName.get(k)) || phones.map((p) => seenPhone.get(p)).find(Boolean);
     if (earlier) return { kind: "repeat", line: earlier };
     if (k) seenName.set(k, r.line);
-    if (p) seenPhone.set(p, r.line);
+    for (const p of phones) if (!seenPhone.has(p)) seenPhone.set(p, r.line);
     return { kind: "new" };
   });
 }
