@@ -9,74 +9,82 @@ const basePath = window.location.hostname.endsWith('github.io') ? '/whitedot-lim
 // Serve static placeholders on mobile; interactive 3D only on desktop (≥1024px).
 const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 1024;
 const bobbinHref  = `${basePath}/case-study/bobbin.html`;
-const bobbinModel = `${basePath}/case-study/model/bobbin.glb`;
+const bobbinModel = `${basePath}/case-study/model/01-bobbin.glb`;
 const containerHref  = `${basePath}/case-study/container.html`;
-const containerModel = `${basePath}/case-study/model/paint-container-procedural-red-white.glb`;
+const containerModel = `${basePath}/case-study/model/02-paint-bucket.glb`;
 const motorCoverHref   = `${basePath}/case-study/motor-cover.html`;
-const motorCoverModel  = `${basePath}/case-study/model/motor-cover-procedural-black.glb`;
+const motorCoverModel  = `${basePath}/case-study/model/03-motor-cover.glb`;
 const handWashHref   = `${basePath}/case-study/hand-wash-bottle.html`;
-const handWashModel  = `${basePath}/case-study/model/hand-wash-bottle-duo.glb`;
+const handWashModel  = `${basePath}/case-study/model/04-hand-wash-bottle.glb`;
 const hardDishHref   = `${basePath}/case-study/product.html?p=hard-dish`;
-const hardDishModel  = `${basePath}/case-study/model/lunchbox-tray-four-color-lineup.glb`;
+const hardDishModel  = `${basePath}/case-study/model/05-hard-dish.glb`;
 const consilePipeHref  = `${basePath}/case-study/consile-pipe.html`;
-const consilePipeModel = `${basePath}/case-study/model/consile-pipe-procedural.glb`;
+const consilePipeModel = `${basePath}/case-study/model/06-concealed-pipe.glb?v=2`;
 const soapStandHref  = `${basePath}/case-study/product.html?p=soap-stand`;
-const soapStandModel = `${basePath}/case-study/model/soap-stand-procedural.glb`;
+const soapStandModel = `${basePath}/case-study/model/07-soap-stand.glb?v=2`;
 const foodOilCanHref  = `${basePath}/case-study/product.html?p=food-oil-can`;
-const foodOilCanModel = `${basePath}/case-study/model/oil-bottle-procedural.glb`;
+const foodOilCanModel = `${basePath}/case-study/model/08-food-oil-can.glb`;
 const dairyContainerHref  = `${basePath}/case-study/product.html?p=dairy-products-container`;
-const dairyContainerModel = `${basePath}/case-study/model/dairy-container-procedural.glb`;
+const dairyContainerModel = `${basePath}/case-study/model/09-dairy-products-container.glb`;
 const lunchBoxHref = `${basePath}/case-study/product.html?p=lunch-box`;
-const lunchBoxModel = `${basePath}/case-study/model/lunch-box.glb`;
+const lunchBoxModel = `${basePath}/case-study/model/10-lunch-box.glb`;
 const dairySweetContainerHref = `${basePath}/case-study/product.html?p=dairy-sweet-container`;
-const dairySweetContainerModel = `${basePath}/case-study/model/dairy-sweet-container-procedural.glb`;
+const dairySweetContainerModel = `${basePath}/case-study/model/11-dairy-sweet-container.glb?v=2`;
 const dairyRoundContainerHref = `${basePath}/case-study/product.html?p=dairy-round-container`;
-const dairyRoundContainerModel = `${basePath}/case-study/model/D500_Bowl.glb`;
+const dairyRoundContainerModel = `${basePath}/case-study/model/12-d500-bowl.glb`;
 const rectangleContainerHref = `${basePath}/case-study/product.html?p=rectangle-container`;
-const rectangleContainerModel = `${basePath}/case-study/model/rectangle-container-d250.glb`;
-const roundPipeModel = `${basePath}/case-study/model/round-pipe-procedural.glb`;
+const rectangleContainerModel = `${basePath}/case-study/model/13-rectangle-container.glb`;
+const roundPipeModel = `${basePath}/case-study/model/15-round-pipe.glb`;
 const hook20mmHref = `${basePath}/case-study/product.html?p=20mm-hook`;
-const hook20mmModel = `${basePath}/case-study/model/product-15-g1-clip.glb`;
-const applianceTrayModel = `${basePath}/case-study/model/product-17-appliance-tray.glb`;
-const motorFanBladeModel = `${basePath}/case-study/model/product-18-impeller.glb`;
-const cupContainerModel = `${basePath}/case-study/model/product-19-cup-container.glb`;
-const toothBrushModel = `${basePath}/case-study/model/product-20-toothbrush-collection.glb`;
-const petrolPipeModel = `${basePath}/case-study/model/product-21-petrol-pipe.glb`;
-const proteinContainerModel = `${basePath}/case-study/model/unbranded-tall-round-container.glb`;
-const rectangleBoxModel = `${basePath}/case-study/model/product-23-rectangle-box.glb`;
-const smallRoundBottleModel = `${basePath}/case-study/model/product-24-small-round-bottle.glb?v=bright-white-20260716`;
-const saltBottleModel = `${basePath}/case-study/model/product-25-salt-bottle.glb`;
-const lightWeightContainerModel = `${basePath}/case-study/model/unbranded-thin-wall-tray-photo-match.glb`;
-const foodTrayDishModel = `${basePath}/case-study/model/product-27-food-tray-dish-photo-match.glb`;
-const lightWeightDishModel = `${basePath}/case-study/model/product-28-thin-wall-circle-dish.glb`;
+const hook20mmModel = `${basePath}/case-study/model/14-hook-20mm.glb`;
+const applianceTrayModel = `${basePath}/case-study/model/16-fridge-washing-machine-tray.glb`;
+const motorFanBladeModel = `${basePath}/case-study/model/17-motor-fan-blade.glb`;
+const cupContainerModel = `${basePath}/case-study/model/18-cup-container.glb`;
+const toothBrushModel = `${basePath}/case-study/model/19-toothbrush.glb`;
+const petrolPipeModel = `${basePath}/case-study/model/20-petrol-pipe.glb`;
+const proteinContainerModel = `${basePath}/case-study/model/21-protein-container.glb`;
+const rectangleBoxModel = `${basePath}/case-study/model/22-rectangle-box.glb`;
+const smallRoundBottleModel = `${basePath}/case-study/model/23-small-round-bottle.glb`;
+const saltBottleModel = `${basePath}/case-study/model/24-salt-bottle.glb`;
+const lightWeightContainerModel = `${basePath}/case-study/model/25-light-weight-container.glb`;
+const foodTrayDishModel = `${basePath}/case-study/model/26-food-tray-dish.glb`;
+const lightWeightDishModel = `${basePath}/case-study/model/27-thermoforming-dish.glb`;
 const dermicoolPowderBottleHref = `${basePath}/case-study/product.html?p=dermicool-powder-bottle`;
-const dermicoolPowderBottleModel = `${basePath}/case-study/model/product-29-dermicool-powder-bottle.glb`;
+const dermicoolPowderBottleModel = `${basePath}/case-study/model/28-powder-bottle.glb`;
 const wovenThreadHref = `${basePath}/case-study/product.html?p=woven-thread`;
-const wovenThreadModel = `${basePath}/case-study/model/product-30-woven-thread.glb`;
+const wovenThreadModel = `${basePath}/case-study/model/29-woven-thread.glb`;
 const toiletSeatHref = `${basePath}/case-study/product.html?p=toilet-seat`;
-const toiletSeatModel = `${basePath}/case-study/model/product-33-toilet-seat.glb`;
+const toiletSeatModel = `${basePath}/case-study/model/30-toilet-seat.glb`;
 const nonWovenBagHref = `${basePath}/case-study/product.html?p=non-woven-bag`;
-const nonWovenBagModel = `${basePath}/case-study/model/product-34-nonwoven-bag.glb`;
+const nonWovenBagModel = `${basePath}/case-study/model/31-non-woven-bag.glb`;
 const courierBagHref = `${basePath}/case-study/product.html?p=courier-bag`;
-const courierBagModel = `${basePath}/case-study/model/product-35-courier-bag.glb`;
+const courierBagModel = `${basePath}/case-study/model/32-courier-bag.glb`;
 const stripTapeHref = `${basePath}/case-study/product.html?p=strip-tape`;
-const stripTapeModel = `${basePath}/case-study/model/product-36-strip-tape.glb`;
+const stripTapeModel = `${basePath}/case-study/model/33-strip-tape.glb`;
 const darkTalpatriHref = `${basePath}/case-study/product.html?p=dark-plastic-talpatri`;
-const darkTalpatriModel = `${basePath}/case-study/model/product-37-dark-plastic-talpatri.glb`;
+const darkTalpatriModel = `${basePath}/case-study/model/34-dark-talpatri.glb`;
 const circleContainerHref = `${basePath}/case-study/product.html?p=circle-container`;
-const circleContainerModel = `${basePath}/case-study/model/product-38-circle-container.glb?v=white-20260728`;
+const circleContainerModel = `${basePath}/case-study/model/35-circle-container.glb`;
 const bottleCapHref = `${basePath}/case-study/product.html?p=bottle-cap`;
-const bottleCapModel = `${basePath}/case-study/model/case-36-bottle-cap.glb?v=draco-20261028`;
+const bottleCapModel = `${basePath}/case-study/model/36-bottle-cap.glb`;
 const ballValveHref = `${basePath}/case-study/product.html?p=ball-valve`;
-const ballValveModel = `${basePath}/case-study/model/case-37-ball-valve.glb?v=draco-20261028`;
+const ballValveModel = `${basePath}/case-study/model/37-ball-valve.glb`;
 const thinWallContainerHref = `${basePath}/case-study/product.html?p=thin-wall-container`;
-const thinWallContainerModel = `${basePath}/case-study/model/case-38-thin-wall-container.glb?v=draco-20261028`;
+const thinWallContainerModel = `${basePath}/case-study/model/38-thin-wall-container.glb`;
 const carryHandleCapHref = `${basePath}/case-study/product.html?p=carry-handle-cap`;
-const carryHandleCapModel = `${basePath}/case-study/model/case-39-carry-handle-cap.glb?v=draco-20261028`;
+const carryHandleCapModel = `${basePath}/case-study/model/39-carry-handle-cap.glb`;
 const toiletBrushHandleHref = `${basePath}/case-study/product.html?p=toilet-brush-handle`;
-const toiletBrushHandleModel = `${basePath}/case-study/model/case-40-toilet-brush-handle.glb?v=draco-20261028`;
-type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyProductsContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle';
-const liveProductKeys = new Set<ProductKey>(['bobbin', 'container', 'motorCover', 'handWashBottle', 'hardDish', 'consilePipe', 'soapStand', 'foodOilCan', 'dairyProductsContainer', 'lunchBox', 'dairySweetContainer', 'dairyRoundContainer', 'rectangleContainer', 'hook20mm', 'roundPipe', 'applianceTray', 'motorFanBlade', 'cupContainer', 'toothBrush', 'petrolPipe', 'proteinContainer', 'rectangleBox', 'smallRoundBottle', 'saltBottle', 'lightWeightContainer', 'foodTrayDish', 'lightWeightDish', 'dermicoolPowderBottle', 'wovenThread', 'toiletSeat', 'nonWovenBag', 'courierBag', 'stripTape', 'darkTalpatri', 'circleContainer', 'bottleCap', 'ballValve', 'thinWallContainer', 'carryHandleCap', 'toiletBrushHandle']);
+const toiletBrushHandleModel = `${basePath}/case-study/model/40-toilet-brush-handle.glb?v=2`;
+const roundFoodContainerHref = `${basePath}/case-study/product.html?p=thin-wall-food-container`;
+const roundFoodContainerModel = `${basePath}/case-study/model/41-round-food-container.glb`;
+const filterHousingBlueHref = `${basePath}/case-study/product.html?p=water-filter-housing-blue`;
+const filterHousingBlueModel = `${basePath}/case-study/model/42-blue-filter-housing.glb`;
+const filterHousingWhiteHref = `${basePath}/case-study/product.html?p=water-filter-housing-white`;
+const filterHousingWhiteModel = `${basePath}/case-study/model/43-white-filter-housing.glb`;
+const filterHousingBB10Href = `${basePath}/case-study/product.html?p=water-filter-housing-bb-10`;
+const filterHousingBB10Model = `${basePath}/case-study/model/44-bb10-filter-housing.glb`;
+type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyProductsContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10';
+const liveProductKeys = new Set<ProductKey>(['bobbin', 'container', 'motorCover', 'handWashBottle', 'hardDish', 'consilePipe', 'soapStand', 'foodOilCan', 'dairyProductsContainer', 'lunchBox', 'dairySweetContainer', 'dairyRoundContainer', 'rectangleContainer', 'hook20mm', 'roundPipe', 'applianceTray', 'motorFanBlade', 'cupContainer', 'toothBrush', 'petrolPipe', 'proteinContainer', 'rectangleBox', 'smallRoundBottle', 'saltBottle', 'lightWeightContainer', 'foodTrayDish', 'lightWeightDish', 'dermicoolPowderBottle', 'wovenThread', 'toiletSeat', 'nonWovenBag', 'courierBag', 'stripTape', 'darkTalpatri', 'circleContainer', 'bottleCap', 'ballValve', 'thinWallContainer', 'carryHandleCap', 'toiletBrushHandle', 'roundFoodContainer', 'filterHousingBlue', 'filterHousingWhite', 'filterHousingBB10']);
 
 // Pending products — same card as live ones; 3D model + spec details land later.
 const pendingProducts: { idx: string; slug: string; name: string; tag: string }[] = [];
@@ -90,7 +98,7 @@ function monogram(name: string): string {
 
 const productStats: Record<ProductKey, { value: ReactNode; label: string; green?: boolean }[]> = {
   overview: [
-    { value: '40', label: 'Products Mapped' },
+    { value: '44', label: 'Products Mapped' },
     { value: '3D', label: 'Interactive' },
     { value: <>100<small>%</small></>, label: 'LIMEX + Color' },
     { value: <>~38<small>%</small></>, label: 'CO2e Cut (LCA)', green: true },
@@ -293,6 +301,30 @@ const productStats: Record<ProductKey, { value: ReactNode; label: string; green?
     { value: 'Pending', label: 'Verified Specs' },
     { value: 'Live', label: 'Product 34', green: true },
 ],
+  filterHousingWhite: [
+    { value: '43', label: 'Water Filter Housing White' },
+    { value: 'White', label: 'Finish' },
+    { value: '10', label: 'Grip Ribs' },
+    { value: 'External', label: 'Thread' },
+  ],
+  filterHousingBB10: [
+    { value: '44', label: 'Water Filter Housing BB 10' },
+    { value: 'White', label: 'Finish' },
+    { value: '6', label: 'Grip Ribs' },
+    { value: 'External', label: 'Thread' },
+  ],
+  filterHousingBlue: [
+    { value: '42', label: 'Water Filter Housing Blue' },
+    { value: 'Blue', label: 'Finish' },
+    { value: '10', label: 'Grip Ribs' },
+    { value: 'Internal', label: 'Thread' },
+  ],
+  roundFoodContainer: [
+    { value: '41', label: 'Thin Wall Food Container' },
+    { value: '600 ml', label: 'Marked Capacity' },
+    { value: 'White', label: 'Finish' },
+    { value: 'Stepped', label: 'Snap Rim' },
+  ],
   toiletBrushHandle: [
     { value: '40', label: 'Toilet Brush Handle' },
     { value: '140 g', label: 'Original Weight' },
@@ -353,6 +385,7 @@ export default function CaseStudyFeature() {
   // promotes products as their cards actually approach the viewport.
   const [activeModels, setActiveModels] = useState<Set<string>>(() => new Set());
   const [allProductsOpen, setAllProductsOpen] = useState(false);
+  const [gridInView, setGridInView] = useState(false);
   const setActiveProductKey = useCallback((key: ProductKey) => {
     if (activeProductRef.current === key) return;
     activeProductRef.current = key;
@@ -436,8 +469,24 @@ export default function CaseStudyFeature() {
     let paused   = false;
     let visible  = false;
 
-    grid.addEventListener('mouseenter', () => { paused = true; });
-    grid.addEventListener('mouseleave', () => { paused = false; });
+    const slideEvents = new AbortController();
+    const { signal } = slideEvents;
+    let sliding = () => false;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    if (!isMobileViewport) {
+      grid.addEventListener('mouseenter', () => { paused = true; }, { signal });
+      grid.addEventListener('mouseleave', () => { paused = false; }, { signal });
+      const slideUrl = basePath + '/case-study/js/slide.js';
+      import(/* @vite-ignore */ slideUrl).then(({ bindSlide }) => {
+        if (signal.aborted) return;
+        sliding = bindSlide(grid, (delta: number) => {
+          const cycle = (grid.children[grid.childElementCount / 2] as HTMLElement).offsetLeft - (grid.children[0] as HTMLElement).offsetLeft;
+          if (!cycle) return;
+          scrollX = ((scrollX + delta) % cycle + cycle) % cycle;
+          grid.style.transform = 'translate3d(' + -scrollX + 'px,0,0)';
+        }, () => !allProductsOpenRef.current, signal);
+      });
+    }
 
     const cardEls = [...grid.querySelectorAll<HTMLElement>('.csp-pcard')];
     cardEls.forEach((c, i) => c.style.setProperty('--ci', String(Math.min(i, 8))));
@@ -455,9 +504,9 @@ export default function CaseStudyFeature() {
       // `opacity: 0`, every card rendered as a blank white rectangle on phones.
       if ('IntersectionObserver' in window) {
         const revealIO = new IntersectionObserver(
-          ([entry]) => {
-            if (entry.isIntersecting) {
-              gridSection.classList.add('csp-inview');
+          (entries) => {
+            if (entries.some((e) => e.isIntersecting)) {
+              setGridInView(true);
               revealIO.disconnect();
             }
           },
@@ -465,7 +514,7 @@ export default function CaseStudyFeature() {
         );
         revealIO.observe(gridSection);
       } else {
-        gridSection.classList.add('csp-inview');
+        setGridInView(true);
       }
     }
 
@@ -509,7 +558,7 @@ export default function CaseStudyFeature() {
           nearestDistance = absT;
         }
       });
-      if (!paused && nearestProduct && nearestDistance < 0.34) {
+      if ((!paused || sliding()) && nearestProduct && nearestDistance < 0.34) {
         setActiveProductKey(nearestProduct);
       }
     }
@@ -520,10 +569,10 @@ export default function CaseStudyFeature() {
         rafRef.current = 0;
         return;
       }
-      if (!paused) {
+      if (!paused && !sliding() && !reduced.matches && !allProductsOpenRef.current) {
         scrollX += speed;
-        const half = grid!.scrollWidth / 2;
-        if (scrollX >= half) scrollX = 0;
+        const half = (grid!.children[grid!.childElementCount / 2] as HTMLElement).offsetLeft - cardEls[0].offsetLeft;
+        if (scrollX >= half) scrollX -= half;
         grid!.style.transform = `translate3d(${-scrollX}px,0,0)`;
       }
       if (!allProductsOpenRef.current) {
@@ -592,6 +641,7 @@ export default function CaseStudyFeature() {
     }
 
     return () => {
+      slideEvents.abort();
       stopMobilePool?.();
       statSpy?.disconnect();
       viewerObserver?.disconnect();
@@ -638,7 +688,7 @@ export default function CaseStudyFeature() {
               loading="lazy"
               interaction-prompt="none"
               shadow-intensity="0"
-              exposure="1.15"
+              exposure="1.0"
               tone-mapping="neutral"
               environment-image="neutral"
               camera-orbit="30deg 75deg 105%"
@@ -684,10 +734,10 @@ export default function CaseStudyFeature() {
               loading="lazy"
               interaction-prompt="none"
               shadow-intensity="0"
-              exposure="1.08"
+              exposure="1.0"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="28deg 72deg 108%"
+              camera-orbit="12deg 74deg 108%"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
             />
           ) : (
@@ -729,10 +779,10 @@ export default function CaseStudyFeature() {
               loading="lazy"
               interaction-prompt="none"
               shadow-intensity="0"
-              exposure="1.16"
+              exposure="1.0"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="25deg 78deg 112%"
+              camera-orbit="35deg 72deg 112%"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
             />
           ) : (
@@ -777,10 +827,10 @@ export default function CaseStudyFeature() {
               interaction-prompt="none"
               shadow-intensity="0.9"
               shadow-softness="0.8"
-              exposure="1.22"
+              exposure="1.0"
               tone-mapping="neutral"
-              environment-image="legacy"
-              camera-orbit="20deg 78deg 120%"
+              environment-image="neutral"
+              camera-orbit="0deg 78deg 108%"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
             />
           ) : (
@@ -872,10 +922,10 @@ export default function CaseStudyFeature() {
               loading="lazy"
               interaction-prompt="none"
               shadow-intensity="0"
-              exposure="1.15"
+              exposure="1.0"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="80deg 76deg 60%"
+              camera-orbit="24deg 68deg 100%"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
             />
           ) : (
@@ -913,7 +963,7 @@ export default function CaseStudyFeature() {
               exposure="1.1"
               tone-mapping="neutral"
               environment-image="neutral"
-              camera-orbit="35deg 70deg 92%"
+              camera-orbit="28deg 70deg 108%"
               autoplay
               animation-name="Explode"
               style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
@@ -1055,8 +1105,8 @@ export default function CaseStudyFeature() {
                 shadow-softness="0.8"
                 exposure="1.0"
                 tone-mapping="neutral"
-                environment-image="legacy"
-                camera-orbit="18deg 76deg 112%"
+                environment-image="neutral"
+                camera-orbit="25deg 58deg 106%"
                 style={{ width: '100%', height: '100%', background: 'transparent', outline: 'none', pointerEvents: 'none' }}
               />
           ) : (
@@ -1067,7 +1117,7 @@ export default function CaseStudyFeature() {
             <div>
               <div style={{ display:'flex', alignItems:'center', gap:6, marginBottom:4 }}><span className="csp-pfeatured">New Model</span></div>
               <div className="csp-pname">Dairy Sweet Container</div>
-              <div className="csp-ptag">Compact PP Container - Smaller Than Product 14</div>
+              <div className="csp-ptag">Compact rectangular PP container</div>
               <div className="csp-pbar"><span style={{ flex:100, height:'100%', background:'var(--cs-green)', display:'block' }} /></div>
               <div className="csp-pbarlabels"><span className="csp-pdot pp" /><span className="csp-pblabel">Food-grade PP</span></div>
             </div>
@@ -1081,7 +1131,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">12</span>
           {(activeModels.has('dairyRoundContainer')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={dairyRoundContainerModel} alt="D500 Bowl 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.08" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 72deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={dairyRoundContainerModel} alt="D500 Bowl 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 68deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1095,7 +1145,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">13</span>
           {(activeModels.has('rectangleContainer')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={rectangleContainerModel} alt="D-250 rectangular container 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.75" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 70deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={rectangleContainerModel} alt="D-250 rectangular container 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.75" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="22deg 58deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1109,7 +1159,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">14</span>
           {(activeModels.has('hook20mm')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={hook20mmModel} alt="20 mm hook plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="0.85" tone-mapping="neutral" environment-image="neutral" camera-orbit="42deg 68deg 105%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={hook20mmModel} alt="20 mm hook plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="55deg 62deg 105%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1137,7 +1187,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">16</span>
           {(activeModels.has('applianceTray')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={applianceTrayModel} alt="Fridge / Washing Machine Tray molded plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="28deg 74deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={applianceTrayModel} alt="Fridge / Washing Machine Tray molded plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 46deg 104%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1151,7 +1201,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">17</span>
           {(activeModels.has('motorFanBlade')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={motorFanBladeModel} alt="12-blade industrial motor fan blade impeller 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="28deg 62deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={motorFanBladeModel} alt="12-blade industrial motor fan blade impeller 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="28deg 58deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1179,7 +1229,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">19</span>
           {(activeModels.has('toothBrush')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={toothBrushModel} alt="Tooth Brush Collection personal-care 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 78deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={toothBrushModel} alt="Tooth Brush Collection personal-care 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="14deg 30deg 104%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1193,7 +1243,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">20</span>
           {(activeModels.has('petrolPipe')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={petrolPipeModel} alt="Petrol Pipe automotive 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 78deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={petrolPipeModel} alt="Petrol Pipe automotive 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 56deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1207,7 +1257,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">21</span>
           {(activeModels.has('proteinContainer')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={proteinContainerModel} alt="Unbranded tall round protein-container 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="22deg 76deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={proteinContainerModel} alt="Unbranded tall round protein-container 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="0deg 78deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1221,7 +1271,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">22</span>
           {(activeModels.has('rectangleBox')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={rectangleBoxModel} alt="Rectangle Container general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 70deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={rectangleBoxModel} alt="Rectangle Container general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="22deg 60deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1235,7 +1285,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">23</span>
           {(activeModels.has('smallRoundBottle')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={smallRoundBottleModel} alt="Small round bottle general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.25" tone-mapping="neutral" environment-image="legacy" camera-orbit="20deg 76deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={smallRoundBottleModel} alt="Small round bottle general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.9" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 76deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1249,7 +1299,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">24</span>
           {(activeModels.has('saltBottle')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={saltBottleModel} alt="Salt Bottle food-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 76deg 112%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={saltBottleModel} alt="Salt Bottle food-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 74deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1263,7 +1313,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">25</span>
           {(activeModels.has('lightWeightContainer')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={lightWeightContainerModel} alt="Light Weight Container general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 74deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={lightWeightContainerModel} alt="Light Weight Container general-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 56deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1319,7 +1369,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">29</span>
           {(activeModels.has('wovenThread')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={wovenThreadModel} alt="Woven Thread textile material 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="30deg 75deg 105%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={wovenThreadModel} alt="Woven Thread textile material 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="20deg 74deg 105%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1339,7 +1389,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">30</span>
           {(activeModels.has('toiletSeat')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={toiletSeatModel} alt="Toilet Seat sanitaryware 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="22deg 72deg 115%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={toiletSeatModel} alt="Toilet Seat sanitaryware 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="10deg 78deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1353,7 +1403,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">31</span>
           {(activeModels.has('nonWovenBag')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={nonWovenBagModel} alt="Non Woven Bag packaging-textile 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 76deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={nonWovenBagModel} alt="Non Woven Bag packaging-textile 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="14deg 82deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1367,7 +1417,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">32</span>
           {(activeModels.has('courierBag')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={courierBagModel} alt="Courier Bag logistics-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="24deg 76deg 110%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={courierBagModel} alt="Courier Bag logistics-packaging 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="10deg 82deg 104%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
@@ -1487,6 +1537,62 @@ export default function CaseStudyFeature() {
         <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Toilet Brush Handle</div><div className="csp-ptag">Injection Moulding - Trial 34</div><div className="csp-ptag">PP + CP + LIMEX</div></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
+      {/* 41 Thin Wall Food Container */}
+      <a className="csp-pcard featured live" href={roundFoodContainerHref} data-product="roundFoodContainer">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">41</span>
+          {(activeModels.has('roundFoodContainer')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={roundFoodContainerModel} alt="Thin Wall Food Container open round white tub with stepped rim 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="15deg 64deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Thin Wall Food Container</div><div className="csp-ptag">Food Packaging</div><div className="csp-ptag">White finish · 600 ml · Stepped rim</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 42 Water Filter Housing Blue */}
+      <a className="csp-pcard featured live" href={filterHousingBlueHref} data-product="filterHousingBlue">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">42</span>
+          {(activeModels.has('filterHousingBlue')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingBlueModel} alt="Blue water filter housing with raised grip ribs and threaded socket 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="66deg 66deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing Blue</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">Blue finish · Grip ribs · Threaded socket</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 43 Water Filter Housing White */}
+      <a className="csp-pcard featured live" href={filterHousingWhiteHref} data-product="filterHousingWhite">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">43</span>
+          {(activeModels.has('filterHousingWhite')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingWhiteModel} alt="White water filter housing with raised grip ribs and external thread 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="30deg 72deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing White</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 44 Water Filter Housing BB 10 */}
+      <a className="csp-pcard featured live" href={filterHousingBB10Href} data-product="filterHousingBB10">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">44</span>
+          {(activeModels.has('filterHousingBB10')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={filterHousingBB10Model} alt="Wide white BB 10 water filter housing with six grip ribs and external thread 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="30deg 72deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing BB 10</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
       {pendingProducts.map(p => (
         <a
           key={p.slug}
@@ -1555,7 +1661,7 @@ export default function CaseStudyFeature() {
           </div>
 
           {/* Product marquee */}
-          <div className={`csp-grid-section${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}`}>
+          <div className={`csp-grid-section${isMobileViewport && !allProductsOpen ? ' csp-swipe' : ''}${(allProductsOpen || isMobileViewport) ? ' csp-grid-section--all' : ''}${gridInView ? ' csp-inview' : ''}`}>
             <div className="csp-lens-wrap">
               <div className="csp-pgrid" ref={gridRef}>
                 {cards}

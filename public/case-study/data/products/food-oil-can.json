@@ -72,7 +72,7 @@
       "verified": true
     }
   ],
-  "modelFile": "model/oil-bottle-procedural-fast.glb",
+  "modelFile": "model/08-food-oil-can.glb",
   "htmlPage": "product.html?p=food-oil-can  (generic template, no dedicated file)",
   "referenceGrade": "PE78-29L",
   "mixRatio": "30% LIMEX PE78-29L + 70% PP Homo-Polymer",

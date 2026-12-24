@@ -38,7 +38,7 @@
       "name": "Toilet Brush Handle",
       "category": "Cleaning Accessories",
       "status": "live",
-      "modelFile": "model/case-40-toilet-brush-handle.glb",
+      "modelFile": "model/40-toilet-brush-handle.glb",
       "photos": [],
       "showPhotoGallery": false,
       "lastUpdated": "2026-09-25",
@@ -189,7 +189,7 @@
       "name": "Carry Handle Cap",
       "category": "Jar Closure",
       "status": "live",
-      "modelFile": "model/case-39-carry-handle-cap.glb",
+      "modelFile": "model/39-carry-handle-cap.glb",
       "photos": [],
       "showPhotoGallery": false,
       "lastUpdated": "2026-09-24",
@@ -228,7 +228,7 @@
       "name": "Thin Wall Container",
       "category": "Thin-Wall Packaging",
       "status": "live",
-      "modelFile": "model/case-38-thin-wall-container.glb",
+      "modelFile": "model/38-thin-wall-container.glb",
       "photos": [
         {
           "src": "img/thin-wall-container-reference.png",
@@ -391,7 +391,7 @@
       "name": "Ball Valve",
       "category": "Pipe Fitting",
       "status": "live",
-      "modelFile": "model/case-37-ball-valve.glb?v=smooth-20260924",
+      "modelFile": "model/37-ball-valve.glb",
       "photos": [
         {
           "src": "img/ball-valve-reference.png",
@@ -510,14 +510,14 @@
       "name": "Bottle Cap",
       "category": "Bottle Closure",
       "status": "live",
-      "modelFile": "model/case-36-bottle-cap.glb",
+      "modelFile": "model/36-bottle-cap.glb",
       "photos": [
         {
           "src": "img/bottle-cap-reference.png",
           "alt": "Supplied bottle cap photograph showing the recessed interior and fine outer grip ribs"
         }
       ],
-      "tagline": "An ivory ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
+      "tagline": "A white ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
       "description": "An ivory bottle cap produced by injection moulding with HDPE M5018L and LIMEX PE 26-F51. The cap features a recessed interior, rounded rim and fine external grip ribs. Recorded product weights are 48.4 g for the original part and 56.0 g for the trial part.",
       "referenceGrade": "PE 26-F51",
       "mixRatio": "Trial formulation under review",
@@ -645,6 +645,166 @@
           "label": "Source trial",
           "verified": true,
           "source": "bottle-cap-trial-28"
+        }
+      ]
+    },
+    "roundFoodContainer": {
+      "id": "roundFoodContainer",
+      "index": "41",
+      "slug": "thin-wall-food-container",
+      "name": "Thin Wall Food Container",
+      "category": "Food Packaging",
+      "status": "live",
+      "modelFile": "model/41-round-food-container.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Packaging Design",
+      "tdsAvailable": false,
+      "tagline": "An open round white tub with a stepped rim and a 600 ml capacity mark.",
+      "description": "A photo-based 3D study of a round thin-wall food container with a rolled lip, a stepped rim carrying short moulded ribs, gently tapered walls and moulded freezer, food-safe, microwave and PP recycling marks on the base.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Food Packaging",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "600 ml",
+          "unit": "",
+          "label": "Marked Capacity"
+        },
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "Stepped",
+          "unit": "",
+          "label": "Snap Rim"
+        }
+      ]
+    },
+    "filterHousingBlue": {
+      "id": "filterHousingBlue",
+      "index": "42",
+      "slug": "water-filter-housing-blue",
+      "name": "Water Filter Housing Blue",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/42-blue-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A blue water filter body with raised grip ribs and an internally threaded socket.",
+      "description": "A photo-based 3D study of a blue water filter housing with a domed closed end, a raised hexagonal web, ten vertical grip ribs and a flared socket with an internal thread and seal seat.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "Blue",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "10",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "Internal",
+          "unit": "",
+          "label": "Thread"
+        }
+      ]
+    },
+    "filterHousingWhite": {
+      "id": "filterHousingWhite",
+      "index": "43",
+      "slug": "water-filter-housing-white",
+      "name": "Water Filter Housing White",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/43-white-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A white water filter body with raised grip ribs and an external screw thread.",
+      "description": "A photo-based 3D study of a white water filter housing with a domed closed end, a raised centre disc, ten vertical grip ribs, a rounded collar and an external screw thread at the open end.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "10",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "External",
+          "unit": "",
+          "label": "Thread"
+        }
+      ]
+    },
+    "filterHousingBB10": {
+      "id": "filterHousingBB10",
+      "index": "44",
+      "slug": "water-filter-housing-bb-10",
+      "name": "Water Filter Housing BB 10",
+      "category": "Water Filtration",
+      "status": "live",
+      "modelFile": "model/44-bb10-filter-housing.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2026-12-23",
+      "dataKind": "photo-reference",
+      "designTag": "Product Design",
+      "tdsAvailable": false,
+      "tagline": "A wide-body white water filter housing with six grip ribs and an external screw thread.",
+      "description": "A photo-based 3D study of a wide BB 10 water filter housing with a rounded closed end, a raised top ring and recessed centre disc, six vertical grip ribs, a broad flat flange and an external screw thread above a plain sealing skirt.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "",
+      "application": "Water Filter Body",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "6",
+          "unit": "",
+          "label": "Grip Ribs"
+        },
+        {
+          "num": "External",
+          "unit": "",
+          "label": "Thread"
         }
       ]
     },
@@ -1286,7 +1446,7 @@
       "status": "live",
       "application": "Covered Soap Dish with Drain Insert",
       "tagline": "A three-part covered soap dish with a drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
-      "description": "A three-part covered soap dish with an embossed lid, scalloped base and drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "description": "A three-part covered soap dish with an embossed lid, base tray and wavy-rimmed drain insert, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
       "highlights": [
         {
           "num": "15%",
@@ -1702,7 +1862,7 @@
         },
         {
           "label": "Modelled Envelope",
-          "value": "200 x 140 x 50 mm (L x W x H), smaller than Product 14 on every axis",
+          "value": "200 x 140 x 50 mm (L x W x H)",
           "source": "user-corrected product relationship",
           "verified": false
         },
@@ -1720,7 +1880,7 @@
         },
         {
           "label": "Molded Markings",
-          "value": "HAVMOR PLAST PVT LTD. / D-500 / REUSABLE / FOOD SAFE / PP5 / FREEZER SAFE",
+          "value": "D-500 / REUSABLE / FOOD SAFE / PP5 / FREEZER SAFE",
           "source": "dairy-sweet-container-reference",
           "verified": true
         }
@@ -1909,8 +2069,8 @@
       "category": "Hardware",
       "status": "live",
       "application": "20 mm three-prong hook",
-      "tagline": "A flexible 20 mm retaining clip, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
-      "description": "A flexible W-profile 20 mm retaining clip with rounded prongs, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "tagline": "A 20 mm hook, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
+      "description": "A 20 mm hook, moulded from a 30% LIMEX PE26 F-51 + 70% PP blend.",
       "highlights": [
         {
           "num": "3D",
@@ -2044,7 +2204,7 @@
         },
         {
           "label": "Model Asset",
-          "value": "round-pipe-procedural.glb",
+          "value": "15-round-pipe.glb",
           "source": "White Dot case-study model asset",
           "verified": true
         }
@@ -3596,8 +3756,8 @@
           "source": "circle-container-model-reference"
         }
       ],
-      "tagline": "A 3 litre circular bucket-style container with a wire bail handle.",
-      "description": "A 3 litre circular bucket-style container with a wire bail handle. Material composition pending verification.",
+      "tagline": "A 3 litre circular bucket-style container with a red plastic carry handle.",
+      "description": "A 3 litre circular bucket-style container with a red plastic carry handle. Material composition pending verification.",
       "index": "35",
       "name": "Circle Container",
       "category": "General Packaging",

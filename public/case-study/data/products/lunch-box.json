@@ -5,7 +5,7 @@
   "name": "Lunch Box",
   "category": "Food Container",
   "status": "live",
-  "modelFile": "model/lunch-box.glb",
+  "modelFile": "model/10-lunch-box.glb",
   "htmlPage": "product.html?p=lunch-box  (generic template, no dedicated file)",
   "composition": [
     {

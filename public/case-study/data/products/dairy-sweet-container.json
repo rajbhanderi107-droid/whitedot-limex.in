@@ -5,7 +5,7 @@
   "name": "Dairy Sweet Container",
   "category": "Dairy Packaging",
   "status": "live",
-  "modelFile": "model/dairy-sweet-container-procedural.glb",
+  "modelFile": "model/11-dairy-sweet-container.glb",
   "htmlPage": "product.html?p=dairy-sweet-container  (generic template, no dedicated file)",
   "composition": [
     {

@@ -5,7 +5,7 @@
   "name": "Powder Bottle",
   "category": "Personal Care Packaging",
   "status": "live",
-  "modelFile": "model/product-29-dermicool-powder-bottle.glb",
+  "modelFile": "model/28-powder-bottle.glb",
   "htmlPage": "product.html?p=dermicool-powder-bottle  (generic template, no dedicated file)",
   "composition": [
     {

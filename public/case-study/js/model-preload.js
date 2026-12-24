@@ -1,13 +1,13 @@
 const LIVE_CASE_STUDY_MODELS = [
-  '../model/bobbin.glb',
-  '../model/paint-container-procedural-red-white.glb',
-  '../model/motor-cover-procedural-black.glb',
-  '../model/hand-wash-bottle-duo.glb',
-  '../model/lunchbox-tray-four-color-lineup.glb',
-  '../model/consile-pipe-procedural.glb',
-  '../model/soap-stand-procedural.glb',
-  '../model/oil-bottle-procedural.glb',
-  '../model/dairy-products-container.glb',
+  '../model/01-bobbin.glb',
+  '../model/02-paint-bucket.glb',
+  '../model/03-motor-cover.glb',
+  '../model/04-hand-wash-bottle.glb',
+  '../model/05-hard-dish.glb',
+  '../model/06-concealed-pipe.glb?v=2',
+  '../model/07-soap-stand.glb?v=2',
+  '../model/08-food-oil-can.glb',
+  '../model/09-dairy-products-container.glb',
 ].map((path) => new URL(path, import.meta.url).href);
 
 const cache = window.__WD_CASE_STUDY_MODEL_PRELOADS__ || new Map();

@@ -1,8 +1,8 @@
 /* Plan my day: pick an area and a number of stops; the best companies there
  * go into today's run, ready to navigate. */
 import { useMemo, useState } from "react";
-import { Sparkles } from "lucide-react";
-import { dayLabel, type Row } from "./logic.js";
+import { Plus, Sparkles } from "lucide-react";
+import { dayLabel, isStar, type Row } from "./logic.js";
 import { planAreas, planDay, planWeek } from "./smart.js";
 import { patchMany, setPrefs, useRb } from "./store.js";
 import { useEase, useWord } from "../ui/ease.js";
@@ -17,6 +17,15 @@ export function PlanMyDay({ rows }: { rows: Row[] }) {
   const plan = useMemo(() => (area ? planDay(rows, area, n) : []), [rows, area, n]);
   const week = useMemo(() => planWeek(rows, n), [rows, n]);
   if (!areas.length) return null;
+  const old = rows.filter((r) => isStar(r.m)).map((r) => r.s.id);
+  /** Yesterday's leftovers out, these stops in. One undo puts both back. */
+  const fresh = () => {
+    const before = st.prefs.order ?? "", ids = plan.map((r) => r.s.id);
+    patchMany([...old.map((stopId) => ({ stopId, starred: false })), ...ids.map((stopId) => ({ stopId, starred: true }))]);
+    // Stops hidden by a filter are not part of this swap, so they keep their place.
+    setPrefs({ order: [...before.split(",").filter((id) => id && !old.includes(id) && !ids.includes(id)), ...ids].join(",") });
+    toast(`New run: ${ids.length} stops in ${area}`, () => { patchMany([...ids.map((stopId) => ({ stopId, starred: false })), ...old.map((stopId) => ({ stopId, starred: true }))]); setPrefs({ order: before }); });
+  };
   const add = () => {
     const before = st.prefs.order ?? "";
     patchMany(plan.map((r) => ({ stopId: r.s.id, starred: true })));
@@ -32,7 +41,10 @@ export function PlanMyDay({ rows }: { rows: Row[] }) {
           {areas.map((a) => <option key={a.area} value={a.area}>{a.area} ({a.n} ready{a.km !== null ? `, ~${Math.round(a.km)} km` : ""})</option>)}
         </select></label>
         <label>Stops<select value={n} onChange={(e) => setN(Number(e.target.value))}>{[...new Set([5, 8, 10, ease.goal])].sort((a, b) => a - b).map((x) => <option key={x} value={x}>{x}</option>)}</select></label>
-        <button type="button" className="wd-primary-btn" onClick={add} disabled={!plan.length}><Sparkles size={14} /> Add {plan.length} to today</button>
+        {old.length > 0 ? <>
+          <button type="button" className="wd-primary-btn" onClick={fresh} disabled={!plan.length}><Sparkles size={14} /> Start new run with {plan.length}</button>
+          <button type="button" className="wd-ghost-btn" onClick={add} disabled={!plan.length}><Plus size={14} /> Add to the {old.length} already there</button>
+        </> : <button type="button" className="wd-primary-btn" onClick={add} disabled={!plan.length}><Sparkles size={14} /> Add {plan.length} to today</button>}
       </div>
       <ol className="pd-list">{plan.map((r) => <li key={r.s.id}>{r.s.name}</li>)}</ol>
       {week.length > 1 && <details className="pd-week"><summary>Plan the next {week.length} working days</summary>
