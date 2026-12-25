@@ -59,7 +59,8 @@ export function suggestedProducts(s: RbStop): Product[] {
   // construction, so they need no separate opacity word the way a plain
   // "bottle" does — that one still has to say blow, HDPE, milky or opaque,
   // because clear PET is out of scope.
-  if (/carboy|jerry ?cans?/.test(t) || (/bottles?/.test(t) && /hdpe|blow|milky|opaque/.test(t))) categories.push('bottles');
+  // A blow-moulded drum, barrel or container comes off the same kind of line.
+  if (/carboy|jerry ?cans?|blow[ -]?mou?lded[^.;]*\b(?:drums?|barrels?|containers?)\b/.test(t) || (/bottles?/.test(t) && /hdpe|blow|milky|opaque/.test(t))) categories.push('bottles');
   if (/\bjars?\b/.test(t)) categories.push('jars');
   // Raj sells into PP corrugated (fluted) box and sheet makers too; LIMEX goes
   // into the opaque PP sheet.

@@ -1076,6 +1076,14 @@ test("injection moulders of opaque goods count as a LIMEX product", () => {
   expect(categoriesOf(s("Injection moulding machines and moulds."))).not.toContain("jars");
 });
 
+test("blow-moulded drums count with bottles, and Himatnagar is in North Gujarat", () => {
+  const stop = (makes: string, addr = "") => ({ id: "x", legId: "l", name: "X", makes, addr, tags: [], fit: "good" }) as unknown as Row["s"];
+  expect(categoriesOf(stop("Blow-moulded HDPE drums 200 litre; fibre drums."))).toContain("bottles");
+  expect(categoriesOf(stop("Steel drums and barrels."))).not.toContain("bottles");
+  expect(categoriesOf(stop("Blow moulding dies. Steel drums."))).not.toContain("bottles");
+  expect(areaOf({ s: stop("", "Plot 87, Savgadh Dhandha, Himatnagar 383001") } as Row)).toBe("Mehsana / Kadi / North Gujarat");
+});
+
 test("a list without a header keeps its first company, even one named Company", () => {
   const rows = parseSheet("Acme Company | Sanand | | Buckets\nBeta Plast | Vatva | | Caps");
   expect(rows.map((r) => [r.name, r.addr, r.makes])).toEqual([["Acme Company", "Sanand", "Buckets"], ["Beta Plast", "Vatva", "Caps"]]);
