@@ -57,7 +57,7 @@ def container():
     k.text('\u2679', *at(376, 1197), 4.6, 'seguisym.ttf', t)
     k.text('P.P', *at(372, 1217), 2.2, 'arialbd.ttf', t)
     k.ring(*at(708, 1053), 3.4, .2)
-    export('case-41-round-food-container.glb', .85)
+    export('41-round-food-container.glb', .85)
 
 
 # 42 ───────────────────────────────────────────────────────── blue filter housing
@@ -68,7 +68,7 @@ def dome(r, top, corner, flat_drop=.9):
 
 def blue_filter():
     reset()
-    mat = material('Filter blue moulded PP', (63, 107, 205), .26)
+    mat = material('Filter blue moulded PP', (62, 113, 228), .24)
     outer = [(52.6 - .4 * i / 7, 62 + 18 * i) for i in range(8)] + dome(52, 282, 18)
     rings = [(56.4, .8), (56.9, 0), (62.9, 0), (63.4, .5), (63.6, 30.5), (63.1, 32.6), (62.2, 33.9), (55.2, 47.4), (53.6, 49.3), (52.8, 51.4)]
     rings += outer + [(20, 281.75), (10.9, 281.95), (10.7, 281.5), (10.1, 281.5), (9.9, 281.95), (0, 282)]
@@ -78,7 +78,8 @@ def blue_filter():
     inside += [(20, 276.8), (19.6, 275.9), (18.4, 275.9), (18, 276.8), (12, 276.8), (11.6, 275.6), (10.4, 275.6), (10, 276.8), (4.6, 276.8), (4.2, 275.2), (0, 275.2)]
     shell = lathe('Housing shell', inside[::-1] + rings[1:], mat, 224)
     for x, y in ((-31, 8), (31, -8)):
-        cut(shell, x, y, 2.3, 278.6, 284)
+        cut(shell, x, y, 2.4, 280.75, 284)
+        lathe('Dimple dot', [(1, 280.6), (.9, 281), (.5, 281.25), (0, 281.3)], mat, 32).data.transform(Matrix.Translation((x * MM, y * MM, 0)))
     thread('Socket thread', 3.5, 28, 56.2, 2.7, 7, 4.4, 2.2, mat, -1)
     h_side, h_top = 3.3, 1.7
     contour = [(56.8, 44.5, .9), (54.6, 48.2, 1.7), (52.75, 53.5, h_side), (52.6, 62, h_side), (52.4, 130, h_side), (52.2, 188, h_side)]
@@ -95,12 +96,8 @@ def blue_filter():
     lathe('Gate stub', [(4.6, 281), (4.4, 284.7), (4, 285.1), (0, 285.2)], mat, 48)
     dial = Marks(Matrix.Translation((0, 0, 281.1)), mat, .3)
     for x, y in ((-31, 8), (31, -8)):
-        dial.ring(x, y, 4.6, .4)
-        dial.ring(x, y, 2.5, .4)
-        for i in range(12):
-            a = math.tau * i / 12
-            dial.stroke([(-.3, 0), (.3, 0)], .3, origin=(x + 3.6 * math.cos(a), y + 3.6 * math.sin(a)), rot=math.degrees(a))
-    export('case-42-blue-filter-housing.glb', .6)
+        dial.ring(x, y, 3.3, .45)
+    export('42-blue-filter-housing.glb', .5)
 
 
 # 43 ───────────────────────────────────────────────────────── white threaded filter housing
@@ -126,9 +123,9 @@ def white_filter():
         for v in (-6.1, 6.1):
             rib('Double grip rib', contour, az, v, 8, mat)
     disc = plate('Raised centre disc', poly(128, 30.2), poly(128, 5.9), top - 1.4, top + 1.3, mat)
-    lathe('Recessed gate', [(6.1, top + .15), (2.6, top + .2), (2.3, top + .7), (0, top + .8)], mat, 48)
-    k = Marks(Matrix.Translation((0, 0, top + 1.3)), mat, .4)
-    gate = Marks(Matrix.Translation((0, 0, top + .4)), mat, .35)
+    lathe('Flush gate', [(6.1, top + .3), (5.95, top + .95), (5.4, top + 1.02), (0, top + 1.02)], mat, 64)
+    k = Marks(Matrix.Translation((0, 0, top + 1.3)), mat, .75)
+    gate = Marks(Matrix.Translation((0, 0, top + 1.0)), mat, .2)
     gate.stroke([(-2.6, 3.3), (-.4, -.8), (1.4, -3.4)], .8, smooth=True)
     gate.stroke([(-.4, -.8), (1.6, -.2), (4.4, 1.4)], .7, smooth=True)
     cx, cy = 0, -20.6
@@ -139,7 +136,7 @@ def white_filter():
     k.stroke([(0, -2.6), (0, 2.6)], .5, origin=(cx, cy), rot=-6)
     k.text('2', cx + 1.7, cy, 3.1, 'arialbd.ttf', 180)
     k.text('5', cx - 1.7, cy, 3.1, 'arialbd.ttf', 180)
-    export('case-43-white-filter-housing.glb', .85)
+    export('43-white-filter-housing.glb', .6)
 
 
 # 44 ───────────────────────────────────────────────────────── wide BB 10 filter housing
@@ -183,7 +180,7 @@ def bb10_filter():
         k.stroke([(-1, 1.1), (0, 2.2), (1, 1.1)], .5, origin=(x, y), rot=turn)
     slot = Marks(Matrix.Translation((0, 0, 312.6)), mat, .3)
     slot.stroke([(-2.2, -1.2), (2.2, 1.2)], .6)
-    export('case-44-bb10-filter-housing.glb', .85)
+    export('44-bb10-filter-housing.glb', .85)
 
 
 BUILD = {'41': container, '42': blue_filter, '43': white_filter, '44': bb10_filter}

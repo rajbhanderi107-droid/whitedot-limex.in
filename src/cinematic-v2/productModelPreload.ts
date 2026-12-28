@@ -1,21 +1,21 @@
 const modelPreloadCache = new Map<string, Promise<void>>();
 
 export const liveCaseStudyModelUrls = [
-  '/case-study/model/01-bobbin.glb',
+  '/case-study/model/01-bobbin.glb?v=2',
   '/case-study/model/02-paint-bucket.glb',
   '/case-study/model/03-motor-cover.glb',
   '/case-study/model/04-hand-wash-bottle.glb',
   '/case-study/model/05-hard-dish.glb',
   '/case-study/model/06-concealed-pipe.glb?v=2',
   '/case-study/model/07-soap-stand.glb?v=2',
-  '/case-study/model/08-food-oil-can.glb',
+  '/case-study/model/08-food-oil-can.glb?v=2',
   '/case-study/model/11-dairy-sweet-container.glb?v=2',
   '/case-study/model/10-lunch-box.glb',
   '/case-study/model/12-d500-bowl.glb',
   '/case-study/model/09-dairy-products-container.glb',
-  '/case-study/model/13-rectangle-container.glb',
-  '/case-study/model/14-hook-20mm.glb',
-  '/case-study/model/15-round-pipe.glb',
+  '/case-study/model/13-rectangle-container.glb?v=2',
+  '/case-study/model/14-hook-20mm.glb?v=2',
+  '/case-study/model/15-round-pipe.glb?v=2',
   '/case-study/model/16-fridge-washing-machine-tray.glb',
   '/case-study/model/17-motor-fan-blade.glb',
 ];

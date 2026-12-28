@@ -48,17 +48,19 @@ def bucket():
 def d250():
     reset()
     mat = surface(material('White thin-wall PP', WHITE, .3), .3)
-    rows = [(139, 91, 12, 1.4), (143, 95, 13, 1.4), (145.4, 97.4, 13.4, 2.2), (146.6, 98.6, 13.6, 4), (152.4, 104.4, 15, 38.4), (152.8, 104.8, 15, 39.4), (155.6, 107.6, 15.6, 40), (156.4, 108.4, 15.8, 40.8),
-            (157.2, 109.2, 16, 46.6), (157.8, 109.8, 16.2, 47.8), (159, 111, 16.6, 48.6), (161, 113, 17.4, 48.8), (167.6, 119.6, 18.6, 48.8), (169.4, 121.4, 19, 48.2), (170, 122, 19.2, 47), (170, 122, 19.2, 44.4)]
+    rows = [(139, 96, 12, 1.4), (143, 100, 13, 1.4), (145.4, 102.4, 13.4, 2.2), (146.6, 103.6, 13.6, 4), (152.4, 109.4, 15, 38.4), (152.8, 109.8, 15, 39.4), (155.6, 112.6, 15.6, 40), (156.4, 113.4, 15.8, 40.8),
+            (157.2, 114.2, 16, 46.6), (157.8, 114.8, 16.2, 47.8), (159, 116, 16.6, 48.6), (161, 118, 17.4, 48.8), (167.6, 124.6, 18.6, 48.8), (169.4, 126.4, 19, 48.2), (170, 127, 19.2, 47), (170, 127, 19.2, 44.4)]
     tub('D-250 container', rows, mat, thick=1)
-    k = Marks(Matrix.Translation((0, 0, 1.4)), mat, .4)
-    k.text('D-250', 0, -22, 6, 'arialbd.ttf')
-    k.text('REUSABLE', 0, 22, 5, 'arialbd.ttf')
-    k.text('\u2679', 0, 33, 11, 'seguisym.ttf')
-    k.text('\u2744', 16, 33, 9, 'seguisym.ttf')
+    k = Marks(Matrix.Translation((0, 0, 1.4)), mat, .6)
+    k.text('D-250', 0, 20.5, 5.4, 'arial.ttf')
+    k.text('4', 0, 13.5, 4, 'arial.ttf')
+    k.text('REUSABLE', 0, -17, 5, 'arial.ttf')
+    icon(k, 'freeze', -12.5, -28, 8.4, .5)
+    icon(k, 'recycle', 0, -28, 9.4, .5)
+    icon(k, 'food', 12.5, -28, 8, .5)
     for x in (-36, 36):
-        k.ring(x, 4, 5, .5)
-    k.ring(0, 4, 1, .8)
+        k.ring(x, 0, 4.8, .5)
+    lathe('Gate pip', [(1.5, 1.35), (1.2, 1.8), (.6, 2.2), (0, 2.3)], mat, 32)
     export('13-rectangle-container.glb', .8, True)
 
 
@@ -117,40 +119,64 @@ def protein():
     for l in [l for l in nt.links if l.to_socket.name in ('Normal', 'Roughness')]:
         nt.links.remove(l)
     nt.nodes['Principled BSDF'].inputs['Roughness'].default_value = .3
-    picture(lab, os.environ['LABEL'])
-    lathe('Tub', [(0, 3), (46, 3), (47, .6), (48.4, 0), (51.6, 0), (53, .8), (53.4, 2.4), (53.4, 8.6), (52.8, 9.4), (52.3, 9.6), (52.3, 160), (51, 160), (51, 4), (0, 4)], mat, 256)
-    o = lathe('Wrap label', [(52.6, 9.8), (52.6, 158.6)], lab, 256, 60)
-    cylinder_uvs(o, 1, 9.8, 148.8)
-    lathe('Lid', [(53, 157), (54.8, 157), (55.4, 157.6), (55.6, 167), (55, 169.6), (53, 171), (50, 171.4), (42, 171.4), (41, 171), (40.4, 169.8), (39.8, 168.8), (38.6, 168.4), (2.4, 168.4), (1.8, 169), (1, 168.8), (0, 168.8)], mat, 256)
+    picture(lab, LABELS / '21-protein-container.webp')
+    lathe('Tub', [(0, 3), (46, 3), (47, .6), (48.4, 0), (51.6, 0), (53, .8), (53.4, 2.4), (53.4, 8.6), (52.8, 9.4), (52.3, 9.6), (52.3, 156), (51, 156), (51, 4), (0, 4)], mat, 256)
+    o = lathe('Wrap label', [(52.6, 9.8), (52.6, 156)], lab, 256, 60)
+    cylinder_uvs(o, 1, 9.8, 146.2)
+    lathe('Lid', [(53, 154.9), (55, 154.9), (55.5, 155.3), (55.6, 162.4), (55.2, 163.9), (54.3, 164.6), (53, 164.8), (50.6, 164.8), (49.9, 164.4), (49.5, 163), (49, 162.3), (48, 162), (2.4, 162), (1.8, 162.6), (1, 162.4), (0, 162.4)], mat, 256)
     export('21-protein-container.glb', .6, True)
 
 
 def rectangle():
     reset()
     mat = surface(material('Natural translucent PP', (210, 211, 209), .2), .2)
-    rows = [(90, 46, 9, 2.2), (92, 48, 10, 1.6), (93, 49, 10.4, 1.4), (124, 72, 10, 1.4), (132, 78.6, 11, 1.8), (135.6, 81.6, 12, 3.2), (137.4, 83, 12.6, 6), (164.4, 109.8, 17, 59), (165, 110.4, 17.2, 59.8), (167, 112.6, 17.8, 60.2), (167.6, 113.2, 18, 61),
-            (168, 113.8, 18.2, 65), (168.8, 114.6, 18.6, 66.2), (170.4, 116.2, 19, 66.4), (171.8, 117.6, 19.3, 65.8), (172, 118, 19.4, 64.8), (172, 118, 19.4, 62.4)]
+    rows = [(96, 48, 9, 2.2), (98, 50, 10, 1.6), (99, 51, 10.4, 1.4), (131, 77, 10, 1.4), (137.4, 83.4, 11, 1.8), (139.8, 85.8, 12, 3.2), (140.8, 86.8, 12.6, 6), (160, 106, 17, 56.6),
+            (160.4, 106.4, 17.1, 57.4), (164.6, 110.6, 17.6, 57.6), (165, 111, 17.8, 58), (165.2, 111.2, 17.8, 63.2), (165.8, 111.8, 18, 63.9), (167, 113, 18.4, 64.1), (171, 117, 19.2, 64.1), (171.7, 117.7, 19.4, 63.7), (172, 118, 19.4, 63), (172, 118, 19.4, 60.4)]
     tub('Rectangle container', rows, mat, thick=.9)
-    skirt = [(168.2, 114.2, 17.6, 62), (171, 117, 18.8, 61.8), (172, 118, 19.4, 61), (172, 118, 19.4, 57.4)]
-    loft('Stacking skirt', [level(rrect(w, h, r), z) for w, h, r, z in skirt], mat, angle=45, thick=.9)
-    k = Marks(Matrix.Translation((0, 0, 2.2)), mat, .32)
-    for x, s in ((-24, '\u2615'), (-12, '\u2744'), (12, '\u2679'), (24, '\u2668')):
-        k.rrect(8, 6.6, 1, .35, (x, -14), 0)
-        k.text(s, x, -14, 4.6, 'seguisym.ttf')
-    k.text('PP', 0, -14, 4.4, 'arialbd.ttf')
-    k.ring(0, 2, 3.4, .4); k.ring(0, 2, 1, .5)
+    skirt = [(162, 108, 17.2, 58.7), (170.6, 116.6, 19, 58.7), (171.4, 117.4, 19.3, 58.4), (171.6, 117.6, 19.3, 57.8), (171.6, 117.6, 19.3, 55.4)]
+    loft('Stacking skirt', [level(rrect(w, h, r), z) for w, h, r, z in skirt], mat, angle=45, thick=.8)
+    collar = [(160.6, 106.6, 17, 55.6), (164.6, 110.6, 18, 55.6), (165, 111, 18, 55.2), (165, 111, 18, 54)]
+    loft('Stepped collar', [level(rrect(w, h, r), z) for w, h, r, z in collar], mat, angle=45, thick=.8)
+    k = Marks(Matrix.Translation((0, 0, 2.2)), mat, .6)
+    y = -12
+    for x in (-30, -10, 10):
+        k.rrect(15, 11, 1.4, .5, (x, y), 0)
+    icon(k, 'food', -30, y, 7.6, .45)
+    k.text('FREEZER', -10, y - 2.6, 2.7, 'arialbd.ttf')
+    for i in range(3):
+        star = [((1.7 if q % 2 == 0 else .7) * math.cos(math.pi / 2 + q * math.pi / 5) - 14 + 4 * i, (1.7 if q % 2 == 0 else .7) * math.sin(math.pi / 2 + q * math.pi / 5) + y + 2) for q in range(10)]
+        k.stroke(star, .36, True)
+    icon(k, 'wash', 10, y, 8, .45)
+    icon(k, 'recycle', 29, y + 1.2, 10, .5)
+    k.text('PP', 29, y - 5.4, 3, 'arialbd.ttf')
+    k.ring(0, 4, 3.4, .4); k.ring(0, 4, 1, .5)
     export('22-rectangle-box.glb', .75, True)
 
 
 def round_bottle():
     reset()
-    mat = surface(material('Natural blow-moulded HDPE', (216, 211, 201), .36), .36, wave=.007)
+    mat = surface(material('Natural blow-moulded HDPE', (216, 208, 196), .36), .36, wave=.007)
     s = .175
-    body = [(0, 562), (60, 562), (108, 564), (124, 562), (134, 553), (139, 540), (146, 515), (155, 480), (165, 445), (175, 405), (184, 360), (190.5, 318), (193.5, 280), (193.6, 245), (191, 215), (185, 193), (176, 178), (165, 169), (157, 163), (155, 158),
-            (155, 118), (157, 78), (155.5, 74), (148, 74), (146, 78), (146, 165), (178, 215), (180, 300), (150, 460), (120, 548), (0, 550)]
-    lathe('Jar', [(r * s, (564 - y) * s) for r, y in body], mat, 224, 50)
-    thread('Neck thread', (564 - 146) * s, (564 - 92) * s, 155.5 * s, 1.5, 4.2, 2.2, .8, mat, 1, 224)
-    export('23-small-round-bottle.glb', .8, True)
+    side = [(124, 562), (134, 553), (139, 540), (146, 515), (155, 480), (165, 445), (175, 405), (184, 360), (190.5, 318), (193.5, 280), (193.8, 245), (191.6, 218), (186, 196), (177, 180), (166.5, 169.5), (158.5, 163.5), (155.4, 157)]
+    # Catmull-Rom through the traced silhouette, so the shoulder has no straight facets.
+    P, smooth_side = np.array(side[:1] + side + side[-1:], float), []
+    for a, b, c, d in zip(P, P[1:], P[2:], P[3:]):
+        for t in np.linspace(0, 1, 5, endpoint=False):
+            smooth_side.append(tuple(.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3)))
+    smooth_side.append(side[-1])
+    neck = [(155.4, y) for y in range(152, 76, -4)]
+    body = [(0, 562), (60, 562), (108, 564)] + smooth_side + neck + [(154, 74), (148, 74), (146, 78), (146, 165), (178, 215), (180, 300), (150, 460), (120, 548), (0, 550)]
+    mm = lambda p: (p[0] * s, (564 - p[1]) * s)
+    jar = lathe('Jar', [mm(p) for p in body], mat, 224, 50)
+    thread('Neck thread', (564 - 146) * s, (564 - 88) * s, 155.4 * s, 1.5, 4.6, 2.3, .8, mat, 1, 224)
+    line = [mm(p) for p in smooth_side[4:]]
+    for turned in (0, math.pi):
+        cut(jar, 24.4 * math.cos(turned), 24.4 * math.sin(turned), 1.25, -1, 3.2)
+        o = sweep('Parting line', [(r - .12, z) for r, z in line], lambda i: [(.55 * math.cos(q), .36 * math.sin(q)) for q in np.linspace(0, TAU, 12, endpoint=False)], mat, 60)
+        o.data.transform(Matrix.Rotation(turned, 4, 'Z'))
+    for z in (.36, 2.45):
+        sheet('Pinch-off line', [[tuple(p) for p in rrect(33, 1.1, .5, 48)]], z - .45, z + .45, mat, .3)
+    export('23-small-round-bottle.glb', .55, True)
 
 
 def salt():

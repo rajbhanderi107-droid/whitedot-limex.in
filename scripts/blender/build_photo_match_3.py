@@ -95,11 +95,11 @@ def dairy():
 def hook():
     reset()
     mat = surface(material('White moulded PP', (214, 208, 205), .34), .34)
-    fork = [(0, 23), (5, 26), (9, 25), (18, 23.6), (26, 20.6), (31, 17.6), (36, 16.6), (112, 16.6)]
-    a = [(8 + 0, 28), (3, 28), (1, 27.2), (0, 25), (0, 20.6), (1, 18.4), (3, 17.6), (17, 17.6)] + arc(17, 11.6, 6, 90, -90, 14)[1:] + [(3, 5.6), (1, 4.8), (0, 3)]
-    up = a + [(0, -3), (1, -4.8), (3, -5.6), (17, -5.6)] + arc(17, -11.6, 6, 90, -90, 14)[1:] + [(3, -17.6), (1, -18.4), (0, -20.6), (0, -25), (1, -27.2), (3, -28), (8, -28)]
-    low = [(19, -27), (26, -23.6), (31, -19.4), (36, -18.6), (110.4, -18.6), (112, -17), (112, -7), (110.6, -5.4), (90, -5.4), (89, -4.4), (89, 4.4), (90, 5.4), (110.6, 5.4), (112, 7), (112, 17), (110.4, 18.6), (36, 18.6), (31, 19.4), (26, 23.6), (19, 27)]
-    o = sheet('Hook', [(up + low)[::-1]], 0, 4.4, mat, .7)
+    shoulder = [(14 + 19 * math.sin(q), 18.6 + 9.8 * math.cos(q), 0) for q in np.linspace(0, math.pi / 2, 14)]
+    half = [(0, 28.4, 5.2)] + shoulder + [(112, 18.6, 2.4), (112, 5.4, 1.8), (89, 5.4, 1.4)]
+    fingers = [(0, 5.4, 5.3), (23, 5.4, 5.99), (23, 17.6, 5.99), (0, 17.6, 5.2)]
+    outline = half + [(x, -y, r) for x, y, r in half[::-1]] + [(x, -y, r) for x, y, r in fingers[::-1]] + fingers
+    o = sheet('Hook', [fillet(outline, 14)], 0, 4.4, mat, .9)
     pan = sheet('Slot floor', [[(86, -6), (104, -6), (104, 6), (86, 6)]], .2, 1.8, mat, .3)
     ribs = [sheet('Stiffener', [[(82, y - 1.1), (108, y - 1.1), (108, y + 1.1), (82, y + 1.1)]], 4, 5.2, mat, .4) for y in (-14.6, 14.6)]
     for p in [o, pan] + ribs:
@@ -114,6 +114,18 @@ def hook():
             t = math.radians(np.interp(q, s, ang))
             v.co.x, v.co.z = (np.interp(q, s, px) - math.sin(t) * h) * MM, (np.interp(q, s, pz) + math.cos(t) * h) * MM
         finish(p, mat, 30)
+    # Rest it on the V bend and the slotted foot, as photographed.
+    pts = np.array([(v.co.x, v.co.z) for v in o.data.vertices])
+    for _ in range(6):
+        bend, foot = pts[pts[:, 0] < pts[:, 0].min() + .45 * np.ptp(pts[:, 0])], pts[pts[:, 0] > pts[:, 0].min() + .7 * np.ptp(pts[:, 0])]
+        p0, p1 = bend[bend[:, 1].argmin()], foot[foot[:, 1].argmin()]
+        lean = math.atan2(p1[1] - p0[1], p1[0] - p0[0])
+        pts = pts @ np.array([[math.cos(lean), -math.sin(lean)], [math.sin(lean), math.cos(lean)]])
+        for p in [o, pan] + ribs:
+            p.data.transform(Matrix.Rotation(lean, 4, 'Y'))
+    drop = Matrix.Translation((-(pts[:, 0].min() + pts[:, 0].max()) / 2, 0, -pts[:, 1].min()))
+    for p in [o, pan] + ribs:
+        p.data.transform(drop)
     export('14-hook-20mm.glb', .7, True)
 
 
@@ -387,27 +399,50 @@ def nonwoven_bag():
     export('31-non-woven-bag.glb', .7, True)
 
 
+def crumple(n, w, folds, slope, seed, edge=1.1, lift=.16):
+    """Film creases: gently tilted facets meeting in thin raised lines, found from the two nearest of many points."""
+    rng = np.random.default_rng(seed)
+    axis = (np.arange(n, dtype=np.float32) + .5) / n * w
+    sway = _noise_mm(n, seed)
+    out = np.empty((n, n), np.float32)
+    pts, squash = rng.random((folds, 2)).astype(np.float32) * w, rng.uniform(.55, 1.8, folds).astype(np.float32)
+    weight = rng.uniform(0, 1, folds).astype(np.float32) ** 2
+    for r in range(n):
+        dx, dy = axis[:, None] + sway[r][:, None] - pts[None, :, 0], axis[r] - pts[None, :, 1]
+        d = np.sqrt((dx * squash) ** 2 + (dy / squash) ** 2)
+        two = np.argpartition(d, 1, 1)[:, :2]
+        a, b = np.take_along_axis(d, two[:, :1], 1)[:, 0], np.take_along_axis(d, two[:, 1:], 1)[:, 0]
+        out[r] = a * slope + lift * np.maximum(weight[two[:, 0]], weight[two[:, 1]]) * np.exp(-(b - a) / edge)
+    return out
+
+
+def _noise_mm(n, seed):
+    from casekit import tile_noise
+    return (tile_noise(n, 2, 9, seed) * 3).astype(np.float32)
+
+
 def courier_bag():
     reset()
-    W, H, n = 356, 256, 2048
-    from casekit import tile_noise as T
-    crease = lambda s, a, b, st=1: -np.abs(T(n, a, b, s, st)) ** .8
-    height = .5 * crease(31, 3, 14) + .22 * crease(32, 8, 40, .6) + .1 * crease(33, 20, 90, 1.6)
-    film = lambda name, rgb: surface(material(name, rgb, .22), .22, tile=W, n=n, grain=0, wave=.02, vary=.03, height=height * .3)
-    front, back = picture(film('Printed film', (255, 255, 255)), os.environ['LABEL']), film('Grey inner film', (188, 190, 193))
+    W, H, n = 356, 256, 1536
+    height = crumple(n, W, 60, .022, 31, 1.3, .3) + crumple(n, W, 300, .014, 32, .8, .09)
+    film = lambda name, rgb: surface(material(name, rgb, .27), .27, tile=W, n=n, grain=0, wave=.01, vary=.02, height=height)
+    front, back = (picture(film(name, (255, 255, 255)), LABELS / f'32-courier-bag-{side}.webp') for name, side in (('Printed film', 'front'), ('Grey back film', 'back')))
     f1, f2, f3 = noise_field(41, 1, 5, W, H), noise_field(42, 3, 14, W, H), noise_field(43, 8, 40, W, H)
 
     def top(X, Y):
         e = np.minimum(W / 2 - np.abs(X), H / 2 - np.abs(Y))
         s = np.clip(e / 60, 0, 1) ** .7
-        return .25 + 6 * s + .2 * s * f2(X, Y), (2 * f1(X, Y) + .4 * f2(X, Y) + .1 * f3(X, Y) - 3 * np.exp(-np.abs(X - 4) / 6) - 2.4 * np.exp(-np.abs(Y + 3) / 5)) * np.clip(e / 26 + .4, 0, 1)
+        return .25 + 6 * s + .2 * s * f2(X, Y), (2 * f1(X, Y) + .4 * f2(X, Y) + .1 * f3(X, Y) - 1.2 * np.exp(-np.abs(X - 4) / 6) - 1 * np.exp(-np.abs(Y + 3) / 5)) * np.clip(e / 26 + .4, 0, 1)
     wavy = lambda X, Y: (X + .8 * f2(X * 0 + 60, Y), Y + .8 * f2(X, Y * 0 + 40))
-    bag = pillow('Courier bag', W, H, top, front, back, 170, 124, wavy)
+    bag = pillow('Courier bag', W, H, top, front, back, 170, 124)
     planar_uvs(bag, -W / 2, -H / 2, W, H)
-    back['keepuv'] = True
-    tape = surface(material('Blue seal tape', (28, 46, 140), .25), .25, n=512)
+    # Print is mapped on the flat sheet first, so the wavy outline carries it instead of cutting it off.
+    co = np.array([v.co for v in bag.data.vertices]) / MM
+    x, y = wavy(co[:, 0], co[:, 1])
+    for v, a, b in zip(bag.data.vertices, x, y):
+        v.co.x, v.co.y = a * MM, b * MM
     place([bag], move(0, 0, H / 2 + 2) @ turn(84, 'X'))
-    export('32-courier-bag.glb', .5, True)
+    export('32-courier-bag.glb', .4, True)
 
 
 def ribbed(r, ribs, depth):
@@ -417,11 +452,14 @@ def ribbed(r, ribs, depth):
 def bottle_cap():
     reset()
     mat = surface(material('White moulded cap', (217, 214, 208), .32), .32)
-    rib = [(ribbed(40, 110, .02), 2.2), (ribbed(40.1, 110, .34), 3), (ribbed(39.8, 110, .36), 20.6), (ribbed(39.5, 110, .05), 21.6)]
-    lathe('Cap', [(0, 23), (37.4, 23), (38.8, 22.6)] + rib[::-1] + [(40.5, 1.8), (40.6, .5), (40, 0), (38.4, 0), (37.8, .5), (37.6, 3), (37.3, 17.6), (36.8, 19), (35.4, 19.4), (35, 20.2), (34.4, 20.2), (34, 20.8), (1.8, 20.8), (1.3, 20), (0, 20)], mat, 1320, 34)
+    n = 128
+    rib = [(ribbed(40, n, .02), 2.2), (ribbed(40.1, n, .34), 3), (ribbed(39.8, n, .36), 20.6), (ribbed(39.5, n, .05), 21.6)]
+    floor = [(37.5, z) for z in np.arange(3, 16.6, .9)] + arc(33.3, 16.6, 4.2, 0, 90, 12)[1:]
+    dome = [(r, 20.8 - .33 * (1 + math.cos(math.pi * r / 3.9))) for r in np.linspace(3.9, .3, 14)]
+    lathe('Cap', [(0, 23), (37.4, 23), (38.8, 22.6)] + rib[::-1] + [(40.5, 1.8), (40.6, .5), (40, 0), (38.4, 0), (37.8, .5)] + floor + dome + [(0, 20.14)], mat, 1536, 34)
     thread('Inner thread', 4, 15.6, 37.5, 1.5, 4.8, 2.4, .8, mat, -1, 240)
     place(list(bpy.data.objects), move(0, 0, 40.6) @ turn(-90, 'X'))
-    export('36-bottle-cap.glb', .8, True)
+    export('36-bottle-cap.glb', .6, True)
 
 
 def ball_valve():
@@ -460,17 +498,34 @@ def thin_wall():
 
 
 def carry_cap():
+    """Skirt, stepped top disc and an arch handle on two narrow necks, recessed on both flat faces."""
     reset()
-    mat = surface(material('Orange glossy PP', (222, 88, 6), .2), .2, wave=.002, vary=.01)
-    lathe('Cap', [(0, 27), (43, 27), (46, 26.8), (47.6, 25.8), (48.2, 24), (49, 3), (49.2, .8), (48.6, 0), (47.2, 0), (46.8, .8), (46.5, 3), (46, 21.6), (45, 22.6), (41, 22.8), (40.4, 21.8), (39.8, 21.8), (39.2, 22.8), (30, 23), (29.4, 22), (28.8, 22), (28.2, 23), (2.2, 23), (1.6, 21.6), (0, 21.4)], mat, 256)
-    thread('Inner thread', 4, 18.6, 46.5, 1.7, 5.4, 2.8, .9, mat, -1, 240)
-    a = np.linspace(-.03, math.pi + .03, 90)
-    path = [(-37 * math.cos(t), 27 + 41 * math.sin(t)) for t in a]
-    chan = [(-7, -2.6), (7, -2.6), (7.4, -2.2), (7.4, 3), (7, 3.5), (5.8, 3.5), (5.4, 3), (5.2, .4), (4.8, 0), (-4.8, 0), (-5.2, .4), (-5.4, 3), (-5.8, 3.5), (-7, 3.5), (-7.4, 3), (-7.4, -2.2)]
-    sweep('Handle', path, lambda i: [(2.9-1.6*v,.82*u) for u,v in chan], mat, 35)
-    for x in (-37, 37):
-        sheet('Handle foot', [[tuple(p) for p in rrect(9, 19, 2.4, 48) + np.array([x, 0])]], 26.4, 30, mat, .9)
-    export('39-carry-handle-cap.glb', .7, True)
+    mat = material('Orange glossy PP', (218, 98, 6), .3)
+    # Less mirror reflection: the flat top otherwise washes out to pink under the site lighting.
+    next(n for n in mat.node_tree.nodes if n.type == 'BSDF_PRINCIPLED').inputs['Specular IOR Level'].default_value = .14
+    inner = [(46.8, z) for z in np.arange(1.2, 15.4, 1)]
+    lathe('Cap', [(0, 25.4), (37.8, 25.4), (38.9, 25.1), (39.5, 24.3), (39.8, 20.2), (40.2, 19.7), (46, 19.5), (47.5, 19.1), (48.3, 18.2), (48.7, 16.8), (49, 2.2), (49.5, 1.7), (49.5, .5), (49, 0), (47.3, 0)] + inner +
+          [(46.3, 16.6), (45.2, 17.3), (41.4, 17.4), (41, 16.7), (40.4, 16.7), (40, 17.4), (38.4, 17.6), (37.9, 18.2), (37.6, 22.6), (37, 23.3), (30.4, 23.4), (30, 22.7), (29.4, 22.7), (29, 23.4), (1.6, 23.4), (1, 22.9), (0, 22.8)], mat, 256)
+    thread('Inner thread', 2.6, 15.2, 46.8, 1.5, 5, 2.6, .9, mat, -1, 240)
+    a, b, half, base = 39.2, 34.6, 4.7, 32
+    t = np.linspace(0, math.pi, 120)
+    C = np.column_stack([a * np.cos(t), base + b * np.sin(t)])
+
+    def band(h):
+        d = np.gradient(C, axis=0)
+        d /= np.linalg.norm(d, axis=1, keepdims=True)
+        out = np.column_stack([d[:, 1], -d[:, 0]])
+        end = lambda c, q0: [(c[0] + h * math.cos(q), c[1] + h * math.sin(q)) for q in np.linspace(q0, q0 + math.pi, 16)[1:-1]]
+        return [tuple(p) for p in C + out * h] + end(C[-1], math.pi) + [tuple(p) for p in (C - out * h)[::-1]] + end(C[0], math.pi)
+    up = Matrix.Rotation(math.pi / 2, 4, 'X')
+    sheet('Handle web', [band(half - .5)], -1, 1, mat, .2, up)
+    sheet('Handle rims', [band(half), band(half - 1.5)], -3.1, 3.1, mat, .55, up)
+    for s in (-1, 1):
+        sheet('Handle neck', [[(s * x, z) for x, z in ((38.5, 19), (41.9, 19), (41.5, 29), (36.9, 29), (38.3, 24))]], -2.4, 2.4, mat, .5, up)
+    for q in (.55, 1.57, 2.6):
+        for face in (up @ Matrix.Translation((0, 0, 1)), up @ Matrix.Translation((0, 0, -1)) @ Matrix.Rotation(math.pi, 4, 'Y')):
+            Marks(face, mat, .16).ring(a * math.cos(q), base + b * math.sin(q), 1.5, .22)
+    export('39-carry-handle-cap.glb', .55)
 
 
 BUILD = {'04': hand_wash, '09': dairy, '14': hook, '16': appliance_tray, '19': toothbrush, '20': petrol_pipe, '29': woven_thread, '30': toilet_seat, '31': nonwoven_bag,

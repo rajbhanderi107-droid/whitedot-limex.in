@@ -2,6 +2,7 @@
 import sys
 from pathlib import Path
 import bmesh
+from mathutils.kdtree import KDTree
 sys.path.insert(0, str(Path(__file__).parent))
 from casekit import *
 
@@ -43,42 +44,52 @@ def dish():
 
 
 def oil():
-    load_asset('oil-bottle-procedural')
-    body = bpy.context.object
+    """Puts a ribbed ladder base, inside the body outline, under the published can. Safe to run again.
+
+    Blender without a Draco library needs the file unpacked first: gltf-transform cp in.glb out.glb.
+    """
+    load_asset('08-food-oil-can')
+    body = max((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
+    body.data.transform(body.matrix_world)
+    body.matrix_world = Matrix.Identity(4)
+    # Find the old base parts on a welded copy, then drop them from the untouched mesh so its smoothing is kept.
     bm = bmesh.new()
     bm.from_mesh(body.data)
-    bmesh.ops.delete(bm, geom=[f for f in bm.faces if f.material_index == 1], context='FACES')
-    bm.to_mesh(body.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-6)
+    todo, gone = set(bm.verts), []
+    while todo:
+        stack = [todo.pop()]
+        part = list(stack)
+        while stack:
+            for e in stack.pop().link_edges:
+                for v in e.verts:
+                    if v in todo:
+                        todo.remove(v)
+                        stack.append(v)
+                        part.append(v)
+        if min(v.co.z for v in part) < -.0003:
+            gone += [v.co.copy() for v in part]
+    floor = np.array([v.co for v in bm.verts if v.co.z < .0016]) * 1000
     bm.free()
-    white = plastic('White HDPE', (247,248,248), .37, 43)
-    yellow = plastic('Yellow polypropylene', (255,224,0), .31)
-    body.data.materials.clear()
-    body.data.materials.append(white)
-    for layer in list(body.data.uv_layers):
-        body.data.uv_layers.remove(layer)
-    def neck(name, profile, mat, n):
-        o = lathe(name, profile, mat, n)
-        o.location.x = -.0411
-    neck('Neck flange', [(0,178),(22,178),(21.5,182),(20.1,186),(19.7,187),(17.6,187.4),(17.6,192),(0,192)], white, 128)
-    ribbed = lambda a: 18.5 + .56 * max(0, math.cos(72*a))
-    neck('Knurled screw cap', [(0,187.5),(18.1,187.5),(18.5,188),(18.5,189.3),
-         (18,189.5),(18,189.8),(18.5,190),(ribbed,190.6),(ribbed,203.4),
-         (18.5,204),(18.1,204.5),(17.5,204.8),(16.4,204.8),(15.7,204.3),(0,204.2)], yellow, 576)
-    for z,w in [(15,45),(27,32),(39,17)]:
-        rings = []
-        for t in np.linspace(-1.55,1.55,48):
-            y = math.sin(t)*w/2
-            x = -73.4 + .0023*y*y
-            rings.append([(x+1.8*math.cos(a)*math.cos(t),y,z+t*t*.78+2.5*math.sin(a)*math.cos(t))
-                          for a in np.linspace(0,math.tau,24,endpoint=False)])
-        loft('Grip', rings, white, white, white)
-    for side in (-1,1):
-        for x in range(-52,38,17):
-            sheet('Base tread',[rrect(5,22,2,32) + (x,side*15)],-1.7,2,white,.8)
-    sheet('Base seam',[rrect(108,5,2,56)+(-9,0)],-1.7,1.5,white,.7)
-    for o in bpy.context.scene.objects:
-        if o.type == 'MESH':
-            project_uvs(o)
+    if gone:
+        tree = KDTree(len(gone))
+        for i, co in enumerate(gone):
+            tree.insert(co, i)
+        tree.balance()
+        bm = bmesh.new()
+        bm.from_mesh(body.data)
+        drop = [v for v in bm.verts if v.co.z < .003 and tree.find(v.co)[2] < 4e-6]
+        bmesh.ops.delete(bm, geom=drop, context='VERTS')
+        bm.to_mesh(body.data)
+        bm.free()
+    white = body.data.materials[0]
+    ribs = []
+    for x in np.linspace(-58, 22, 7):
+        half = np.abs(floor[np.abs(floor[:, 0] - x) < 5][:, 1]).max() - 6.5
+        ribs.append(sheet('Base rung', [rrect(5, 2 * half, 2.4, 64) + (x, 0)], -.7, .8, white, .5))
+    ribs.append(sheet('Base centre bar', [rrect(88, 8, 3, 96) + (-18, 0)], -.7, .8, white, .5))
+    for o in ribs:
+        project_uvs(o)
     save('08-food-oil-can')
 
 

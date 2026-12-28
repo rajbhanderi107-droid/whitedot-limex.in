@@ -37,7 +37,7 @@ def slot(r, mid, length, width, n=10):
 # 01 ─────────────────────────────────────────────────────────
 def bobbin():
     reset()
-    mat = surface(material('Orange moulded PP', (222, 112, 16), .3), .3)
+    mat = surface(material('Orange moulded PP', (216, 98, 8), .3), .3)
     glow = surface(material('Orange lit through the wall', (176, 42, 10), .4), .4, n=512, tile=40)
     H, R, ro, ri = 82, 45, 26.6, 23.4
     cols, rows, hw, hh = 10, 4, 5.4, 4.3
@@ -58,8 +58,7 @@ def bobbin():
     for q in np.linspace(zz[-1], H - 4.5, 5)[1:]:
         zz.append(q); zsolid.append(True)
     n, m = len(ths), len(zz)
-    flat = [.1 * math.cos(cols * t) for t in ths]
-    vs = [((ro + flat[j]) * math.cos(ths[j]), (ro + flat[j]) * math.sin(ths[j]), z) for z in zz for j in range(n)]
+    vs = [(ro * math.cos(ths[j]), ro * math.sin(ths[j]), z) for z in zz for j in range(n)]
     vs += [(ri * math.cos(t), ri * math.sin(t), z) for z in zz for t in ths]
     hole = lambda i, j: not zsolid[i] and not solid[j % n]
     O = lambda i, j: i * n + j % n
@@ -90,14 +89,14 @@ def bobbin():
         holes = [circle(2.25, 40, .755 * R * math.cos(TAU * (i + .25) / 14), .755 * R * math.sin(TAU * (i + .25) / 14)) for i in range(14)]
         sheet('Flange', [circle(R - 2, 256), circle(23.5, 192)] + holes, lo, hi, mat, .5)
         lathe('Rounded flange rim', [(R - 3.2, lo + .03)] + arc(R - 2.65, z + s * 2.7, 2.67, -90, 90, 14) + [(R - 3.2, hi - .03)], mat, 256)
-        lathe('Barrel fillet', [(ro - .5, z + s * 8)] + [(ro + 2.4 - 2.4 * math.sin(math.radians(a)), z + s * (7.8 - 2.5 * math.cos(math.radians(a)))) for a in range(90, -1, -10)] + [(ro + 2.6, z + s * 5.0)], mat, 192)
-        wedges = []
+        lathe('Barrel fillet', [(ro - .5, z + s * 7.9), (ro + .06, z + s * 7.85)] + [(ro + 2.46 - 2.4 * math.sin(math.radians(a)), z + s * (7.8 - 2.5 * math.cos(math.radians(a)))) for a in range(90, -1, -10)] + [(ro + 2.6, z + s * 5.0)], mat, 192)
+        wedges, h = [], 2.0
         for i in range(10):
-            a, w = TAU * i / 10, TAU / 20
-            f = lambda r: 1.75 / r
-            pts = [(r * math.cos(a + g), r * math.sin(a + g)) for r, g in ((9.3, f(9.3) - w * .0), (22.3, f(22.3)))]
-            arcp = [(22.3 * math.cos(q), 22.3 * math.sin(q)) for q in np.linspace(a + f(22.3), a + TAU / 10 - f(22.3), 8)[1:-1]]
-            wedges.append([pts[0], pts[1]] + arcp + [(22.3 * math.cos(a + TAU / 10 - f(22.3)), 22.3 * math.sin(a + TAU / 10 - f(22.3))), (9.3 * math.cos(a + TAU / 10 - f(9.3)), 9.3 * math.sin(a + TAU / 10 - f(9.3)))])
+            a, b = TAU * i / 10, TAU * (i + 1) / 10
+            g = math.asin(h / 22.3)
+            tip, mid = h / math.sin(TAU / 20), (a + b) / 2
+            rim = [(22.3 * math.cos(q), 22.3 * math.sin(q)) for q in np.linspace(a + g, b - g, 9)]
+            wedges.append([(tip * math.cos(mid), tip * math.sin(mid))] + rim)
         a0, a1 = sorted((z + s * 1.2, z + s * 4.6))
         sheet('Spoked web', [circle(23.8, 192), circle(3.6, 64)] + wedges, a0, a1, mat, .3)
         k = Marks(Matrix.Translation((0, 0, z)), mat, .12)
@@ -149,9 +148,11 @@ def round_pipe():
         zz = z + edge(th) * (z / L)
         ph = (zz / pitch - th / TAU) % 1
         d = np.minimum(ph, 1 - ph) * pitch
-        rr = r + (.24 * np.exp(-(d / .35) ** 2) - .1 * np.exp(-((d - .9) / .45) ** 2) + .1 * np.cos(ph * TAU) if seam else 0)
+        rr = r - (.05 * np.exp(-(d / .9) ** 2) if seam else 0)
         return np.column_stack([rr * np.cos(th), rr * np.sin(th), zz])
-    loft('Spiral-wound wall', [ring(R - .5, 0, 0)] + [ring(R, z, 1) for z in np.linspace(.6, L - .6, 330)] + [ring(R - .5, L, 0)], outer, angle=60)
+    loft('Spiral-wound wall', [ring(R - .5, 0, 0)] + [ring(R, z, 1) for z in np.linspace(.6, L - .6, 90)] + [ring(R - .5, L, 0)], outer, angle=60)
+    weld = surface(material('Pale spiral weld', (150, 150, 156), .3), .3, n=512)
+    thread('Weld hairline', 1.6, L - 2.6, R - .06, .13, pitch, .55, .24, weld, 1, 160)['relief'] = True
     def bore(z):
         zz = z + edge(th) * (z / L)
         ph = (zz / (pitch / 2) - 2 * th / TAU) % 1
@@ -267,11 +268,11 @@ def powder_bottle():
     neck = 19.6
     for l, r, h, y, t, b in ((262, 690, 21.8, 171, .134, .06), (300, 655, 21.3, 168, .12, .28), (330, 625, 20.8, 163, .09, .6), (350, 604, 20.2, 154, .05, .88), (360, 592, 20, 143, .015, 1), (362, 590, 20, 134, 0, 1)):
         rings.append(section(l, r, h, Z(y), t, 3 - .9 * b, b, neck + 2.6 * (1 - b) + (.9 if y == 154 else 0)))
-    for r, y in ((neck, 128), (neck, 122), (21.6, 119), (21.8, 116.5), (21.4, 114), (19.7, 104), (19.6, 100), (19.6, 90), (19.3, 88), (18.4, 88), (18.1, 89.5), (18.1, 150)):
+    for r, y in ((neck, 131), (20.1, 127), (21, 122), (21.6, 118.8), (21.8, 116.5), (21.4, 114), (19.7, 104), (19.6, 100), (19.6, 90), (19.3, 88), (18.4, 88), (18.1, 89.5), (18.1, 150)):
         rings.append(np.column_stack([r * np.cos(th), r * np.sin(th), np.full(n, Z(y))]))
     loft('Blow-moulded bottle', rings, mat, cap0=mat, angle=60)
     lathe('Neck floor shade', [(18.3, Z(150)), (0, Z(150))], mat, 96)
-    export('28-powder-bottle.glb', .75, True)
+    export('28-powder-bottle.glb', .45, True)
 
 
 BUILD = {'01': bobbin, '03': motor_cover, '15': round_pipe, '26': food_tray, '27': round_dish, '28': powder_bottle}
