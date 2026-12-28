@@ -1,6 +1,6 @@
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
-import { matchesProduct, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter, productFitsRegion } from "./products.js";
+import { matchesProduct, matchesColour, type ColourFilter, isLimexTarget, PRODUCTS, productList, productFilterOf, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion, isCanadian, getRegion, setRegion, CANADA_PRODUCTS } from "./region.js";
 import { didYouMean } from "./smart.js";
 import { useSourceFolder } from "./SourceFolders.js";
@@ -49,6 +49,7 @@ export function RouteBookPage() {
   const [view, setView] = useState<View>(() => (params.get("view") as View) || readDay<View>("rb:view") || "all");
   useEffect(() => { writeDay("rb:view", view); }, [view]);
   const [product, setProduct] = useDayState<ProductFilter>("rb:product", "all");
+  const [colour, setColour] = useDayState<ColourFilter>("rb:colour", "all");
   const [sort, setSort] = useState<SortMode>(st.prefs.sort ?? "leg");
   const [editing, setEditing] = useState<string | null>(null);
   const [openAreas, setOpenAreas] = useDayState<Set<string>>("rb:areas", () => new Set(), setCodec<string>());
@@ -83,7 +84,7 @@ export function RouteBookPage() {
   // at low priority so keystrokes never wait on it.
   const deferredFilters = useDeferredValue(filters);
   const deferredProduct = useDeferredValue(product);
-  const visible = useMemo(() => rows.filter((r) => matchesProduct(r.s, r.m, deferredProduct) && matchStop(r.s, r.m, deferredFilters, st.index.legById[r.s.legId], areaOf(r))), [rows, deferredFilters, deferredProduct, st.index.legById]);
+  const visible = useMemo(() => rows.filter((r) => matchesProduct(r.s, r.m, deferredProduct) && matchesColour(r.s, r.m, colour) && matchStop(r.s, r.m, deferredFilters, st.index.legById[r.s.legId], areaOf(r))), [rows, deferredFilters, deferredProduct, colour, st.index.legById]);
   const near = useMemo(() => (!visible.length && deferredFilters.q ? didYouMean(deferredFilters.q, rows) : []), [visible.length, deferredFilters.q, rows]);
   const visibleByLeg = useMemo(() => { const mp = new Map<string, Row[]>(); for (const r of visible) (mp.get(r.s.legId) ?? mp.set(r.s.legId, []).get(r.s.legId)!).push(r); return mp; }, [visible]);
   const sellable = useMemo(() => rows.filter((r) => !r.m?.removed && !r.m?.dupOf && isLimexTarget(r.s, r.m)), [rows]);
@@ -143,8 +144,8 @@ export function RouteBookPage() {
 
   const statusValue = [...filters.state][0] ?? [...filters.status][0] ?? "all";
   const setStatus = (value: string) => setFilters(f => ({ ...f, state: new Set(["done", "none", "pin"].includes(value) || value === "all" ? [] : [value]), status: new Set(["done", "none", "pin"].includes(value) ? [value] : []) }));
-  const clear = () => { setFocusId(null); setFilters({ ...emptyFilters(), parked: true }); setProduct("all"); setFolder("ALL"); };
-  const active = (filtersActive(filters) || !!filters.fam) || product !== "all" || folder !== "ALL";
+  const clear = () => { setFocusId(null); setFilters({ ...emptyFilters(), parked: true }); setProduct("all"); setColour("all"); setFolder("ALL"); };
+  const active = (filtersActive(filters) || !!filters.fam) || product !== "all" || colour !== "all" || folder !== "ALL";
 
   // After a list or sheet is added: show just the new companies, so the batch
   // can be checked and starred straight away.
@@ -240,7 +241,7 @@ export function RouteBookPage() {
             {VIEWS.map(([v, l]) => <button key={v} type="button" role="tab" aria-selected={view === v} onClick={() => changeView(v)} data-testid={`rb-tab-${v}`}>{l}{v === "plan" && starred ? <span className="rb-tabn">{starred}</span> : null}</button>)}
           </div>
         </div>
-        <CompanyFilters rows={rows} product={product} onProduct={setProduct} q={filters.q}
+        <CompanyFilters rows={rows} product={product} onProduct={setProduct} colour={colour} onColour={setColour} q={filters.q}
           onSearch={q => setFilters(f => ({...f,q}))} searchRef={searchRef} searchTestId="rb-search"
           folder={folder} onFolder={setFolder} onReset={clear} active={active} shown={visible.length} total={statusValue === "offtarget" || statusValue === "transparent" ? undefined : companyCount}
           areas={areaOptions(allSourceRows)} area={filters.fam ?? ""} onArea={fam => setFilters(f => ({...f,fam:fam || null}))}

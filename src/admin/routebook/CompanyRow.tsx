@@ -11,7 +11,7 @@ import {
 } from "./logic.js";
 import { patchMark, revertMark } from "./store.js";
 import { toast } from "./ctx.js";
-import { categoriesOf, PRODUCTS } from "./products.js";
+import { categoriesOf, colourOf, PRODUCTS } from "./products.js";
 import { areaOf } from "./areas.js";
 import { isNewStop } from "./fresh.js";
 
@@ -60,7 +60,7 @@ export const CompanyRow = memo(function CompanyRow({ s, m, selected, onOpen }: P
         <Check size={13} />
       </button>
       <button type="button" className="rb-row-main" onClick={() => onOpen(s.id)} aria-expanded={selected} aria-label={`Open ${s.name}`}>
-        <span className="rb-row-name">{star && <Star size={12} className="rb-row-star" aria-label="Starred" />}<span className="rb-row-nametext">{s.name}</span>{isNewStop(s) && <span className="rb-new" title="Added in the last 7 days">New</span>}</span>
+        <span className="rb-row-name">{star && <Star size={12} className="rb-row-star" aria-label="Starred" />}<span className="rb-row-nametext">{s.name}</span>{isNewStop(s) && <span className="rb-new" title="Added in the last 7 days">New</span>}{colourOf(s, m) === "white" && <span className="rb-white" title="Its products are recorded as white">White</span>}</span>
         <span className="rb-row-sub">{sub}</span>
         <span className="rb-row-what">{!ready && <em>Address needed</em>}{product && <span>{product}</span>}</span>
       </button>

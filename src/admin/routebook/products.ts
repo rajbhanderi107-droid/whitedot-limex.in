@@ -171,3 +171,25 @@ export function matchesProduct(s: RbStop, m: RbMark|undefined, product: ProductF
   return hit && (review==='all' || reviewState(s,m)===review);
 }
 
+
+/* Colour of what a company makes, from its own product record. LIMEX is a
+ * milky-white, opaque material, so the book's question is whether the
+ * company's product is white. "white" needs the word in the products or a
+ * checked profile; "coloured" means a colour or clear product is named and
+ * white is not; everything else is "unstated" — ask on the visit. */
+export type ColourFilter = 'all' | 'white' | 'unstated' | 'coloured';
+export const COLOUR_CHOICES: readonly (readonly [ColourFilter, string])[] = [
+  ['all', 'Any colour'], ['white', 'White confirmed'], ['unstated', 'Colour not stated'], ['coloured', 'Coloured or clear'],
+];
+const WHITE_RE = /\b(white|milky|off-white|natural colou?r)\b/i;
+const COLOUR_RE = /\b(black|colou?red|multi-?colou?r|red|blue|green|yellow|pink|purple|brown|orange|transparent|clear)\b/i;
+export function colourOf(s: RbStop, m?: RbMark): Exclude<ColourFilter, 'all'> {
+  const p = productProfile(s, m);
+  if (p?.opacity === 'milky-white') return 'white';
+  if (p?.opacity === 'transparent') return 'coloured';
+  const t = `${s.makes ?? ''} ${(s.tags ?? []).map((x) => x.t).join(' ')} ${p?.evidence ?? ''}`;
+  if (WHITE_RE.test(t)) return 'white';
+  if (COLOUR_RE.test(t)) return 'coloured';
+  return 'unstated';
+}
+export const matchesColour = (s: RbStop, m: RbMark | undefined, f: ColourFilter) => f === 'all' || colourOf(s, m) === f;
