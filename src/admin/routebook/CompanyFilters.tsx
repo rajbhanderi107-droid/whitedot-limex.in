@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type Ref } from 'react';
 import { Search, X, RotateCcw, SlidersHorizontal, Check } from 'lucide-react';
 import type { Row } from './logic.js';
-import { PRODUCTS, productList, productFilterOf, type ProductFilter } from './products.js';
+import { PRODUCTS, COLOUR_CHOICES, productList, productFilterOf, type ProductFilter, type ColourFilter } from './products.js';
 import { CANADA_PRODUCTS, useRegion } from './region.js';
 import { SOURCE_LABEL, type FolderFilter } from './sources.js';
 
@@ -15,6 +15,8 @@ interface Props {
   total?: number;
   areas?: {id: string; name: string}[]; area?: string; onArea?: (v: string) => void;
   status: string; onStatus: (v: string) => void; statuses: readonly (readonly [string, string])[];
+  /** White, not stated, or coloured: only where the page passes it. */
+  colour?: ColourFilter; onColour?: (v: ColourFilter) => void;
 }
 
 /** One line of controls: search, then a chip-like select per dimension. A
@@ -34,7 +36,7 @@ export function CompanyFilters(p: Props) {
   // On a phone the four selects fold behind one button, so the list starts
   // right under the search box. On a wider screen they are always shown.
   const [open, setOpen] = useState(false);
-  const setCount = [p.product !== 'all', !!p.area, p.status !== allStatus, p.folder !== 'ALL'].filter(Boolean).length;
+  const setCount = [p.product !== 'all', !!p.area, p.status !== allStatus, p.folder !== 'ALL', !!p.colour && p.colour !== 'all'].filter(Boolean).length;
   return <section className={`rb-company-filters${open ? ' is-open' : ''}`} aria-label="Company filters" data-testid="company-filters">
     <div className="rb-find">
       <Search size={15} aria-hidden="true" />
@@ -49,6 +51,10 @@ export function CompanyFilters(p: Props) {
       <ProductPicker value={p.product} options={productChoices} onChange={p.onProduct} />
       {p.areas && <select aria-label="Area" className={p.area ? 'is-set' : ''} value={p.area} onChange={e => p.onArea?.(e.target.value)}>
         <option value="">All areas</option>{p.areas.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+      </select>}
+      {p.onColour && <select aria-label="Product colour" className={p.colour && p.colour !== 'all' ? 'is-set' : ''} value={p.colour ?? 'all'}
+        onChange={e => p.onColour?.(e.target.value as ColourFilter)} data-testid="colour-filter">
+        {COLOUR_CHOICES.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
       </select>}
       <select aria-label="Follow-up status" className={p.status !== allStatus ? 'is-set' : ''} value={p.status} onChange={e => p.onStatus(e.target.value)}>
         {p.statuses.map(([id, label]) => <option key={id} value={id}>{label}</option>)}

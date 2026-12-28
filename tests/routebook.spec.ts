@@ -747,6 +747,28 @@ test('product, area and source combine and reset together', async ({ page }) => 
   await expect(page.getByLabel('Source',{exact:true})).toHaveValue('ALL');
 });
 
+test('colour filter keeps white makers apart from unstated and coloured ones', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
+  await mockPortal(page);
+  await page.route('**/api/portal/route-book/bootstrap', r => r.fulfill(ok({...bootstrap, stops:[
+    stop('a','N1','Milky Tubs','good',{addr:'Odhav, Ahmedabad',makes:'Milky-white thin wall containers'}),
+    stop('b','N1','Plain Jars','good',{addr:'Vatva, Ahmedabad',makes:'HDPE jars'}),
+    stop('c','N1','Blue Drums','good',{addr:'Vatva, Ahmedabad',makes:'Blue HDPE bottles'})
+  ]})));
+  await page.goto('/#/admin/route-book');
+  await expect(page.locator('.rb-showing')).toHaveText('3 of 3');
+  await page.getByLabel('Product colour').selectOption('white');
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 3');
+  await expect(page.getByTestId('rb-row').filter({hasText:'Milky Tubs'}).locator('.rb-white')).toHaveText('White');
+  await page.getByLabel('Product colour').selectOption('unstated');
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 3');
+  await page.getByLabel('Product colour').selectOption('coloured');
+  await expect(page.locator('.rb-showing')).toHaveText('1 of 3');
+  await page.getByTestId('rb-clear').click();
+  await expect(page.getByLabel('Product colour')).toHaveValue('all');
+  await expect(page.locator('.rb-showing')).toHaveText('3 of 3');
+});
+
 test('visit statuses replace each other instead of clashing', async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem('wd_admin_token', 'mock-jwt'));
   const mock = await mockPortal(page);
