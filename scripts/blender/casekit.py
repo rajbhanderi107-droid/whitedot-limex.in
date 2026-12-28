@@ -9,8 +9,16 @@ from mathutils.bvhtree import BVHTree
 ROOT = Path(__file__).resolve().parents[2]
 MODEL = ROOT / 'public/case-study/model'
 FONTS = 'C:/Windows/Fonts/'
+LINUX_FONTS = '/usr/share/fonts/truetype/liberation/LiberationSans-'
+LABELS = Path(__file__).parent / 'labels'
 MM = .001
 bpy.context.preferences.filepaths.save_version = 0
+
+
+def font_file(name):
+    """Windows font, or the metric-compatible Liberation Sans when building on Linux."""
+    path = Path(FONTS + name)
+    return str(path) if path.exists() else LINUX_FONTS + ('Bold.ttf' if 'bd' in name else 'Regular.ttf')
 
 
 def reset():
@@ -101,6 +109,7 @@ def thread(name, z0, z1, root, height, pitch, base, crest, mat, sign=1, n=192):
     for i in range(steps + 1):
         t = math.tau * i / n
         fade = min(1, i / (n * .12), (steps - i) / (n * .12))
+        fade = fade * fade * (3 - 2 * fade)
         z = z0 + base / 2 + pitch * i / n
         tip = root + sign * (height * fade - .3 * (1 - fade))
         for r, dz in ((root - sign * .5, -base / 2), (root, -base / 2), (tip - sign * .3, -crest / 2 - .2), (tip, -crest / 2 + .1),
@@ -204,7 +213,7 @@ class Marks:
 
     def text(self, s, x, y, size, font='arialbd.ttf', rot=0, stretch=1):
         c = bpy.data.curves.new('Mark ' + s, 'FONT')
-        c.body, c.size, c.font = s, size, bpy.data.fonts.load(FONTS + font, check_existing=True)
+        c.body, c.size, c.font = s, size, bpy.data.fonts.load(font_file(font), check_existing=True)
         c.align_x, c.align_y = 'CENTER', 'CENTER'
         c.resolution_u, c.extrude, c.bevel_depth, c.bevel_resolution = 4, self.relief * .7, self.relief * .3, 0
         return self._bake(c, 'Mark ' + s, Matrix.Translation((x, y, 0)) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Diagonal((stretch, 1, 1, 1)))
@@ -261,14 +270,35 @@ def shade(o, strength):
         key = (loop.vertex_index, round(n.x, 1), round(n.y, 1), round(n.z, 1))
         if key not in seen:
             q = n.to_track_quat('Z', 'Y')
-            start, near, far = me.vertices[loop.vertex_index].co + n * .06 * MM, 0, 0
+            start, near, far, buried = me.vertices[loop.vertex_index].co + n * .06 * MM, 0, 0, 0
             for d in dirs:
-                hit = tree.ray_cast(start, q @ Vector(d), .12)[3]
+                ray = q @ Vector(d)
+                _, face, _, hit = tree.ray_cast(start, ray, .12)
                 if hit is not None:
+                    buried += face.dot(ray) > 0
                     near += max(0, 1 - hit / .009)
                     far += 1 - hit / .12
-            seen[key] = max(.5, 1 - strength * (near * .75 + far * .45) / len(dirs))
-        values += [seen[key]] * 3 + [1]
+            seen[key] = None if buried > len(dirs) / 3 else max(.5, 1 - strength * (near * .75 + far * .45) / len(dirs))
+        values.append(key)
+    # A point inside another part (under a thread or fillet) sees back faces. It takes the shade of the nearest open
+    # points along the mesh, so no dark or pale patch bleeds out from the joint.
+    shades, closed = {}, set()
+    for key, value in seen.items():
+        if value is None:
+            closed.add(key[0])
+        else:
+            shades.setdefault(key[0], []).append(value)
+    shades = {v: sum(x) / len(x) for v, x in shades.items()}
+    near = {v: [] for v in closed}
+    for e in me.edges:
+        a, b = e.vertices
+        if a in near:
+            near[a].append(b)
+        if b in near:
+            near[b].append(a)
+    for _ in range(12):
+        shades.update({v: sum(x) / len(x) for v in closed if v not in shades and (x := [shades[k] for k in near[v] if k in shades])})
+    values = [c for key in values for c in [seen[key] if seen[key] is not None else shades.get(key[0], 1)] * 3 + [1]]
     layer.data.foreach_set('color', values)
     me.color_attributes.active_color = layer
 
@@ -579,6 +609,61 @@ def noise_field(seed, lo, hi, w, h, n=256):
         a, b = u - i, v - j
         return F[j, i] * (1 - a) * (1 - b) + F[j, i + 1] * a * (1 - b) + F[j + 1, i] * (1 - a) * b + F[j + 1, i + 1] * a * b
     return at
+
+
+def fillet(corners, n=10):
+    """Closed outline from (x, y, radius) corners, each rounded with a true tangent arc."""
+    out = []
+    for i, (x, y, r) in enumerate(corners):
+        p = np.array((x, y), float)
+        a, b = np.array(corners[i - 1][:2], float) - p, np.array(corners[(i + 1) % len(corners)][:2], float) - p
+        la, lb = np.linalg.norm(a), np.linalg.norm(b)
+        a, b = a / la, b / lb
+        half = math.acos(max(-1, min(1, float(a @ b)))) / 2
+        if r <= 0 or half > math.pi / 2 - .01:
+            out.append((x, y))
+            continue
+        t = min(r / math.tan(half), la * .499, lb * .499)
+        r = t * math.tan(half)
+        mid = (a + b) / np.linalg.norm(a + b)
+        c = p + mid * r / math.sin(half)
+        u, v = p + a * t - c, p + b * t - c
+        a0, a1 = math.atan2(u[1], u[0]), math.atan2(v[1], v[0])
+        d = (a1 - a0 + math.pi) % math.tau - math.pi
+        out += [(c[0] + r * math.cos(a0 + d * k / n), c[1] + r * math.sin(a0 + d * k / n)) for k in range(n + 1)]
+    return out
+
+
+def icon(k, kind, x, y, h, w=.4, digit='5'):
+    """Moulded packaging symbol drawn as strokes, h tall, centred on (x, y)."""
+    s = h / 10
+    line = lambda pts, closed=False: k.stroke([(x + a * s, y + b * s) for a, b in pts], w, closed)
+    if kind == 'food':
+        line([(-4.6, 5), (-4.6, 2)] + [(-2.2 + 2.4 * math.cos(q), 2 + 2.6 * math.sin(q)) for q in np.linspace(math.pi, math.tau, 14)] + [(.2, 5)], True)
+        line([(-2.2, -.6), (-2.2, -4.8)])
+        line([(-4.2, -5), (-.2, -5)])
+        for t in (2, 3.4, 4.8):
+            line([(t, 5), (t, 2)])
+        line([(2, 2), (2.3, 1), (3.4, .4), (4.5, 1), (4.8, 2)])
+        line([(3.4, .4), (3.4, -5)])
+    elif kind == 'freeze':
+        for i in range(6):
+            a = math.tau * i / 6 + math.pi / 2
+            at = lambda r, o: (r * math.cos(a) - o * math.sin(a), r * math.sin(a) + o * math.cos(a))
+            line([(0, 0), at(5, 0)])
+            line([at(4.6, 1.3), at(3.2, 0), at(4.6, -1.3)])
+    elif kind == 'recycle':
+        for i in range(3):
+            a = math.tau * i / 3
+            q = lambda px, py: (px * math.cos(a) - py * math.sin(a), px * math.sin(a) + py * math.cos(a) - .6)
+            line([q(-3.6, -3), q(2.6, -3)])
+            line([q(1.2, -1.9), q(2.9, -3), q(1.2, -4.1)])
+        k.text(digit, x, y - .7 * s, 4 * s, 'arialbd.ttf')
+    elif kind == 'wash':
+        line([(-4.2, -1), (4.2, -1), (3.2, -3.6), (-3.2, -3.6)], True)
+        for t in (-2.6, 0, 2.6):
+            line([(t, .8), (t, 2.2)])
+            line([(t, 3), (t, 4.4)])
 
 
 def tile_noise(n, lo, hi, seed, stretch=1):
