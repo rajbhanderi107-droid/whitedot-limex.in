@@ -5,7 +5,7 @@
   "name": "Protein Container",
   "category": "Nutrition Packaging",
   "status": "live",
-  "modelFile": "model/unbranded-tall-round-container.glb",
+  "modelFile": "model/21-protein-container.glb",
   "htmlPage": "product.html?p=protein-container",
   "composition": [
     {

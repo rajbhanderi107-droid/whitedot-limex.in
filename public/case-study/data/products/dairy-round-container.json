@@ -5,7 +5,7 @@
   "name": "D500 Bowl",
   "category": "Dairy Packaging",
   "status": "live",
-  "modelFile": "model/D500_Bowl.glb",
+  "modelFile": "model/12-d500-bowl.glb",
   "htmlPage": "product.html?p=dairy-round-container  (generic template, no dedicated file)",
   "composition": [
     {

@@ -5,7 +5,7 @@
   "name": "20 mm Hook",
   "category": "Hardware",
   "status": "live",
-  "modelFile": "model/product-15-g1-clip.glb",
+  "modelFile": "model/14-hook-20mm.glb",
   "htmlPage": "product.html?p=20mm-hook",
   "composition": [
     {

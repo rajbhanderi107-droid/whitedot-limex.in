@@ -5,7 +5,7 @@
   "name": "Round Pipe",
   "category": "Industrial Pipe",
   "status": "live",
-  "modelFile": "model/round-pipe-procedural.glb",
+  "modelFile": "model/15-round-pipe.glb",
   "htmlPage": "round-pipe.html",
   "composition": [
     {

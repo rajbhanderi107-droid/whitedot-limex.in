@@ -4,7 +4,7 @@ import { GoogleAdsApi } from "google-ads-api";
 /* ───────────────────────────────────────────────────────────────────────────
    Google data fetchers — GA4 + Search Console.
 
-   Auth: a single Google service account. On Render, set the key as INLINE JSON
+   Auth: a single Google service account. On the VPS, set the key as INLINE JSON
    in GOOGLE_SERVICE_ACCOUNT_JSON (paste the whole key file). Locally you can use
    GOOGLE_APPLICATION_CREDENTIALS as a file path instead.
 
@@ -21,7 +21,7 @@ function getCredentials() {
         return null;
     try {
         const parsed = JSON.parse(raw);
-        // Render often stores newlines as literal "\n" — normalise the private key.
+        // Environment variables may contain newlines as literal "\n" — normalise the private key.
         if (parsed.private_key)
             parsed.private_key = parsed.private_key.replace(/\\n/g, "\n");
         return parsed;

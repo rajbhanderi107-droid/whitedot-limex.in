@@ -47,7 +47,7 @@ and field `name`s, plus a module entry + the route is automatic via the map.
 
 ## Operating it
 
-1. **Set `ANTHROPIC_API_KEY`** in the Render backend env (already referenced in
+1. **Set `ANTHROPIC_API_KEY`** in the Hostinger VPS backend environment (already referenced in
    `server/src/config/env.ts`, `sync: false`). Without it the tools return a
    graceful 503 ("AI tools are not configured"). Optional `ANTHROPIC_MODEL`
    overrides the per-tier model.

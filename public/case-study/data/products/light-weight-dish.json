@@ -2,10 +2,10 @@
   "id": "lightWeightDish",
   "index": "27",
   "slug": "light-weight-dish",
-  "name": "Thin Wall Circle Dish",
+  "name": "Thermoforming Dish",
   "category": "Kitchenware",
   "status": "live",
-  "modelFile": "model/product-28-thin-wall-circle-dish.glb",
+  "modelFile": "model/27-thermoforming-dish.glb",
   "htmlPage": "product.html?p=light-weight-dish  (generic template, no dedicated file)",
   "composition": [
     {

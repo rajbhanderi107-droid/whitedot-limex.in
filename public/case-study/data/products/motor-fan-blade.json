@@ -5,7 +5,7 @@
   "name": "Motor Fan Blade",
   "category": "Motor Component",
   "status": "live",
-  "modelFile": "model/product-18-impeller.glb",
+  "modelFile": "model/17-motor-fan-blade.glb",
   "htmlPage": "product.html?p=motor-fan-blade  (generic template, no dedicated file)",
   "composition": [
     {

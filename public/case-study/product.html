@@ -17,16 +17,17 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="modulepreload" href="./js/model-preload.js" />
   <link rel="modulepreload" href="./js/model-viewer.min.js" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/bobbin.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/paint-container-procedural-red-white.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/motor-cover-procedural-black.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/hand-wash-bottle-duo.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/lunchbox-tray-four-color-lineup.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/consile-pipe-procedural.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/soap-stand-procedural.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/oil-bottle-procedural.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/dairy-container-procedural.glb" />
-  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/round-pipe-procedural.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/01-bobbin.glb?v=2" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/02-paint-bucket.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/03-motor-cover.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/04-hand-wash-bottle.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/05-hard-dish.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/06-concealed-pipe.glb?v=2" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/07-soap-stand.glb?v=2" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/08-food-oil-can.glb?v=2" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/09-dairy-products-container.glb" />
+  <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="./model/15-round-pipe.glb?v=2" />
+  <script src="./js/analytics.js"></script>
   <script type="module" src="./js/model-preload.js"></script>
   <script type="module" src="./js/model-viewer.min.js"></script>
   <style>
@@ -164,7 +165,7 @@
     }
     @keyframes verifiedPulse { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
 
-    .page { min-height: 100vh; display: grid; grid-template-rows: 72px 1fr auto; position: relative; }
+    .page { min-height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); overflow-x: clip; grid-template-rows: 72px 1fr auto; position: relative; }
     .page::before {
       content: ""; position: fixed; inset: 0;
       background: radial-gradient(ellipse 60% 50% at 50% 32%, rgba(79,154,53,0.05) 0%, transparent 70%);
@@ -386,6 +387,9 @@
 
     .spin-controls { position: absolute; bottom: -34px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; z-index: 2; }
     .spin-label { font-size: 9px; letter-spacing: 0.16em; text-transform: uppercase; color: var(--wd-faint); }
+    @media (max-width: 1000px) {
+      .spin-controls { bottom: -16px; width: max-content; max-width: 100%; }
+    }
 
     .stage-grid {
       position: absolute; inset: 0; z-index: 0; pointer-events: none;
@@ -494,6 +498,8 @@
     @keyframes specIn { from { opacity: 0; transform: translateY(-7px); } to { opacity: 1; transform: translateY(0); } }
     @media (prefers-reduced-motion: reduce) { .material-reference[open] .spec-grid { animation: none; } }
     .spec-grid { display: flex; flex-direction: column; gap: 8px; padding: 12px 0 4px; }
+    .material-brief { padding: 14px 0 6px; }
+    .stage-retry { margin-top: 14px; padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 1px solid var(--wd-line, rgba(0,0,0,.12)); background: #fff; color: #111; font: 600 12px/1 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; }
     .spec-item { display: flex; justify-content: space-between; align-items: baseline; padding-bottom: 8px; border-bottom: 1px solid var(--wd-line); }
     .spec-item:last-child { border-bottom: none; }
     .spec-label { font-size: 9.5px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--wd-faint); }
@@ -676,6 +682,39 @@
       .photo-lightbox-nav { width: 38px; height: 38px; }
       .photo-lightbox-close { width: 36px; height: 36px; top: 14px; right: 14px; }
     }
+    .hero-left, .hero-right, .product-stage { min-width: 0; }
+    .hero-left { width: 100%; container-type: inline-size; }
+    .hero-left .case-title { font-size: clamp(24px, min(5vw, 12.5cqw), 64px); text-wrap: balance; }
+    .hero-tabs { flex-wrap: wrap; gap: 4px 18px; }
+    .hero-tab { border: 0; background: none; font-family: inherit; min-height: 44px; padding: 0 2px; }
+    .hero-tab:focus-visible { outline: 2px solid var(--orange); outline-offset: 3px; }
+    .spec-item { gap: 12px; }
+    .spec-val { text-align: right; overflow-wrap: anywhere; }
+    .glass-product-name { overflow-wrap: anywhere; text-wrap: balance; }
+    .photo-gallery-body { min-width: 0; }
+    .photo-thumb-rail { min-width: 0; }
+    @media (min-width: 1001px) {
+      main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.32fr) minmax(0, 1fr); }
+    }
+    @media (max-width: 1000px) {
+      .hero-left .case-title { font-size: clamp(24px, 12.5cqw, 46px); }
+      .hero-bar { order: 4; }
+      .photo-gallery-body { grid-template-columns: minmax(0,1fr); }
+      .photo-thumb-rail { max-height: none; }
+    }
+    @media (max-width: 640px) {
+      main { padding: 32px 18px 36px; }
+      .hero-bar { display: none; }
+      .hero-left .case-kicker { display: flex; margin: 0 0 10px; }
+      .hero-left .back-link { margin-bottom: 14px; }
+      .hero-tabs { margin-top: 12px; }
+      .hero-tab { font-size: 10px; }
+      .photo-gallery-section { padding-inline: 18px; }
+      .photo-lightbox-nav, .photo-lightbox-close { width: 44px; height: 44px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0s !important; }
+    }
   </style>
 </head>
 <body id="pageBody">
@@ -714,10 +753,10 @@
       <p class="case-kicker" id="caseKicker">Case Study</p>
       <h1 class="case-title" id="caseTitle">Loading…</h1>
       <p class="case-subtitle" id="caseSubtitle"></p>
-      <div class="hero-tabs" id="heroTabs">
-        <span class="hero-tab active">Overview</span>
-        <span class="hero-tab">Composition</span>
-        <span class="hero-tab">Material</span>
+      <div class="hero-tabs" id="heroTabs" role="group" aria-label="3D model view">
+        <button type="button" class="hero-tab active" aria-pressed="true">Overview</button>
+        <button type="button" class="hero-tab" aria-pressed="false">Front</button>
+        <button type="button" class="hero-tab" aria-pressed="false">Top</button>
       </div>
     </div>
 
@@ -733,7 +772,7 @@
       <div class="stage-grid" aria-hidden="true"></div>
       <div id="stageContent"><!-- model-viewer or placeholder injected here --></div>
       <div class="spin-controls" id="spinControls" style="display:none;">
-        <span class="spin-label">Drag to rotate · Scroll to zoom</span>
+        <span class="spin-label">Drag to rotate · <span id="zoomGesture">Scroll</span> to zoom</span>
       </div>
     </div>
 
@@ -751,22 +790,8 @@
 
         <div id="compositionSlot"><!-- comp-bar / comp-stats OR pending-note --></div>
 
-        <div id="statsGridSlot"><!-- glass-stats-grid OR omitted --></div>
-
-        <details class="material-reference" id="materialReference" style="display:none;">
-          <summary>
-            <span>View Full Technical Data</span>
-            <span class="chev">⌄</span>
-          </summary>
-          <div class="spec-grid" id="specGrid"></div>
-          <div class="tds-verified" data-tds-verified-slot></div>
-          <a class="tds-download" href="#" data-download-tds hidden>
-            <span>Download Technical Data Sheet (PDF)</span>
-          </a>
-        </details>
-
         <div class="glass-cta-stacked">
-          <a class="cta-btn primary" href="/#contact">
+          <a class="cta-btn primary" href="/#inquiry?lead=sample">
             <span id="ctaLabel">Request a Sample</span>
             <span style="font-size:16px;">→</span>
           </a>
@@ -788,6 +813,7 @@
       <span class="bar-credit" id="barCredit">TBM</span>
     </div>
   </main>
+
 
   <section class="photo-gallery-section reveal" aria-labelledby="photoGalleryTitle">
     <div class="photo-gallery-card">
@@ -820,7 +846,10 @@
 <script>
 (async function renderProduct() {
   const params = new URLSearchParams(location.search);
-  const slug = params.get('p') || 'bobbin';
+  // Each case study also ships as its own page (<slug>.html), written by
+  // scripts/build-seo.mjs with the product's title, description and share
+  // image in the HTML itself. Those pages set __WD_SLUG__; ?p= still works.
+  const slug = params.get('p') || window.__WD_SLUG__ || 'bobbin';
 
   // ── Load canonical product list + full spec data ──
   let productList = [];
@@ -838,10 +867,12 @@
     console.warn('[WD product.html] could not load data', e);
   }
 
-  const entry = productList.find(p => p.slug === slug) || productList[0];
+  const entry = productList.find(p => p.slug === slug);
   if (!entry) {
-    document.getElementById('caseTitle').textContent = 'Product not found';
-    document.getElementById('glassDesc').textContent = 'This case study could not be located.';
+    document.getElementById('caseTitle').textContent = productList.length ? 'Product not found' : 'Unable to load case study';
+    document.querySelectorAll('.product-stage,.hero-right,.hero-tabs,.hero-bar,.photo-gallery-section').forEach(el => el.remove());
+    document.getElementById('caseSubtitle').textContent = productList.length ? 'Browse all case studies to find a product.' : 'Check your connection and reload this page.';
+    document.title = document.getElementById('caseTitle').textContent;
     return;
   }
 
@@ -850,95 +881,105 @@
   const full = isLive ? (specData[entry.id] || {}) : {};
 
   const MODEL_SRC = {
-    toiletBrushHandle: './model/case-40-toilet-brush-handle.glb?v=slim-side-20260926',
-    carryHandleCap: './model/case-39-carry-handle-cap.glb',
-    thinWallContainer: './model/case-38-thin-wall-container.glb',
-    ballValve: './model/case-37-ball-valve.glb?v=smooth-20260924',
-    bottleCap: './model/case-36-bottle-cap.glb',
-    bobbin: './model/bobbin.glb',
-    container: './model/paint-container-procedural-red-white.glb',
-    motorCover: './model/motor-cover-procedural-black.glb',
-    handWashBottle: './model/hand-wash-bottle-duo.glb',
-    hardDish: './model/lunchbox-tray-four-color-lineup.glb',
-    consilePipe: './model/consile-pipe-procedural.glb',
-    soapStand: './model/soap-stand-procedural.glb',
-    foodOilCan: './model/oil-bottle-procedural.glb',
-    dairyProductsContainer: './model/dairy-container-procedural.glb',
-    lunchBox: './model/lunch-box.glb',
-    dairySweetContainer: './model/dairy-sweet-container-procedural.glb',
-    dairyRoundContainer: './model/D500_Bowl.glb',
-    rectangleContainer: './model/rectangle-container-d250.glb',
-    hook20mm: './model/product-15-g1-clip.glb',
-    roundPipe: './model/round-pipe-procedural.glb',
-    applianceTray: './model/product-17-appliance-tray.glb',
-    motorFanBlade: './model/product-18-impeller.glb',
-    cupContainer: './model/product-19-cup-container.glb',
-    toothBrush: './model/product-20-toothbrush-collection.glb',
-    petrolPipe: './model/product-21-petrol-pipe.glb',
-    proteinContainer: './model/unbranded-tall-round-container.glb',
-    rectangleBox: './model/product-23-rectangle-box.glb',
-    smallRoundBottle: './model/product-24-small-round-bottle.glb?v=bright-white-20260716',
-    saltBottle: './model/product-25-salt-bottle.glb',
-    lightWeightContainer: './model/unbranded-thin-wall-tray-photo-match.glb',
-    foodTrayDish: './model/product-27-food-tray-dish-photo-match.glb',
-    lightWeightDish: './model/product-28-thin-wall-circle-dish.glb',
-    dermicoolPowderBottle: './model/product-29-dermicool-powder-bottle.glb',
-    wovenThread: './model/product-30-woven-thread.glb',
-    toiletSeat: './model/product-33-toilet-seat.glb',
-    nonWovenBag: './model/product-34-nonwoven-bag.glb',
-    courierBag: './model/product-35-courier-bag.glb',
-    stripTape: './model/product-36-strip-tape.glb',
-    darkTalpatri: './model/product-37-dark-plastic-talpatri.glb',
-    circleContainer: './model/product-38-circle-container.glb?v=white-20260728',
+    toiletBrushHandle: './model/40-toilet-brush-handle.glb?v=2',
+    roundFoodContainer: './model/41-round-food-container.glb',
+    filterHousingBlue: './model/42-blue-filter-housing.glb?v=2',
+    filterHousingWhite: './model/43-white-filter-housing.glb?v=2',
+    filterHousingBB10: './model/44-bb10-filter-housing.glb',
+    carryHandleCap: './model/39-carry-handle-cap.glb?v=2',
+    thinWallContainer: './model/38-thin-wall-container.glb',
+    ballValve: './model/37-ball-valve.glb',
+    bottleCap: './model/36-bottle-cap.glb?v=2',
+    bobbin: './model/01-bobbin.glb?v=2',
+    container: './model/02-paint-bucket.glb',
+    motorCover: './model/03-motor-cover.glb',
+    handWashBottle: './model/04-hand-wash-bottle.glb',
+    hardDish: './model/05-hard-dish.glb',
+    consilePipe: './model/06-concealed-pipe.glb?v=2',
+    soapStand: './model/07-soap-stand.glb?v=2',
+    foodOilCan: './model/08-food-oil-can.glb?v=2',
+    dairyProductsContainer: './model/09-dairy-products-container.glb',
+    lunchBox: './model/10-lunch-box.glb',
+    dairySweetContainer: './model/11-dairy-sweet-container.glb?v=2',
+    dairyRoundContainer: './model/12-d500-bowl.glb',
+    rectangleContainer: './model/13-rectangle-container.glb?v=2',
+    hook20mm: './model/14-hook-20mm.glb?v=2',
+    roundPipe: './model/15-round-pipe.glb?v=2',
+    applianceTray: './model/16-fridge-washing-machine-tray.glb',
+    motorFanBlade: './model/17-motor-fan-blade.glb',
+    cupContainer: './model/18-cup-container.glb',
+    toothBrush: './model/19-toothbrush.glb',
+    petrolPipe: './model/20-petrol-pipe.glb',
+    proteinContainer: './model/21-protein-container.glb?v=2',
+    rectangleBox: './model/22-rectangle-box.glb?v=2',
+    smallRoundBottle: './model/23-small-round-bottle.glb?v=2',
+    saltBottle: './model/24-salt-bottle.glb',
+    lightWeightContainer: './model/25-light-weight-container.glb',
+    foodTrayDish: './model/26-food-tray-dish.glb',
+    lightWeightDish: './model/27-thermoforming-dish.glb',
+    dermicoolPowderBottle: './model/28-powder-bottle.glb?v=2',
+    wovenThread: './model/29-woven-thread.glb',
+    toiletSeat: './model/30-toilet-seat.glb',
+    nonWovenBag: './model/31-non-woven-bag.glb',
+    courierBag: './model/32-courier-bag.glb?v=2',
+    stripTape: './model/33-strip-tape.glb',
+    darkTalpatri: './model/34-dark-talpatri.glb',
+    circleContainer: './model/35-circle-container.glb',
   };
   const CAMERA_ORBIT = {
     toiletBrushHandle: '40deg 78deg 112%',
+    roundFoodContainer: '15deg 64deg 108%',
+    filterHousingBlue: '66deg 66deg 108%',
+    filterHousingWhite: '30deg 72deg 108%',
+    filterHousingBB10: '30deg 72deg 108%',
     carryHandleCap: '25deg 62deg 110%',
     thinWallContainer: '18deg 66deg 108%',
     ballValve: '-12deg 78deg 115%',
     bottleCap: '25deg 72deg 120%',
     bobbin: '0deg 76deg 105%',
-    container: '0deg 76deg 108%',
-    motorCover: '0deg 76deg 112%',
-    handWashBottle: '0deg 78deg 120%',
+    container: '12deg 74deg 108%',
+    motorCover: '35deg 72deg 112%',
+    handWashBottle: '0deg 78deg 108%',
     hardDish: '0deg 80deg 115%',
-    consilePipe: '80deg 76deg 85%',
-    soapStand: '35deg 70deg 100%',
+    consilePipe: '24deg 68deg 100%',
+    soapStand: '28deg 72deg 132%',
     foodOilCan: '22deg 72deg 108%',
     dairyProductsContainer: '18deg 74deg 108%',
     lunchBox: '38deg 68deg 108%',
-    dairySweetContainer: '18deg 76deg 112%',
-    dairyRoundContainer: '18deg 72deg 112%',
-    rectangleContainer: '18deg 68deg 112%',
-    hook20mm: '42deg 68deg 105%',
+    dairySweetContainer: '25deg 58deg 106%',
+    dairyRoundContainer: '18deg 68deg 110%',
+    rectangleContainer: '22deg 58deg 108%',
+    hook20mm: '55deg 62deg 105%',
     roundPipe: '80deg 76deg 92%',
-    applianceTray: '28deg 74deg 108%',
-    motorFanBlade: '28deg 62deg 108%',
+    applianceTray: '24deg 46deg 104%',
+    motorFanBlade: '28deg 58deg 106%',
     cupContainer: '0deg 78deg 112%',
-    toothBrush: '20deg 78deg 112%',
-    petrolPipe: '20deg 78deg 112%',
-    proteinContainer: '22deg 76deg 112%',
-    rectangleBox: '18deg 70deg 112%',
+    toothBrush: '14deg 30deg 104%',
+    petrolPipe: '24deg 56deg 106%',
+    proteinContainer: '0deg 78deg 110%',
+    rectangleBox: '22deg 60deg 108%',
     smallRoundBottle: '20deg 76deg 112%',
-    saltBottle: '20deg 76deg 112%',
-    lightWeightContainer: '24deg 74deg 110%',
+    saltBottle: '20deg 74deg 110%',
+    lightWeightContainer: '24deg 56deg 106%',
     foodTrayDish: '26deg 60deg 108%',
     lightWeightDish: '24deg 66deg 110%',
     dermicoolPowderBottle: '20deg 74deg 112%',
-    wovenThread: '30deg 75deg 105%',
-    toiletSeat: '22deg 72deg 115%',
-    nonWovenBag: '24deg 76deg 110%',
-    courierBag: '24deg 76deg 110%',
+    wovenThread: '20deg 74deg 105%',
+    toiletSeat: '10deg 78deg 106%',
+    nonWovenBag: '14deg 82deg 106%',
+    courierBag: '10deg 82deg 104%',
     stripTape: '24deg 68deg 110%',
     darkTalpatri: '20deg 48deg 108%',
     circleContainer: '20deg 76deg 112%',
   };
+
   // Products whose GLB carries a baked animation to autoplay on the stage.
   const MODEL_ANIMATION = {
     soapStand: 'Explode',
   };
 
   document.body.dataset.product = entry.id;
+  if (matchMedia('(pointer: coarse)').matches) document.getElementById('zoomGesture').textContent = 'Pinch';
 
   // ── Meta / SEO ──
   const title = `${entry.name} — ${entry.category}${full.dataKind === 'photo-reference' ? '' : ' in LIMEX'} | White Dot Case Study`;
@@ -947,7 +988,13 @@
   document.getElementById('metaDesc').content = desc;
   document.getElementById('ogTitle').content = title;
   document.getElementById('ogDesc').content = desc;
-  const canonicalUrl = `https://whitedotindia.in/case-study/product.html?p=${entry.slug}`;
+  const canonicalUrl = `https://whitedotindia.in/case-study/${entry.slug}.html`;
+  // On the built site, show the shareable address in the address bar so a
+  // copied link carries the product's own preview. The flag is set only by
+  // the build, so local dev (where those pages do not exist) is untouched.
+  if (window.__WD_STATIC_PAGES__ && params.get('p') === entry.slug) {
+    try { history.replaceState(null, '', `./${entry.slug}.html${location.hash}`); } catch (e) { /* keep ?p= */ }
+  }
   document.getElementById('canonicalLink').href = canonicalUrl;
   document.getElementById('ogUrl').content = canonicalUrl;
 
@@ -988,8 +1035,44 @@
 
   // ── 3D stage ──
   const stageContent = document.getElementById('stageContent');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  window.addEventListener('pageswap', event => {
+    if (event.viewTransition && event.activation?.entry?.url && new URL(event.activation.entry.url).pathname === '/') {
+      event.viewTransition.ready.catch(() => {});
+      event.viewTransition.skipTransition();
+    }
+  });
   let mv = null;
-  if (isLive || hasModel) {
+  const mono = entry.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+  function showStagePlaceholder(caption, retry) {
+    document.getElementById('heroTabs').style.display = 'none';
+    document.getElementById('spinControls').style.display = 'none';
+    stageContent.innerHTML = `
+      <div class="rotator-wrap">
+        <div class="stage-placeholder">
+          <div class="stage-placeholder-circle">
+            <span class="stage-placeholder-mono">${mono}</span>
+          </div>
+          <span class="stage-placeholder-caption">${caption}</span>
+          ${retry ? '<button type="button" class="stage-retry" id="stageRetry">Try 3D again</button>' : ''}
+        </div>
+      </div>`;
+    if (retry) document.getElementById('stageRetry').addEventListener('click', () => location.reload());
+  }
+  // Low-spec phones/laptops: no WebGL (old GPU driver, blocklisted device) means
+  // model-viewer renders nothing at all — show the placeholder instead of an
+  // empty stage, and don't download the GLB.
+  const canRender3D = (() => {
+    try {
+      const c = document.createElement('canvas');
+      const gl = c.getContext('webgl2') || c.getContext('webgl');
+      if (gl && gl.getExtension('WEBGL_lose_context')) gl.getExtension('WEBGL_lose_context').loseContext();
+      return Boolean(gl);
+    } catch (e) { return false; }
+  })();
+  if ((isLive || hasModel) && !canRender3D) {
+    showStagePlaceholder('3D view is not supported on this device');
+  } else if (isLive || hasModel) {
     document.getElementById('spinControls').style.display = '';
     stageContent.innerHTML = `
       <div class="rotator-wrap" id="rotatorWrap">
@@ -1001,138 +1084,87 @@
           reveal="auto"
           camera-controls
           touch-action="pan-y"
-          auto-rotate
+          ${reduceMotion ? '' : 'auto-rotate'}
           auto-rotate-delay="0"
           rotation-per-second="22deg"
           interpolation-decay="100"
           interaction-prompt="none"
           shadow-intensity="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.9' : '0'}"
           shadow-softness="${['foodOilCan', 'dairyRoundContainer', 'smallRoundBottle'].includes(entry.id) ? '0.8' : '1'}"
-          exposure="${entry.id === 'foodOilCan' ? '1.0' : entry.id === 'dairyRoundContainer' ? '1.08' : entry.id === 'smallRoundBottle' ? '1.25' : entry.id === 'foodTrayDish' ? '0.55' : '1.15'}"
+          exposure="${['hardDish', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : '1.0'}"
           tone-mapping="neutral"
-          environment-image="${entry.id === 'smallRoundBottle' ? 'legacy' : 'neutral'}"
+          environment-image="neutral"
           camera-orbit="${CAMERA_ORBIT[entry.id] || '0deg 76deg 105%'}"
           min-camera-orbit="auto auto 70%"
           max-camera-orbit="auto auto 160%"
-          ${MODEL_ANIMATION[entry.id] ? `autoplay animation-name="${MODEL_ANIMATION[entry.id]}"` : ''}>
+          ${!reduceMotion && MODEL_ANIMATION[entry.id] ? `autoplay animation-name="${MODEL_ANIMATION[entry.id]}"` : ''}>
           <div class="mv-loader" slot="progress-bar"></div>
         </model-viewer>
       </div>`;
     mv = document.getElementById('productModel');
 
-    const MATERIAL_COLOR_OVERRIDE = {
-      foodTrayDish: [0.02, 0.02, 0.02, 1],
-    };
-    const colorOverride = MATERIAL_COLOR_OVERRIDE[entry.id];
-    if (colorOverride) {
-      const applyColorOverride = () => {
-        (mv.model?.materials || []).forEach((m) => {
-          m.pbrMetallicRoughness.setBaseColorFactor(colorOverride);
-        });
-      };
-      mv.addEventListener('load', applyColorOverride);
-      const pollId = setInterval(() => {
-        if (mv.model?.materials?.length) {
-          applyColorOverride();
-          clearInterval(pollId);
-        }
-      }, 150);
-    }
+    // A failed GLB fetch/parse, or a browser too old to run the model-viewer
+    // module, used to leave the stage blank forever.
+    let modelLoaded = false;
+    mv.addEventListener('load', () => { modelLoaded = true; }, { once: true });
+    mv.addEventListener('error', () => {
+      if (!modelLoaded) { showStagePlaceholder('3D model could not load', true); }
+    });
+    setTimeout(() => {
+      if (!customElements.get('model-viewer') && !modelLoaded) {
+        showStagePlaceholder('3D view is not supported in this browser');
+      }
+    }, 10000);
   } else {
-    const mono = entry.name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-    stageContent.innerHTML = `
-      <div class="rotator-wrap">
-        <div class="stage-placeholder">
-          <div class="stage-placeholder-circle">
-            <span class="stage-placeholder-mono">${mono}</span>
-          </div>
-          <span class="stage-placeholder-caption">3D Model — Coming Soon</span>
-        </div>
-      </div>`;
+    showStagePlaceholder('3D Model — Coming Soon');
   }
 
-  // ── Sidebar: composition ──
+  // ── Sidebar: material brief — LIMEX grade, blend partner and LIMEX % only ──
+  // Mirrors deriveBrief() in src/cinematic-v2/caseStudyComposition.tsx.
+  function materialBrief(p) {
+    const segs = (p.composition || []).filter(c => c && c.name);
+    const limex = segs.find(c => /limex/i.test(c.name)) || null;
+    const rawGrade = String(p.referenceGrade || '').trim();
+    const grade = /per lot|review|^$/i.test(rawGrade) ? '' : rawGrade;
+    const pct = typeof p.limexPct === 'number' ? p.limexPct : (limex && typeof limex.pct === 'number' ? limex.pct : null);
+    const blend = (p.blendWith || segs.filter(c => c !== limex).map(c => c.name).join(' + ')).replace(/\s*Homo-Polymer/i, '');
+    return (grade || pct != null || blend) ? { grade, pct, blend } : null;
+  }
+  const esc = (v) => String(v).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
   const compositionSlot = document.getElementById('compositionSlot');
-  if (full.dataKind === 'photo-reference') {
-    const features = document.createElement('p');
-    features.className = 'pending-note';
-    features.textContent = 'Raised circular top · Pivoting carry handle · Inner sealing ring';
-    compositionSlot.replaceChildren(features);
-  } else if (isLive && full.composition && full.composition.length) {
-    const [a, b] = full.composition;
-    compositionSlot.innerHTML = `
+  const brief = isLive ? materialBrief(full) : null;
+  if (brief) {
+    const rows = [
+      brief.grade && ['LIMEX Grade', brief.grade, true],
+      brief.blend && ['Blended With', brief.blend, false],
+      brief.pct != null && ['LIMEX Used', `${brief.pct}%`, true],
+    ].filter(Boolean);
+    const bar = brief.pct != null ? `
       <div class="comp-bar">
-        ${full.composition.map(c => `<div class="comp-seg" data-pct="${c.pct}" style="background:${c.color};"></div>`).join('')}
-      </div>
-      <div style="display:flex;justify-content:space-between;margin-top:6px;margin-bottom:12px;">
-        <span style="font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--orange);">${a.pct}% ${a.name}</span>
-        ${b ? `<span style="font-size:8.5px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--wd-faint);">${b.pct}% ${b.name}</span>` : ''}
-      </div>
-      <div class="comp-stats">
-        <div class="comp-stat">
-          <span class="stat-num accent"><span class="num" data-to="${a.pct}">0</span><small>%</small></span>
-          <span class="stat-label">${(a.name || '').split(' ')[0] || 'LIMEX'}</span>
-        </div>
-        ${b ? `<div class="comp-stat">
-          <span class="stat-num"><span class="num" data-to="${b.pct}">0</span><small>%</small></span>
-          <span class="stat-label">${(b.name || '').split(' ')[0] || 'PP'}</span>
-        </div>` : ''}
+        <div class="comp-seg" data-pct="${brief.pct}" style="background:#4f9a35;"></div>
+        <div class="comp-seg" data-pct="${100 - brief.pct}" style="background:#c4c7c0;"></div>
+      </div>` : '';
+    compositionSlot.innerHTML = `${bar}
+      <div class="spec-grid material-brief">
+        ${rows.map(([label, val, hi]) => `<div class="spec-item"><span class="spec-label">${label}</span><span class="spec-val${hi ? ' highlight' : ''}">${esc(val)}</span></div>`).join('')}
       </div>`;
+  } else if (full.dataKind === 'photo-reference') {
+    compositionSlot.innerHTML = '';
   } else {
     compositionSlot.innerHTML = `
-      <div class="pending-note"><span class="dot"></span> Verified LIMEX composition data is in progress for this product — no figures are published until confirmed.</div>`;
+      <div class="pending-note"><span class="dot"></span> LIMEX grade and blend details for this product will be published once confirmed.</div>`;
   }
 
-  if (full.compositionNote) {
-    const note = document.createElement('div');
-    note.className = 'pending-note';
-    note.textContent = full.compositionNote;
-    compositionSlot.replaceChildren(note);
-  }
-
-  // ── Sidebar: 3 highlight stats ──
-  const statsGridSlot = document.getElementById('statsGridSlot');
-  if (isLive && full.highlights && full.highlights.length) {
-    statsGridSlot.innerHTML = `<div class="glass-stats-grid">
-      ${full.highlights.slice(0, 3).map(h => `
-        <div class="glass-stat-box">
-          <span class="stat-box-num">${h.num}${h.unit ? `<small style="font-size:10px;font-weight:500;margin-left:2px;">${h.unit}</small>` : ''}</span>
-          <span class="stat-box-label">${h.label}</span>
-        </div>`).join('')}
-    </div>`;
-  }
-
-  // ── Description ──
-  document.getElementById('glassDesc').innerHTML = full.description ||
-    (isLive ? entry.category : `We haven't published verified LIMEX composition data for the ${entry.name.toLowerCase()} yet. This case study will go live once supplier TDS data is confirmed — no figures are estimated or guessed in the meantime.`);
+  // ── Description: hero subtitle already carries the one-line summary ──
+  const glassDesc = document.getElementById('glassDesc');
+  if (isLive) glassDesc.style.display = 'none';
+  else glassDesc.textContent = `LIMEX grade and blend details for the ${entry.name.toLowerCase()} will be published once confirmed.`;
 
   // ── Header ──
   document.getElementById('glassEyebrow').textContent = entry.category;
   document.getElementById('glassProductName').textContent = entry.name;
-  document.getElementById('glassTag').textContent = full.dataKind === 'photo-reference' ? 'Packaging Design' : isLive ? 'LIMEX Composite' : 'Coming Soon';
+  document.getElementById('glassTag').textContent = full.dataKind === 'photo-reference' ? (full.designTag || 'Packaging Design') : isLive ? 'LIMEX Composite' : 'Coming Soon';
   document.getElementById('glassIndexMark').textContent = entry.index;
-
-  // ── Material Reference accordion (deep spec table) ──
-  if (isLive && full.specs && full.specs.length) {
-    const ACCENT_LABELS = new Set(['Mixing Ratio', 'Effective Limestone (CaCO3)', 'Effective Limestone']);
-    document.getElementById('specGrid').innerHTML = full.specs.map(s => {
-      const val = s.value + (s.unit ? ' ' + s.unit : '');
-      const cls = ACCENT_LABELS.has(s.label) ? 'spec-val highlight' : 'spec-val';
-      return `<div class="spec-item"><span class="spec-label">${s.label}</span><span class="${cls}">${val}</span></div>`;
-    }).join('');
-    document.getElementById('materialReference').style.display = '';
-
-    // TDS engine reads document.body.dataset.product at load time, so it can only
-    // be injected AFTER the render above has set it — a plain <script> tag in the
-    // head would always fall back to the "bobbin" default.
-    if (!document.querySelector('script[data-tds-engine]')) {
-      const tds = document.createElement('script');
-      tds.src = './js/tds-engine.js?v=superadmin-20260924';
-      tds.defer = true;
-      tds.dataset.tdsEngine = '1';
-      document.body.appendChild(tds);
-    }
-  }
 
   // ── Real Product Photography gallery (branches on photos.length, like the 3D stage) ──
   (function renderPhotoGallery() {
@@ -1145,20 +1177,7 @@
     const countEl = document.getElementById('photoGalleryCount');
 
     if (!photos.length) {
-      countEl.textContent = '';
-      body.innerHTML = `
-        <div class="photo-gallery-empty">
-          <div class="photo-empty-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/>
-              <circle cx="12" cy="13" r="3.5"/>
-            </svg>
-          </div>
-          <div class="photo-empty-copy">
-            <p class="photo-empty-title">Real product photography — coming soon</p>
-            <p class="photo-empty-sub">Studio and in-field photography of the physical ${entry.name.toLowerCase()} will appear here once captured, alongside the 3D model above.</p>
-          </div>
-        </div>`;
+      document.querySelector('.photo-gallery-section').remove();
       return;
     }
 
@@ -1199,6 +1218,11 @@
 
     // ── Lightbox (click-to-open, keyboard-operable) ──
     const lightbox = document.getElementById('photoLightbox');
+    if (photos.length === 1) {
+      lightbox.querySelectorAll('.photo-lightbox-nav').forEach(b => { b.hidden = true; b.style.display = 'none'; });
+      body.querySelector('.photo-thumb-rail')?.remove();
+      body.querySelector('.photo-gallery-body').style.gridTemplateColumns = '1fr';
+    }
     const lbImg = document.getElementById('photoLightboxImg');
     const lbCaption = document.getElementById('photoLightboxCaption');
     let lastFocused = null;
@@ -1206,7 +1230,8 @@
     function openLightbox(idx) {
       setActive(idx);
       updateLightboxImage();
-      lastFocused = document.activeElement;
+      lastFocused = heroBtn;
+      document.body.style.overflow = 'hidden';
       lightbox.classList.add('open');
       document.getElementById('photoLightboxClose').focus();
       document.addEventListener('keydown', onLightboxKeydown);
@@ -1214,7 +1239,8 @@
     function closeLightbox() {
       lightbox.classList.remove('open');
       document.removeEventListener('keydown', onLightboxKeydown);
-      if (lastFocused) lastFocused.focus();
+      document.body.style.overflow = '';
+      if (lastFocused) lastFocused.focus({ preventScroll: true });
     }
     function updateLightboxImage() {
       const p = photos[activeIdx];
@@ -1223,6 +1249,11 @@
       lbCaption.textContent = p.alt || `${entry.name} — Photo ${activeIdx + 1} of ${photos.length}`;
     }
     function onLightboxKeydown(e) {
+      if (e.key === 'Tab') {
+        const buttons = [...lightbox.querySelectorAll('button:not([hidden])')];
+        e.preventDefault();
+        buttons[(buttons.indexOf(document.activeElement) + (e.shiftKey ? -1 : 1) + buttons.length) % buttons.length].focus();
+      }
       if (e.key === 'Escape') closeLightbox();
       else if (e.key === 'ArrowRight') { setActive(activeIdx + 1); updateLightboxImage(); }
       else if (e.key === 'ArrowLeft') { setActive(activeIdx - 1); updateLightboxImage(); }
@@ -1249,28 +1280,29 @@
     function scheduleResume() {
       if (resumeTimer) clearTimeout(resumeTimer);
       const activeTab = document.querySelector('.hero-tab.active');
-      if (activeTab && activeTab.textContent.toLowerCase() === 'overview') {
+      if (!reduceMotion && activeTab && activeTab.textContent.toLowerCase() === 'overview') {
         resumeTimer = setTimeout(() => mv.setAttribute('auto-rotate', ''), 2500);
       }
     }
     mv.addEventListener('pointerdown', pauseSpin);
-    window.addEventListener('pointerup', scheduleResume);
+    mv.addEventListener('pointerup', scheduleResume);
+    mv.addEventListener('pointercancel', scheduleResume);
     mv.addEventListener('wheel', () => { pauseSpin(); scheduleResume(); }, { passive: true });
 
     const tabs = document.querySelectorAll('.hero-tab');
     tabs.forEach(tab => {
       tab.addEventListener('click', () => {
-        tabs.forEach(t => t.classList.remove('active'));
+        tabs.forEach(t => { t.classList.remove('active'); t.setAttribute('aria-pressed', String(t === tab)); });
         tab.classList.add('active');
         const mode = tab.textContent.toLowerCase();
         if (mode === 'overview') {
           mv.cameraOrbit = CAMERA_ORBIT[entry.id] || '0deg 76deg 105%';
-          mv.cameraTarget = '0m 0m 0m';
-          mv.setAttribute('auto-rotate', '');
+          mv.cameraTarget = 'auto auto auto';
+          if (!reduceMotion) mv.setAttribute('auto-rotate', '');
         } else {
           pauseSpin();
-          if (mode === 'composition') { mv.cameraOrbit = '45deg 70deg 85%'; mv.cameraTarget = '0m 0.02m 0m'; }
-          else if (mode === 'material') { mv.cameraOrbit = '-45deg 40deg 80%'; mv.cameraTarget = '0m -0.03m 0m'; }
+          mv.cameraTarget = 'auto auto auto';
+          mv.cameraOrbit = mode === 'front' ? '0deg 90deg 110%' : '0deg 0deg 110%';
         }
       });
     });
@@ -1288,10 +1320,10 @@
             fill.style.width = `${(norm / 360) * 100}%`;
           }
         }
-        requestAnimationFrame(updateProgress);
       }
-      requestAnimationFrame(updateProgress);
-      if (!viaTransition) {
+      updateProgress();
+      mv.addEventListener('camera-change', updateProgress);
+      if (!viaTransition && !reduceMotion) {
         document.getElementById('productStage').classList.add('intro');
         mv.cameraOrbit = '120deg 110deg 220%';
         mv.fieldOfView = '45deg';

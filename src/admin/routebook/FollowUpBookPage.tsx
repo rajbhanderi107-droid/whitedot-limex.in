@@ -2,7 +2,7 @@ import { PhotosLink } from "./photos.js";
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { ProductPanel } from "./ProductPanel.js";
-import { matchesProduct, type ProductFilter } from "./products.js";
+import { matchesProduct, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
@@ -21,21 +21,22 @@ import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
  * The one decision this page exists to make is "does this become a lead?",
  * so that button is the loudest thing on every row. */
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useDeferredValue } from "react";
 import { Link } from "react-router-dom";
 import {
   ArrowRight, CalendarClock, ClipboardCheck, FileSpreadsheet, FileText, FlaskConical,
-  Handshake, MapPin, MessageCircle, Phone, Route as RouteIcon, Search, Star, ThumbsDown, X,
+  MapPin, MessageCircle, Phone, Route as Search, Star, ThumbsDown, X,
 } from "lucide-react";
 import type { Row } from "./logic.js";
 import {
-  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, fmtDate,
+  addDays, addrOf, conOf, dueLabel, isDue, isFollowUp, noFollowUpDate, openSamplesOf, OUTMAP, phoneOf, relDays, telHref, today, visitedOn, waHref, canWhatsApp, fmtDate,
 } from "./logic.js";
 import { patchMark, setStage } from "./store.js";
 import { toast } from "./ctx.js";
 import { BookSplit, type RowSummary } from "./BookSplit.js";
-import { BookShell, Empty, MoreMenu, OpenAsApp, useBook } from "./BookBits.js";
+import { BookShell, Empty, MoreMenu, useBook } from "./BookBits.js";
 import { exportFollowUpBookDocx, exportFollowUpBookXlsx } from "./exports.js";
+import { useDayState } from "../lib/dayState.js";
 
 /** Pushing a date forward is the commonest act on this page, so it is one tap
  *  on the row rather than a trip into the Route Book. */
@@ -57,16 +58,20 @@ const FOCUS: { key: FocusKey; label: string; match: (r: Row) => boolean }[] = [
 
 export function FollowUpBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("fb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("fb:product", "all");
   const { folder, setFolder } = useSourceFolder();
-  const [focus, setFocus] = useState<FocusKey>("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState<FocusKey>("fb:focus", "all");
+  const [q, setQ] = useDayState("fb:q", "");
+  const dq = useDeferredValue(q);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
 
   /* Overdue first, then due soonest, then the most recent visit — the order
@@ -80,7 +85,7 @@ export function FollowUpBookPage() {
   );
 
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = dq.trim().toLowerCase();
     const test = FOCUS.find((f) => f.key === focus)!.match;
     return visits.filter(r => (!area || areaOf(r) === area) && matchesProduct(r.s,r.m,product)).filter((r) => {
       if (!test(r)) return false;
@@ -88,7 +93,7 @@ export function FollowUpBookPage() {
       return `${r.s.name} ${r.s.makes ?? ""} ${addrOf(r.s, r.m)} ${conOf(r.m).n} ${phoneOf(r.s, r.m)} ${r.m?.note ?? ""}`
         .toLowerCase().includes(needle);
     });
-  }, [visits, focus, q, product, area]);
+  }, [visits, focus, dq, product, area]);
 
   const dueNow = visits.filter((r) => isDue(r.m)).length;
   const starred = visits.filter((r) => r.m?.starred).length;
@@ -134,9 +139,6 @@ export function FollowUpBookPage() {
         : "Tick or star a company in the Route Book and it appears here."}
       actions={
         <MoreMenu>
-          <Link className="wd-ghost-btn" to="/admin/route-book"><RouteIcon size={13} /> Companies</Link>
-          <Link className="wd-ghost-btn" to="/admin/lead-book"><Handshake size={13} /> Leads</Link>
-          <OpenAsApp dir="visits" label="Visit Follow-ups" />
           <button type="button" className="wd-ghost-btn" disabled={!visits.length}
             onClick={() => exportFollowUpBookXlsx(visits, st.index.legById)} data-testid="fb-xlsx">
             <FileSpreadsheet size={13} /> Excel
@@ -199,7 +201,7 @@ export function FollowUpBookPage() {
               </div>
               <div className="rb-bacts">
                 {phone && <a className="wd-ghost-btn" href={telHref(phone)}><Phone size={13} /> Call</a>}
-                {phone && (
+                {canWhatsApp(phone) && (
                   <a className="wd-ghost-btn" href={waHref(phone)} target="_blank" rel="noopener noreferrer">
                     <MessageCircle size={13} /> WhatsApp
                   </a>

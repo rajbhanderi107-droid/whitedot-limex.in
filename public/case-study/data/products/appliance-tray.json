@@ -5,7 +5,7 @@
   "name": "Fridge / Washing Machine Tray",
   "category": "Appliance Component",
   "status": "live",
-  "modelFile": "model/product-17-appliance-tray.glb",
+  "modelFile": "model/16-fridge-washing-machine-tray.glb",
   "htmlPage": "product.html?p=appliance-tray  (generic template, no dedicated file)",
   "composition": [
     {

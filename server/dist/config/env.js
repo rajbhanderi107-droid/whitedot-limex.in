@@ -17,7 +17,6 @@ export const env = {
         .filter(Boolean),
     ADMIN_SEED_EMAIL: process.env.ADMIN_SEED_EMAIL || "admin@whitedot.in",
     ADMIN_SEED_PASSWORD: process.env.ADMIN_SEED_PASSWORD,
-    RENDER_EXTERNAL_URL: process.env.RENDER_EXTERNAL_URL,
     // Google OAuth (optional — leave blank to disable Google login)
     GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID || "",
     GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET || "",

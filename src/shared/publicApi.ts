@@ -3,12 +3,13 @@ const API_BASE =
   import.meta.env.VITE_API_URL ||
   (import.meta.env.DEV
     ? "http://localhost:4000"
-    : "https://api.whitedotindia.in");
+    : window.location.origin);
 
 declare global {
   interface Window {
     dataLayer?: Array<Record<string, unknown>>;
     gtag?: (...args: unknown[]) => void;
+    WD_ADS?: { lead: string; contact: string };
     fbq?: (...args: unknown[]) => void;
   }
 }
@@ -133,7 +134,12 @@ export function trackLeadConversion(endpoint: string): void {
   };
 
   window.dataLayer?.push(payload);
-  window.gtag?.("event", "generate_lead", payload);
+  // send_to keeps this an Analytics event only; the Ads tag gets just the
+  // conversion below, not a copy of every event.
+  window.gtag?.("event", "generate_lead", { ...payload, send_to: "G-0S4VPW9RGE" });
+  // Google Ads "Submit lead form" conversion; the label is set in index.html.
+  const adsLead = window.WD_ADS?.lead;
+  if (adsLead) window.gtag?.("event", "conversion", { send_to: adsLead });
   window.fbq?.("track", "Lead", {
     content_name: leadType,
     content_category: payload.lead_source,

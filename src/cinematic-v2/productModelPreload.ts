@@ -1,23 +1,23 @@
 const modelPreloadCache = new Map<string, Promise<void>>();
 
 export const liveCaseStudyModelUrls = [
-  '/case-study/model/bobbin.glb',
-  '/case-study/model/paint-container-procedural-red-white.glb',
-  '/case-study/model/motor-cover-procedural-black.glb',
-  '/case-study/model/hand-wash-bottle-duo.glb',
-  '/case-study/model/lunchbox-tray-four-color-lineup.glb',
-  '/case-study/model/consile-pipe-procedural.glb',
-  '/case-study/model/soap-stand-procedural.glb',
-  '/case-study/model/oil-bottle-procedural.glb',
-  '/case-study/model/dairy-sweet-container-procedural.glb',
-  '/case-study/model/lunch-box.glb',
-  '/case-study/model/D500_Bowl.glb',
-  '/case-study/model/dairy-container-procedural.glb',
-  '/case-study/model/rectangle-container-d250.glb',
-  '/case-study/model/product-15-g1-clip.glb',
-  '/case-study/model/round-pipe-procedural.glb',
-  '/case-study/model/product-17-appliance-tray.glb',
-  '/case-study/model/product-18-impeller.glb',
+  '/case-study/model/01-bobbin.glb?v=2',
+  '/case-study/model/02-paint-bucket.glb',
+  '/case-study/model/03-motor-cover.glb',
+  '/case-study/model/04-hand-wash-bottle.glb',
+  '/case-study/model/05-hard-dish.glb',
+  '/case-study/model/06-concealed-pipe.glb?v=2',
+  '/case-study/model/07-soap-stand.glb?v=2',
+  '/case-study/model/08-food-oil-can.glb?v=2',
+  '/case-study/model/11-dairy-sweet-container.glb?v=2',
+  '/case-study/model/10-lunch-box.glb',
+  '/case-study/model/12-d500-bowl.glb',
+  '/case-study/model/09-dairy-products-container.glb',
+  '/case-study/model/13-rectangle-container.glb?v=2',
+  '/case-study/model/14-hook-20mm.glb?v=2',
+  '/case-study/model/15-round-pipe.glb?v=2',
+  '/case-study/model/16-fridge-washing-machine-tray.glb',
+  '/case-study/model/17-motor-fan-blade.glb',
 ];
 
 // NOTE: deliberately no <link rel="preload" as="fetch" crossorigin> hint here.
@@ -189,10 +189,37 @@ function enqueueActivation(viewer: HTMLElement, src: string) {
 export const MAX_MOBILE_ACTIVE_MODELS = 10;
 export const MAX_DESKTOP_ACTIVE_MODELS = 12;
 
+// Low-spec phones/laptops (<=4 GB RAM or <=4 cores) ran out of GPU memory with
+// 10-12 live scenes: the tab silently lost its WebGL context and every card went
+// blank. They get a smaller pool; devices with no WebGL at all get none, so the
+// cards keep their static placeholder instead of an empty box.
+let webglSupport: boolean | null = null;
+export function hasWebGL() {
+  if (webglSupport !== null) return webglSupport;
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = (canvas.getContext('webgl2') || canvas.getContext('webgl')) as WebGLRenderingContext | null;
+    webglSupport = Boolean(gl);
+    gl?.getExtension('WEBGL_lose_context')?.loseContext();
+  } catch {
+    webglSupport = false;
+  }
+  return webglSupport;
+}
+
+export function isLowEndDevice() {
+  if (typeof navigator === 'undefined') return false;
+  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
+  const cores = navigator.hardwareConcurrency;
+  return (typeof mem === 'number' && mem <= 4) || (typeof cores === 'number' && cores > 0 && cores <= 4);
+}
+
 export function maxActiveModels() {
-  return typeof window !== 'undefined' && window.innerWidth < 1024
-    ? MAX_MOBILE_ACTIVE_MODELS
-    : MAX_DESKTOP_ACTIVE_MODELS;
+  if (typeof window === 'undefined') return MAX_DESKTOP_ACTIVE_MODELS;
+  if (!hasWebGL()) return 0;
+  const small = window.innerWidth < 1024;
+  if (isLowEndDevice()) return small ? 4 : 6;
+  return small ? MAX_MOBILE_ACTIVE_MODELS : MAX_DESKTOP_ACTIVE_MODELS;
 }
 
 // NOTE: there was briefly an initialMobileModelPool() here that pre-seeded this

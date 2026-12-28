@@ -9,7 +9,7 @@
 // can read getBrandLogo() after init.
 // ─────────────────────────────────────────────────────────────────────────────
 export const BRAND_LOGO_SRC =
-  `${import.meta.env.BASE_URL}assets/whitedot-main-logo.png`.replace(/([^:]\/)\/+/g, "$1");
+  `${typeof document !== "undefined" && document.documentElement.dataset.book === "portal" ? "/" : import.meta.env.BASE_URL}assets/whitedot-main-logo.png`.replace(/([^:]\/)\/+/g, "$1");
 
 let currentLogo = BRAND_LOGO_SRC;
 const listeners = new Set<() => void>();
@@ -37,7 +37,7 @@ export function subscribeBrandLogo(fn: () => void): () => void {
 
 const API_BASE =
   import.meta.env.VITE_API_URL ||
-  (import.meta.env.DEV ? "http://localhost:4000" : "https://api.whitedotindia.in");
+  (import.meta.env.DEV ? "http://localhost:4000" : window.location.origin);
 
 let initStarted = false;
 

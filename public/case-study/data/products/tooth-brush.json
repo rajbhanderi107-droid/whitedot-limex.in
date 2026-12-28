@@ -5,7 +5,7 @@
   "name": "Tooth Brush Collection",
   "category": "Personal Care",
   "status": "live",
-  "modelFile": "model/product-20-toothbrush-collection.glb",
+  "modelFile": "model/19-toothbrush.glb",
   "htmlPage": "product.html?p=tooth-brush  (generic template, no dedicated file)",
   "composition": [
     {

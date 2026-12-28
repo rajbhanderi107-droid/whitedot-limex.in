@@ -5,7 +5,7 @@
   "name": "Non Woven Bag",
   "category": "Packaging Textile",
   "status": "live",
-  "modelFile": "model/product-34-nonwoven-bag.glb",
+  "modelFile": "model/31-non-woven-bag.glb",
   "htmlPage": "product.html?p=non-woven-bag  (generic template, no dedicated file)",
   "composition": [
     {

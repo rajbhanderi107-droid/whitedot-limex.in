@@ -65,7 +65,7 @@
       "verified": true
     }
   ],
-  "modelFile": "model/hand-wash-bottle-duo.glb",
+  "modelFile": "model/04-hand-wash-bottle.glb",
   "htmlPage": "hand-wash-bottle.html",
   "referenceGrade": "PE78-29L",
   "mixRatio": "40% LIMEX PE78-29L + 60% PP Homo-Polymer",

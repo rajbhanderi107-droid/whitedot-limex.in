@@ -5,7 +5,7 @@
   "name": "Woven Thread",
   "category": "Textile Material",
   "status": "live",
-  "modelFile": "model/product-30-woven-thread.glb",
+  "modelFile": "model/29-woven-thread.glb",
   "htmlPage": "product.html?p=woven-thread  (generic template, no dedicated file)",
   "composition": [
     {

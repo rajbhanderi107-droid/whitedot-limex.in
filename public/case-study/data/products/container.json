@@ -121,6 +121,6 @@
     "verified": true,
     "source": "gsh-pe78-02m"
   },
-  "modelFile": null,
+  "modelFile": "model/02-paint-bucket.glb",
   "htmlPage": "container.html"
 }

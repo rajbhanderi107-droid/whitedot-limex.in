@@ -11,11 +11,11 @@ import { Link } from "react-router-dom";
 import {
   Check, Star, MapPin, Phone, MessageCircle, Copy, Link2, StickyNote, Ban, Trash2, RotateCcw,
   Building2, CalendarClock, ExternalLink, Contact, Pencil, Factory, FlaskConical,
-  Handshake, BadgeCheck,
+  Handshake, BadgeCheck, LocateFixed,
 } from "lucide-react";
 import type { RbStop, RbMark, Outcome, MarkPatch } from "./types.js";
 import {
-  FITLABEL, OUTS, addrOf, preciseOf, phoneOf, conOf, noteOf, outOf, dueOf, mapOf, placeOf, waHref, telHref,
+  FITLABEL, OUTS, addrOf, preciseOf, phoneOf, conOf, noteOf, outOf, dueOf, mapOf, placeOf, waHref, canWhatsApp, telHref,
   isTicked, isStar, isDNC, isRemoved, isMerged, isDue, needsFollowUp, relDays, fmtDate, today, addDays,
   vcardFor, downloadText, slug, stopScore,
 } from "./logic.js";
@@ -23,6 +23,9 @@ import { patchMark, revertMark, deleteStop, restoreStop, updateStop, getRb } fro
 import { useUI, toast } from "./ctx.js";
 import { FitProfile, FitSummary, SamplePanel } from "./FitPanel.js";
 import { samplesOf, openSamplesOf, sampleStalled, gradeFit, hasProfile, stageOf, isCustomer, isLead, customerTotals, mt } from "./logic.js";
+import { SmartPanel } from "./SmartPanel.js";
+import { VoiceNote } from "./VoiceNote.js";
+import { isNewStop } from "./fresh.js";
 import { api } from "../lib/api.js";
 
 interface Props { s: RbStop; m?: RbMark; withLeg?: boolean; compact?: boolean }
@@ -97,7 +100,7 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
       <div className="rb-stop-body">
         <div className="rb-stop-head">
           {withLeg && <span className="rb-legtag">{s.legId}</span>}
-          <h4>{s.name}</h4><span className="rb-source-label">{SOURCE_LABEL[sourceFolderOf(s,m)]}</span>
+          <h4>{s.name}{isNewStop(s) && <span className="rb-new" title="Added in the last 7 days">New</span>}</h4><span className="rb-source-label">{SOURCE_LABEL[sourceFolderOf(s,m)]}</span>
           <span className={`rb-score rb-score-${score >= 70 ? "hot" : score >= 40 ? "warm" : "cold"}`} title="Worth-a-visit score (fit, phone, precise pin, outcome, follow-ups)">{score}</span>
           <button type="button" className="rb-star" onClick={toggleStar} aria-pressed={star} title={star ? "Starred for the run" : "Star for today's run"} data-testid="rb-star">
             <Star size={15} />
@@ -105,11 +108,20 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
         </div>
 
         <p className="rb-addr">{addr || "Address to confirm"}</p>
+        {!precise && !compact && !removed && (
+          <div className="rb-needaddr">
+            <span><b>No exact address yet.</b> Find it on Google Maps, then save it here to make it ready to visit.</span>
+            <a className="wd-ghost-btn" href={mapOf(s, m)} target="_blank" rel="noopener noreferrer"><MapPin size={13} /> Find on Maps</a>
+            <button type="button" className="wd-ghost-btn" onClick={() => ui.setEditing(s.id)}><Pencil size={13} /> Add address</button>
+          </div>
+        )}
 
         <div className="rb-pills">
           {!hasProfile(m) && <i className={`rb-pill rb-fit-${s.fit}`} title={s.why ?? ""}>{FITLABEL[s.fit]}</i>}
-          <i className={`rb-pill ${precise ? "rb-pill-ok" : "rb-pill-warn"}`}>{precise ? "precise" : "plot needed"}</i>
-          {tags.slice(0, compact ? 2 : 5).map((t) => <i key={t.t} className={`rb-pill${t.c === "big" ? " rb-pill-big" : t.c === "warn" ? " rb-pill-warn" : ""}`}>{t.t}</i>)}
+          {/* "plot needed" was on three of every four cards and told the rep
+              nothing to act on, so only a confirmed pin gets a label. */}
+          {precise && <i className="rb-pill rb-pill-ok">Ready to visit</i>}
+          {tags.filter((t) => !/plot (?:needed|not)|address needed/i.test(t.t)).slice(0, compact ? 2 : 5).map((t) => <i key={t.t} className={`rb-pill${t.c === "big" ? " rb-pill-big" : t.c === "warn" ? " rb-pill-warn" : ""}`}>{t.t}</i>)}
           {s.userAdded && <i className="rb-pill rb-pill-big">Yours{s.addedBy ? ` · ${s.addedBy.name.split(" ")[0]}` : ""}</i>}
           {m?.companyId && <Link className="rb-pill rb-pill-crm" to="/admin/companies" title="Promoted to the CRM"><Building2 size={11} /> In CRM</Link>}
           {isLead(m) && <Link className="rb-pill rb-pill-crm" to="/admin/lead-book" title="In the Lead Book"><Handshake size={11} /> Lead</Link>}
@@ -131,13 +143,14 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
           </p>
         )}
 
+        {!compact && !removed && <SmartPanel s={s} m={m} />}
         <PhotoStrip s={s} m={m} />
         <ProductPanel s={s} m={m} />
         <div className="rb-acts">
           <a href={mapOf(s, m)} target="_blank" rel="noopener noreferrer"><MapPin size={12} /> Map</a>
           <PhotosLink s={s} m={m} />
           {phone && <a href={telHref(phone)}><Phone size={12} /> {con.n ? `Call ${con.n.split(" ")[0]}` : (s.telLabel || "Call")}</a>}
-          {phone && <a href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={12} /> WhatsApp</a>}
+          {canWhatsApp(phone) && <a href={waHref(phone)} target="_blank" rel="noopener noreferrer"><MessageCircle size={12} /> WhatsApp</a>}
           <button type="button" onClick={() => ui.setEditing(editing ? null : s.id)}><StickyNote size={12} /> Record visit / follow-up</button>
           <button type="button" aria-expanded={more} onClick={()=>setMore(!more)}>{more ? "Fewer actions" : "More actions"}</button>
           {more && <>
@@ -180,7 +193,11 @@ export const StopCard = memo(function StopCard({ s, m, withLeg, compact }: Props
         {panel === "fit" && <FitProfile s={s} m={m} onClose={() => setPanel(null)} />}
         {panel === "sample" && <SamplePanel s={s} m={m} onClose={() => setPanel(null)} />}
 
-        {!compact && s.src && <p className="rb-src">{s.src}</p>}
+        {/* A map search is already the Map button; any other web source is a link, not a raw address. */}
+        {!compact && s.src && !/^https:\/\/www\.google\.com\/maps/.test(s.src) && (
+          <p className="rb-src">{/^https?:\/\/\S+$/.test(s.src)
+            ? <a href={s.src} target="_blank" rel="noopener noreferrer">Where this came from</a> : s.src}</p>
+        )}
       </div>
     </article>
   );
@@ -223,6 +240,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
   const [precise, setPrecise] = useState(m?.addrOverride ? !!m.addrPrecise : true);
   const [due, setDue] = useState(dueOf(m));
   const [taskBusy, setTaskBusy] = useState(false);
+  const [locating, setLocating] = useState(false);
   useEffect(() => { const el = document.getElementById(`rb-note-${s.id}`); el?.focus(); }, [s.id]);
 
   const save = (e?: FormEvent) => {
@@ -236,6 +254,18 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
     if ((due || "") !== dueOf(m)) patch.dueOn = due || null;
     if (Object.keys(patch).length) applyWithUndo(s.id, patch, "Saved");
     onClose();
+  };
+  /** Standing at the gate: keep the written address and add the exact spot. */
+  const useHere = () => {
+    if (!navigator.geolocation) { toast("This device cannot share its location", undefined, "err"); return; }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition((p) => {
+      setLocating(false);
+      if (p.coords.accuracy > 200) { toast("The location is not exact enough yet. Step outside and try again", undefined, "err"); return; }
+      const base = (addr || s.addr || "").replace(/ · gate -?\d.*$/, "");
+      setAddr(`${base} · gate ${p.coords.latitude.toFixed(6)},${p.coords.longitude.toFixed(6)}`.replace(/^ · /, "")); setPrecise(true);
+      toast("Location added. Press Save to keep it");
+    }, () => { setLocating(false); toast("Allow location for this site to use it", undefined, "err"); }, { enableHighAccuracy: true, timeout: 15_000 });
   };
   const createTask = async () => {
     const me = getRb().me;
@@ -260,6 +290,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
       <label className="rb-full">Note
         <textarea id={`rb-note-${s.id}`} rows={3} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Who you met, what they run, what they said…" maxLength={4000} />
       </label>
+      <VoiceNote onText={(t) => setNote((n) => `${n}${n && !/\s$/.test(n) ? " " : ""}${t}`.slice(0, 4000))} />
       <div className="rb-row">
         <label>Contact person<input value={person} onChange={(e) => setPerson(e.target.value)} maxLength={200} /></label>
         <label>Phone<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" maxLength={30} placeholder={s.tel || "Number"} /></label>
@@ -267,6 +298,7 @@ function NoteEditor({ s, m, onClose }: { s: RbStop; m?: RbMark; onClose: () => v
       <label className="rb-full">Corrected address <small>(leave empty to keep the register address)</small>
         <input value={addr} onChange={(e) => setAddr(e.target.value)} maxLength={1000} placeholder={s.addr ?? ""} />
       </label>
+      <button type="button" className="wd-ghost-btn rb-here" onClick={useHere} disabled={locating}><LocateFixed size={13} /> {locating ? "Finding you…" : "I am at the gate: use my location"}</button>
       {addr && (
         <label className="rb-check"><input type="checkbox" checked={precise} onChange={(e) => setPrecise(e.target.checked)} /> This pin is precise (gate-level)</label>
       )}

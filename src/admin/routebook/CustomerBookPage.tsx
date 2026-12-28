@@ -2,7 +2,7 @@ import { PhotosLink } from "./photos.js";
 import { areaOf, areaOptions } from "./areas.js";
 import { CompanyFilters } from "./CompanyFilters.js";
 import { ProductPanel } from "./ProductPanel.js";
-import { matchesProduct, type ProductFilter } from "./products.js";
+import { matchesProduct, type ProductFilter, productFitsRegion } from "./products.js";
 import { inRegion, useRegion } from "./region.js";
 import { useSourceFolder } from "./SourceFolders.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
@@ -12,11 +12,11 @@ import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
  * whose `stage` is CUSTOMER. Orders are held in metric tonnes, and the whole
  * book exports to Excel and Word the way the weekly forms do. */
 
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useDeferredValue } from "react";
 import { Link } from "react-router-dom";
 import {
   BadgeCheck, FileSpreadsheet, FileText, Phone, MapPin, Plus, Trash2, Search, X,
-  Handshake, PackageCheck, Truck, Undo2,
+  PackageCheck, Truck, Undo2,
 } from "lucide-react";
 import type { RbOrder } from "./types.js";
 import { ORDER_STATUSES, ORDER_STATUS_LABEL } from "./types.js";
@@ -27,26 +27,31 @@ import {
 import { editOrder, patchMark, removeOrder, useRb } from "./store.js";
 import { toast } from "./ctx.js";
 import { BookSplit, type RowSummary } from "./BookSplit.js";
-import { BookShell, MoreMenu, Empty, Field, OpenAsApp, useBook } from "./BookBits.js";
+import { BookShell, MoreMenu, Empty, Field, useBook } from "./BookBits.js";
 import { exportCustomerBookDocx, exportCustomerBookXlsx, exportCustomerStatement } from "./exports.js";
 import { OrderDialog } from "./OrderDialog.js";
+import { useDayState } from "../lib/dayState.js";
 
 const monthOf = (d: string) => d.slice(0, 7);
 
 export function CustomerBookPage() {
   const st = useBook();
-  const [area, setArea] = useState("");
-  const [product, setProduct] = useState<ProductFilter>("all");
+  const [area, setArea] = useDayState("cb:area", "");
+  const [product, setProduct] = useDayState<ProductFilter>("cb:product", "all");
   const { folder, setFolder } = useSourceFolder();
   const rb = useRb();
-  const [focus, setFocus] = useState("all");
-  const [q, setQ] = useState("");
+  const [focus, setFocus] = useDayState("cb:focus", "all");
+  const [q, setQ] = useDayState("cb:q", "");
+  const dq = useDeferredValue(q);
   const [ordering, setOrdering] = useState<Row | null>(null);
 
   const [region] = useRegion();
   const allSourceRows: Row[] = useMemo(() => st.stops.filter((s) => inRegion(region)(s, st.marks[s.id])).map((s) => ({ s, m: st.marks[s.id] })), [st.stops, st.marks, region]);
   // The product list differs by region, so a region change clears the product filter.
-  useEffect(() => { setProduct("all"); }, [region]);
+  // The product list differs by region: a product kept for the day that does
+  // not belong to the region now showing (switched here or in another book)
+  // is cleared rather than silently filtering everything out.
+  useEffect(() => { if (!productFitsRegion(product, region)) setProduct("all"); }, [region, product]); // eslint-disable-line react-hooks/exhaustive-deps
   const rows = useMemo(() => allSourceRows.filter(r => folder === "ALL" || sourceFolderOf(r.s, r.m) === folder), [allSourceRows, folder]);
   const customers = useMemo(
     () => rows.filter((r) => isCustomer(r.m) && !r.m?.removed)
@@ -54,12 +59,12 @@ export function CustomerBookPage() {
     [rows],
   );
   const shown = useMemo(() => {
-    const needle = q.trim().toLowerCase();
+    const needle = dq.trim().toLowerCase();
     return customers.filter(({ s, m }) => (!area || areaOf({s,m}) === area) && matchesProduct(s,m,product) &&
       `${s.name} ${s.makes ?? ""} ${addrOf(s, m)} ${conOf(m).n ?? ""} ${phoneOf(s, m) ?? ""} ${m?.gstNumber ?? ""} ${ordersOf(m).map((o) => `${o.orderNo} ${o.grade}`).join(" ")}`
         .toLowerCase().includes(needle)
       && (focus === "all" || (focus === "reorder" ? dueReorder(m) : liveOrders(m).some((o) => o.status === focus))));
-  }, [customers, q, focus, product, area]);
+  }, [customers, dq, focus, product, area]);
 
   const allOrders = customers.flatMap((r) => liveOrders(r.m));
   const totalMt = customers.reduce((a, r) => a + customerTotals(r.m).mt, 0);
@@ -121,8 +126,6 @@ export function CustomerBookPage() {
         : "Companies arrive here from the Lead Book the moment you record an order."}
       actions={
         <MoreMenu>
-          <Link className="wd-ghost-btn" to="/admin/lead-book"><Handshake size={13} /> Leads</Link>
-          <OpenAsApp dir="customers" label="Customer Book" />
           <button type="button" className="wd-ghost-btn" disabled={!customers.length}
             onClick={() => exportCustomerBookXlsx(customers, st.index.legById, st.settings)} data-testid="cb-xlsx">
             <FileSpreadsheet size={13} /> Excel

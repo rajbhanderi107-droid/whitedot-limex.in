@@ -5,14 +5,14 @@
   "name": "Bottle Cap",
   "category": "Bottle Closure",
   "status": "live",
-  "modelFile": "model/case-36-bottle-cap.glb",
+  "modelFile": "model/36-bottle-cap.glb",
   "photos": [
     {
       "src": "img/bottle-cap-reference.png",
       "alt": "Supplied bottle cap photograph showing the recessed interior and fine outer grip ribs"
     }
   ],
-  "tagline": "An ivory ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
+  "tagline": "A white ribbed bottle cap, injection moulded with HDPE and LIMEX PE 26-F51.",
   "description": "An ivory bottle cap produced by injection moulding with HDPE M5018L and LIMEX PE 26-F51. The cap features a recessed interior, rounded rim and fine external grip ribs. Recorded product weights are 48.4 g for the original part and 56.0 g for the trial part.",
   "referenceGrade": "PE 26-F51",
   "mixRatio": "Trial formulation under review",

@@ -5,7 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
-    "build": "npm run guard:admin-google && tsc -b && vite build",
+    "build": "npm run guard:admin-google && tsc -b && vite build && node scripts/build-seo.mjs",
+    "og:render": "node scripts/render-case-study-og.mjs",
+    "social:render": "node scripts/render-social-posts.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "backend:dev": "npm --prefix server run dev",
     "backend:build": "npm --prefix server run build",
@@ -25,7 +27,8 @@
     "test:backend": "npm --prefix server run test",
     "test:frontend": "npx playwright test tests/admin.spec.ts tests/smoothness.spec.ts --project=chromium --workers=1",
     "test:all": "npm run test:backend && npm run test:frontend",
-    "launch:check": "npm run security:audit && npm run build && npm run backend:build"
+    "launch:check": "npm run security:audit && npm run build && npm run backend:build",
+    "social:reels": "node scripts/render-social-reels.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^5.1.1",

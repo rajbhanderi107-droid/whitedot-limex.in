@@ -65,7 +65,7 @@
       "verified": true
     }
   ],
-  "modelFile": null,
+  "modelFile": "model/05-hard-dish.glb",
   "htmlPage": "product.html?p=hard-dish  (generic template, no dedicated file)",
   "referenceGrade": "PE26 F-51",
   "mixRatio": "50% LIMEX PE26 F-51 + 50% PP Homo-Polymer",
