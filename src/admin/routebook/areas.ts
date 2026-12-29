@@ -55,7 +55,7 @@ const AREAS: [string, RegExp, AreaGroup][] = [
   [AHD_OTHER, /ahmedabad/i, 'Ahmedabad'],
   ['Mehsana / Kadi / North Gujarat', /mehsana|mahesana|\bkadi\b|unjha|visnagar|vijapur|becharaji|patan\b|palanpur|himm?atnagar|modasa|dediyasan/i, 'Rest of Gujarat'],
   ['Vadodara / Halol', /vadodara|baroda|halol|savli|manjusar|waghodia|dabhoi|padra|makarpura|nandesari|ranoli|ramangamdi|\bpor\b|panchmahal|gorwa/i, 'Rest of Gujarat'],
-  ['Anand / Kheda', /anand|kheda|nadiad|khambhat|udyog.?nagar/i, 'Rest of Gujarat'],
+  ['Anand / Kheda', /\banand\b|kheda|nadiad|khambhat|udyog.?nagar/i, 'Rest of Gujarat'],
   ['Rajkot / Morbi', /rajkot|morbi|metoda|lodhika|shapar|gondal|tankara|paddhari|kotda sangani|wankaner|\baji\b|bhaktinagar|vavdi|dhoraji|jetpur/i, 'Rest of Gujarat'],
   ['Jamnagar / Junagadh / Surendranagar', /jamnagar|junagadh|porbandar|surendranagar|wadhwan|amreli|bhuj|kutch|kachchh|gandhidham|anjar/i, 'Rest of Gujarat'],
   ['Bhavnagar', /bhavnagar|chitra|sihor/i, 'Rest of Gujarat'],
