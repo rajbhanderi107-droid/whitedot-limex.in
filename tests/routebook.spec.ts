@@ -1104,6 +1104,9 @@ test("blow-moulded drums count with bottles, and Himatnagar is in North Gujarat"
   expect(categoriesOf(stop("Steel drums and barrels."))).not.toContain("bottles");
   expect(categoriesOf(stop("Blow moulding dies. Steel drums."))).not.toContain("bottles");
   expect(areaOf({ s: stop("", "Plot 87, Savgadh Dhandha, Himatnagar 383001") } as Row)).toBe("Mehsana / Kadi / North Gujarat");
+  // "Sahjanand" is a street in Rajkot, not the town of Anand.
+  expect(areaOf({ s: stop("", "Sahjanand Casting Street, Vavdi Road, Rajkot 360004") } as Row)).toBe("Rajkot / Morbi");
+  expect(areaOf({ s: stop("", "Plot 12, GIDC, Vitthal Udyognagar, Anand 388121") } as Row)).toBe("Anand / Kheda");
 });
 
 test("a list without a header keeps its first company, even one named Company", () => {
