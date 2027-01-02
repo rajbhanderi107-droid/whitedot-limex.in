@@ -15,6 +15,7 @@ let seenStops: RbStop[] | null = null;
  *  into the store, so this module stays usable outside the browser). */
 export function noteStops(stops: RbStop[]): void { current = stops; }
 let cutoff = Infinity;
+let oldestSeen = Infinity;
 
 function cutoffFor(stops: RbStop[]): number {
   if (stops === seenStops) return cutoff;
@@ -24,6 +25,7 @@ function cutoffFor(stops: RbStop[]): number {
     if (t < oldest) oldest = t;
   }
   seenStops = stops;
+  oldestSeen = oldest;
   cutoff = Number.isFinite(oldest) ? Math.max(oldest + DAY, Date.now() - NEW_DAYS * DAY) : Infinity;
   return cutoff;
 }
@@ -33,6 +35,24 @@ export function isNewStop(s: RbStop, stops: RbStop[] = current): boolean {
   const t = Date.parse(s.createdAt);
   return Number.isFinite(t) && t > cutoffFor(stops);
 }
+
+/** How far back the "Newly added" buttons go. */
+export const ADDED_DAYS = 30;
+
+/** The day a company was added, as YYYY-MM-DD on this device's clock, when that
+ *  was in the last month. Null for older companies and for the first bulk load,
+ *  by the same rule as isNewStop. */
+export function addedDayOf(s: RbStop, stops: RbStop[] = current): string | null {
+  const t = s.createdAt ? Date.parse(s.createdAt) : NaN;
+  if (!Number.isFinite(t)) return null;
+  cutoffFor(stops);
+  if (t <= Math.max(oldestSeen + DAY, Date.now() - ADDED_DAYS * DAY)) return null;
+  const d = new Date(t);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/** Filter keys: "new" is the last 7 days, "new:2027-01-02" is one day's batch. */
+export const isNewKey = (k: string): boolean => k === "new" || k.startsWith("new:");
 
 /** Stable: new companies first, everything else keeps its order. */
 export function newFirst<T extends { s: RbStop }>(rows: T[]): T[] {

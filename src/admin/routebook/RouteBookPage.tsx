@@ -19,13 +19,14 @@ import {
 import type { RbView, ViewFilters } from "./types.js";
 import {
   type Filters, type Row, type SortMode, emptyFilters, filtersActive, matchStop,
-  toViewFilters, fromViewFilters, buildCSV, downloadText, today, isTicked, preciseOf,
+  toViewFilters, fromViewFilters, buildCSV, downloadText, today, isTicked, preciseOf, fmtDate,
 } from "./logic.js";
 import { useRb, load, setPrefs, saveView, reseed, getRb, startLiveSync } from "./store.js";
 import { backupBook, exportContactsVcf, exportWholeBookCSV, getHome, restoreFromFile } from "./bookData.js";
 import { UICtx, type UIApi, toast } from "./ctx.js";
 import { MoreMenu } from "./BookBits.js";
 import { RouteView } from "./RouteView.js";
+import { addedDayOf, isNewKey, isNewStop } from "./fresh.js";
 import { StopsView } from "./StopsView.js";
 import { DaysView } from "./DaysView.js";
 import { PipelineView } from "./PipelineView.js";
@@ -95,6 +96,14 @@ export function RouteBookPage() {
   const readyCount = useMemo(() => sellable.filter((r) => preciseOf(r.s, r.m)).length, [sellable]);
   const readiness = filters.extra.has("precise") ? "precise" : filters.extra.has("plot") ? "plot" : "";
   const setReadiness = (k: string) => { setFocusId(null); setFilters((f) => ({ ...f, extra: new Set([...[...f.extra].filter((x) => x.includes(":")), ...(k ? [k] : [])]) })); };
+  // Companies added in the last month, by the day they came in, newest first,
+  // so one batch can be picked out and read area by area.
+  const newCount = useMemo(() => sellable.filter((r) => isNewStop(r.s)).length, [sellable]);
+  const newDays = useMemo(() => {
+    const n = new Map<string, number>();
+    for (const r of sellable) { const d = addedDayOf(r.s); if (d) n.set(d, (n.get(d) ?? 0) + 1); }
+    return [...n].sort((a, b) => b[0].localeCompare(a[0]));
+  }, [sellable]);
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
   const companyCount = sellable.length;
@@ -160,7 +169,7 @@ export function RouteBookPage() {
   const applyView = (v: RbView) => {
     const saved = fromViewFilters(v.filters);
     const allowed = ["due", "new", "done", "none", "pin", "removed", "dnc", "merged", "transparent", "offtarget"];
-    const status = [...saved.state, ...saved.status].find(k => allowed.includes(k));
+    const status = [...saved.state, ...saved.status].find(k => allowed.includes(k) || isNewKey(k));
     setFilters({ ...emptyFilters(), parked: true, q: saved.q, fam: areaOptions(allSourceRows).some(a => a.id === saved.fam) ? saved.fam : null,
       extra: new Set([...saved.extra].filter((k) => k === "precise" || k === "plot" || k.includes(":"))),
       state: new Set(status && !["done", "none", "pin"].includes(status) ? [status] : []),
@@ -246,7 +255,7 @@ export function RouteBookPage() {
           folder={folder} onFolder={setFolder} onReset={clear} active={active} shown={visible.length} total={statusValue === "offtarget" || statusValue === "transparent" ? undefined : companyCount}
           areas={areaOptions(allSourceRows)} area={filters.fam ?? ""} onArea={fam => setFilters(f => ({...f,fam:fam || null}))}
           status={statusValue} onStatus={setStatus}
-          statuses={[["all","Any visit status"],["new","Newly added (last 7 days)"],["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
+          statuses={[["all","Any visit status"],["new","Newly added (last 7 days)"],...newDays.map(([d]) => [`new:${d}`, `Added on ${fmtDate(d)}`] as const),["due","Follow-up due"],["none","Not visited"],["done","Visited"],["pin","Starred"],["dnc","Not interested"],["removed","Removed records"],["merged","Merged records"],["offtarget","Not a LIMEX target (hidden)"],["transparent","Transparent-only makers"]]} />
 
         {(view === "all" || view === "route") && <>
           <div className="rb-ready" role="group" aria-label="Can you visit it?" data-testid="rb-ready">
@@ -254,6 +263,13 @@ export function RouteBookPage() {
               <button key={k || "all"} type="button" aria-pressed={readiness === k} onClick={() => setReadiness(k)}>{label} <b>{n.toLocaleString("en-IN")}</b></button>
             ))}
           </div>
+          {newDays.length > 0 && <div className="rb-newbar" role="group" aria-label="Newly added companies" data-testid="rb-newbar">
+            <span>Newly added</span>
+            {([...(newCount ? [["new", "Last 7 days", newCount]] : []), ...newDays.map(([d, n]) => [`new:${d}`, fmtDate(d), n])] as [string, string, number][]).map(([k, label, n]) => {
+              const on = statusValue === k;
+              return <button key={k} type="button" className={`rb-pchip${on ? " is-on" : ""}`} aria-pressed={on} onClick={() => { setFocusId(null); setStatus(on ? "all" : k); }}>{label} <b>{n.toLocaleString("en-IN")}</b></button>;
+            })}
+          </div>}
           <div className="rb-pchips" role="group" aria-label="Find makers by product" data-testid="rb-pchips">
             {productChoices.map(([id, label]) => {
               const on = chosenProducts.includes(id);
