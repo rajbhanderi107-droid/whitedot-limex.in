@@ -951,6 +951,46 @@
         }
       ]
     },
+    "ibmBottle": {
+      "id": "ibmBottle",
+      "index": "47",
+      "slug": "ibm-bottle",
+      "name": "IBM Bottle",
+      "category": "General Packaging",
+      "status": "live",
+      "modelFile": "model/47-ibm-bottle.glb",
+      "photos": [],
+      "showPhotoGallery": false,
+      "lastUpdated": "2027-01-02",
+      "dataKind": "photo-reference",
+      "designTag": "Packaging Design",
+      "tdsAvailable": false,
+      "tagline": "A white injection blow moulded (IBM) bottle with a ribbed screw cap.",
+      "description": "A photo-based 3D study of a white injection blow moulded (IBM) bottle with rounded shoulders, a neck ring, a recessed base and a fine-ribbed screw cap.",
+      "referenceGrade": "",
+      "mixRatio": "",
+      "moulding": "Injection Blow Moulding",
+      "application": "Bottle and Cap",
+      "composition": [],
+      "specs": [],
+      "highlights": [
+        {
+          "num": "IBM",
+          "unit": "",
+          "label": "Process"
+        },
+        {
+          "num": "White",
+          "unit": "",
+          "label": "Finish"
+        },
+        {
+          "num": "Ribbed",
+          "unit": "",
+          "label": "Screw Cap"
+        }
+      ]
+    },
     "bobbin": {
       "id": "bobbin",
       "index": "01",

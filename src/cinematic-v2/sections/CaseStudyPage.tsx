@@ -85,11 +85,13 @@ const imlCupHref = `${basePath}/case-study/product.html?p=iml-cup`;
 const imlCupModel = `${basePath}/case-study/model/45-iml-cup.glb`;
 const imlContainerHref = `${basePath}/case-study/product.html?p=iml-thin-wall-container`;
 const imlContainerModel = `${basePath}/case-study/model/46-iml-container.glb`;
-type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10' | 'imlCup' | 'imlContainer';
+const ibmBottleHref = `${basePath}/case-study/product.html?p=ibm-bottle`;
+const ibmBottleModel = `${basePath}/case-study/model/47-ibm-bottle.glb`;
+type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10' | 'imlCup' | 'imlContainer' | 'ibmBottle';
 
 const productStats: Record<ProductKey, { value: ReactNode; label: string; green?: boolean }[]> = {
   overview: [
-    { value: '46', label: 'Active Studies' },
+    { value: '47', label: 'Active Studies' },
     { value: '3D', label: 'Interactive' },
     { value: <>100<small>%</small></>, label: 'LIMEX + Color' },
     { value: <>~38<small>%</small></>, label: 'CO2e Cut (LCA)', green: true },
@@ -315,6 +317,12 @@ const productStats: Record<ProductKey, { value: ReactNode; label: string; green?
     { value: '550 ml', label: 'Marked Capacity' },
     { value: 'Collar', label: 'Pull Tab Rim' },
     { value: '30%', label: 'LIMEX' },
+  ],
+  ibmBottle: [
+    { value: '47', label: 'IBM Bottle' },
+    { value: 'IBM', label: 'Process' },
+    { value: 'White', label: 'Finish' },
+    { value: 'Ribbed', label: 'Screw Cap' },
   ],
   filterHousingBlue: [
     { value: '42', label: 'Water Filter Housing Blue' },
@@ -1564,6 +1572,20 @@ export default function CaseStudyPage() {
           )}
         </div>
         <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">IML Thin Wall Container</div><div className="csp-ptag">Food Packaging</div><div className="csp-ptag">In-mould label · Rim collar · Pull tab</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 47 IBM Bottle */}
+      <a className="csp-pcard featured live" href={ibmBottleHref} data-product="ibmBottle">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">47</span>
+          {(activeModels.has('ibmBottle')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={ibmBottleModel} alt="White IBM bottle with fine-ribbed screw cap 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 78deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">IBM Bottle</div><div className="csp-ptag">General Packaging</div><div className="csp-ptag">Injection blow moulded · Ribbed screw cap</div></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
     </>
