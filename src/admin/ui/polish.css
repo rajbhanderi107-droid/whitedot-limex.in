@@ -493,6 +493,11 @@
 .rb-ready button[aria-pressed="true"] { background: var(--wd-action); color: var(--wd-action-ink); }
 
 /* Products: one line that slides sideways */
+/* Newly added: pick a batch by the day it came in, then read the areas. */
+.rb-newbar { display: flex; align-items: center; gap: .4rem; overflow-x: auto; scrollbar-width: none; padding: 2px 28px .6rem 2px; }
+.rb-newbar::-webkit-scrollbar { display: none; }
+.rb-newbar > span { flex: none; margin-right: .15rem; font-size: .8rem; font-weight: 600; color: var(--wd-slate); }
+.rb-leg-name .rb-leg-new { margin-left: 8px; padding: 2px 9px; font-size: 12px; white-space: nowrap; background: var(--wd-action); border-color: var(--wd-action); color: var(--wd-action-ink); }
 :root .rb-page .rb-pchips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding: 2px 28px .7rem 2px;
   -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); }
 :root .rb-page .rb-pchips::-webkit-scrollbar { display: none; }

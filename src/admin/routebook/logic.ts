@@ -1,6 +1,6 @@
 import { areaKm, areaOf, areaRank, type Place } from "./areas.js";
 import { sourceFolderOf, SOURCE_LABEL } from "./sources.js";
-import { newFirst, isNewStop } from "./fresh.js";
+import { newFirst, isNewStop, addedDayOf } from "./fresh.js";
 import { isTransparentOnly, isLimexTarget } from "./products.js";
 /* LIMEX Route Book — pure helpers. No React, no network: everything here
  * takes a stop plus its (optional) mark and answers a question about it, so
@@ -262,6 +262,7 @@ export function plasticsOf(s: RbStop, m?: RbMark): string[] {
  *  filter and the counts on the chips, so a chip can never advertise a number
  *  the filter then disagrees with. */
 export function stateHit(k: string, s: RbStop, m?: RbMark): boolean {
+  if (k.startsWith("new:")) return addedDayOf(s) === k.slice(4);
   switch (k) {
     case "precise": return preciseOf(s, m);
     case "plot": return !preciseOf(s, m);

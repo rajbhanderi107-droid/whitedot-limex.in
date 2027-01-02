@@ -113,6 +113,38 @@ test.describe("LIMEX Route Book", () => {
     await page.addInitScript(() => { localStorage.setItem("wd_admin_token", "mock-jwt"); localStorage.removeItem("wd_rb_cache_v2"); localStorage.removeItem("wd_rb_outbox_v2"); });
   });
 
+  test("By area says how many companies are new, and a batch can be picked by its day", async ({ page }) => {
+    const saved = bootstrap.stops, day = 86_400_000;
+    const at = (d: number) => new Date(Date.now() - d * day).toISOString();
+    bootstrap.stops = [
+      ...saved.map((x) => ({ ...x, createdAt: at(200) })),
+      stop("NW-one", "N1", "Fresh One", "good", { addr: "Plot 4, GIDC Odhav, Ahmedabad 382415", createdAt: at(1) }),
+      stop("NW-two", "N1", "Fresh Two", "good", { addr: "Plot 5, GIDC Odhav, Ahmedabad 382415", createdAt: at(1) }),
+      stop("NW-old", "N1", "Batch Three", "good", { addr: "Plot 6, GIDC Naroda, Ahmedabad 382330", createdAt: at(12) }),
+    ];
+    try {
+      await mockPortal(page);
+      await page.goto("/#/admin/route-book");
+      await showWholeBook(page);
+      await expect(page.locator('[data-area="Odhav"]').getByTestId("rb-area-new")).toHaveText("2 new");
+      // Twelve days old: no longer "new", but its day can still be picked.
+      await expect(page.locator('[data-area="Naroda"]').getByTestId("rb-area-new")).toHaveCount(0);
+      await expect(page.locator('[data-area="Vatva"]').getByTestId("rb-area-new")).toHaveCount(0);
+      const bar = page.getByTestId("rb-newbar");
+      await expect(bar.getByRole("button")).toHaveCount(3);
+      await bar.getByRole("button", { name: /Last 7 days/ }).click();
+      // Only areas with a new company are listed, folded so they read as a list.
+      await expect(page.getByTestId("rb-area")).toHaveCount(1);
+      await expect(page.getByTestId("rb-stop")).toHaveCount(0);
+      await page.locator('[data-area="Odhav"]').getByRole("button").first().click();
+      await expect(page.getByTestId("rb-stop")).toHaveCount(2);
+      await bar.getByRole("button").nth(2).click();
+      await expect(page.getByTestId("rb-area")).toHaveAttribute("data-area", "Naroda");
+      await bar.getByRole("button").nth(2).click();
+      await expect(page.getByTestId("rb-area")).toHaveCount(3);
+    } finally { bootstrap.stops = saved; }
+  });
+
   test("a company added this week shows a New badge and comes first", async ({ page }) => {
     const old = "2026-01-01T00:00:00.000Z";
     const saved = bootstrap.stops;

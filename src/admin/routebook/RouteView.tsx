@@ -14,7 +14,7 @@ import { useRb, patchMany } from "./store.js";
 import { useUI, toast } from "./ctx.js";
 import { StopCard } from "./StopCard.js";
 import { AREA_GROUPS, areaGroupOf, areaKm, areaOf, areaRank } from "./areas.js";
-import { newFirst } from "./fresh.js";
+import { newFirst, isNewKey, isNewStop } from "./fresh.js";
 
 const PAGE = 40;
 
@@ -37,6 +37,7 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
   const sellable = rows.filter((r) => !PARKED(r.s));
   const allTicked = sellable.length > 0 && sellable.every((r) => isTicked(r.m));
   const openNow = visible.filter((r) => !isTicked(r.m));
+  const fresh = visible.filter((r) => isNewStop(r.s)).length;
   const ready = visible.filter((r) => preciseOf(r.s, r.m)).length;
   // Only stops with an exact address can be driven to.
   const drivable = openNow.filter((r) => preciseOf(r.s, r.m));
@@ -66,7 +67,7 @@ const AreaSection = memo(function AreaSection({ area, rows, visible, open, onTog
         <button type="button" className="rb-leg-toggle" onClick={onToggle} aria-expanded={open}>
           <ChevronRight size={16} className="rb-chev" />
           <MapPin size={14} aria-hidden="true" />
-          <span className="rb-leg-name">{area}</span>
+          <span className="rb-leg-name">{area}{fresh > 0 && <span className="rb-new rb-leg-new" title="Added in the last 7 days" data-testid="rb-area-new">{fresh} new</span>}</span>
           {notes.length > 0 && !open && <i className="rb-pill"><StickyNote size={10} /> {notes.length === 1 ? "note" : `${notes.length} notes`}</i>}
           {areaKm(area) !== null && <span className="rb-leg-km" title="Straight-line distance from the Shela office">~{Math.round(areaKm(area)!)} km</span>}
           <span className="rb-leg-ready">{ready} ready</span>
@@ -121,6 +122,9 @@ const byArea = (list: Row[]) => {
 export function RouteView({ rows, visible, focusId, openAreas, toggleArea }: Props) {
   const ui = useUI();
   const active = filtersActive(ui.filters);
+  // Showing only new companies answers "which areas got them", so the areas
+  // stay folded and can be read as a list; any other filter opens short ones.
+  const newOnly = !ui.filters.q && [...ui.filters.state].some(isNewKey);
   const all = useMemo(() => byArea(rows), [rows]);
   const vis = useMemo(() => byArea(visible), [visible]);
   // Render a linked record without adding it to browse counts or bulk route actions.
@@ -147,7 +151,7 @@ export function RouteView({ rows, visible, focusId, openAreas, toggleArea }: Pro
             const v = vis.get(a) ?? [];
             return (
               <AreaSection key={a} area={a} rows={all.get(a) ?? []} visible={v} focusId={focusId} linked={a === linkedArea ? linked : undefined}
-                open={openAreas.has(a) || (active && v.length <= 40)} onToggle={() => toggleArea(a)} />
+                open={openAreas.has(a) || (active && !newOnly && v.length <= 40)} onToggle={() => toggleArea(a)} />
             );
           })}
         </div>
