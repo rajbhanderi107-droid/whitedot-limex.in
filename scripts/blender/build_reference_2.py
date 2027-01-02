@@ -2,7 +2,6 @@
 import sys
 from pathlib import Path
 import bmesh
-from mathutils.kdtree import KDTree
 sys.path.insert(0, str(Path(__file__).parent))
 from casekit import *
 
@@ -15,7 +14,7 @@ def load_asset(name):
 def save(name, animated=False):
     bpy.ops.export_scene.gltf(filepath=str(MODEL / (name + '.glb')), export_format='GLB',
                               export_apply=True, export_animations=animated,
-                              export_animation_mode='NLA_TRACKS')
+                              export_animation_mode='NLA_TRACKS', export_vertex_color='ACTIVE', export_all_vertex_colors=False)
 
 
 def plastic(name, colour, rough, tile=32):
@@ -44,52 +43,69 @@ def dish():
 
 
 def oil():
-    """Puts a ribbed ladder base, inside the body outline, under the published can. Safe to run again.
+    """Sinks the ladder of moulded pockets into the base of the published can. Safe to run again.
 
     Blender without a Draco library needs the file unpacked first: gltf-transform cp in.glb out.glb.
     """
     load_asset('08-food-oil-can')
+    for o in [o for o in bpy.data.objects if o.name.startswith(('Base rung', 'Base centre bar'))]:
+        bpy.data.objects.remove(o)
     body = max((o for o in bpy.data.objects if o.type == 'MESH'), key=lambda o: len(o.data.vertices))
     body.data.transform(body.matrix_world)
     body.matrix_world = Matrix.Identity(4)
-    # Find the old base parts on a welded copy, then drop them from the untouched mesh so its smoothing is kept.
+    white = body.data.materials[0]
+    for o in [o for o in bpy.data.objects if o.name.startswith('Base panel')]:
+        bpy.data.objects.remove(o)
+    # Open a clean window in the uneven floor, then close it with an even grid that carries the pockets.
+    window = [(-62, -20), (-56, -24.5), (28, -24.5), (38, -19), (38, 19), (28, 24.5), (-56, 24.5), (-62, 20)]
+    sides = []
+    for (ax, ay), (bx, by) in zip(window, window[1:] + window[:1]):
+        size = math.hypot(bx - ax, by - ay)
+        sides.append(((ay - by) / size, (bx - ax) / size, ax, ay))
+    inside = lambda x, y: np.minimum.reduce([(x - ax) * nx + (y - ay) * ny for nx, ny, ax, ay in sides])
     bm = bmesh.new()
     bm.from_mesh(body.data)
-    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-6)
-    todo, gone = set(bm.verts), []
-    while todo:
-        stack = [todo.pop()]
-        part = list(stack)
-        while stack:
-            for e in stack.pop().link_edges:
-                for v in e.verts:
-                    if v in todo:
-                        todo.remove(v)
-                        stack.append(v)
-                        part.append(v)
-        if min(v.co.z for v in part) < -.0003:
-            gone += [v.co.copy() for v in part]
-    floor = np.array([v.co for v in bm.verts if v.co.z < .0016]) * 1000
+    floor = lambda: [f for f in bm.faces if all(v.co.z < .0004 for v in f.verts)]
+    for nx, ny, ax, ay in sides:
+        faces = floor()
+        geom = list({v for f in faces for v in f.verts}) + list({e for f in faces for e in f.edges}) + faces
+        bmesh.ops.bisect_plane(bm, geom=geom, dist=1e-7, plane_co=(ax * MM, ay * MM, 0), plane_no=(nx, ny, 0))
+    drop = [f for f in floor() if inside(*(np.array(f.calc_center_median())[:2] * 1000)) > 0]
+    bmesh.ops.delete(bm, geom=drop, context='FACES')
+    bm.to_mesh(body.data)
     bm.free()
-    if gone:
-        tree = KDTree(len(gone))
-        for i, co in enumerate(gone):
-            tree.insert(co, i)
-        tree.balance()
-        bm = bmesh.new()
-        bm.from_mesh(body.data)
-        drop = [v for v in bm.verts if v.co.z < .003 and tree.find(v.co)[2] < 4e-6]
-        bmesh.ops.delete(bm, geom=drop, context='VERTS')
-        bm.to_mesh(body.data)
-        bm.free()
-    white = body.data.materials[0]
-    ribs = []
-    for x in np.linspace(-58, 22, 7):
-        half = np.abs(floor[np.abs(floor[:, 0] - x) < 5][:, 1]).max() - 6.5
-        ribs.append(sheet('Base rung', [rrect(5, 2 * half, 2.4, 64) + (x, 0)], -.7, .8, white, .5))
-    ribs.append(sheet('Base centre bar', [rrect(88, 8, 3, 96) + (-18, 0)], -.7, .8, white, .5))
-    for o in ribs:
-        project_uvs(o)
+    me = body.data
+    normals = [tuple(c.vector) for c in me.corner_normals]
+    for p in me.polygons:
+        if all(me.vertices[i].co.z < .0004 for i in p.vertices):
+            for i in p.loop_indices:
+                normals[i] = (0, 0, -1)
+    me.normals_split_custom_set(normals)
+
+    x0, x1, count, rung, bar, depth, slope = -60, 36, 6, 4.6, 5, 2.4, 1.6
+    step = (x1 - x0 + rung) / count
+    xs, ys = np.arange(-63, 39.01, .5), np.arange(-25.5, 25.51, .5)
+    X, Y = np.meshgrid(xs, ys, indexing='ij')
+    a = (X - x0) % step
+    d = np.minimum.reduce([a, step - rung - a, np.abs(Y) - bar, inside(X, Y) - 1.5, X - x0, x1 - X])
+    s = np.clip(d / slope, 0, 1)
+    Z = depth * s * s * (3 - 2 * s) - .03
+    n = len(ys)
+    at = lambda i, j: i * n + j
+    fs = [(at(i, j), at(i, j + 1), at(i + 1, j + 1), at(i + 1, j)) for i in range(len(xs) - 1) for j in range(n - 1)
+          if inside(xs[i] + .25, ys[j] + .25) > -1]
+    panel = mesh('Base panel', [tuple(v) for v in np.column_stack([X.ravel(), Y.ravel(), Z.ravel()])], fs, white, 80)
+    if panel.data.polygons[0].normal.z > 0:
+        panel.data.flip_normals()
+    project_uvs(panel)
+    slopes = np.hypot(*np.gradient(Z, .5))
+    tone = (1 - .08 * Z.clip(0) / depth - .3 * np.clip(slopes / 2, 0, 1)).ravel()
+    layer = panel.data.color_attributes.new('Shade', 'BYTE_COLOR', 'POINT')
+    lookup = np.array([v.co for v in panel.data.vertices]) * 1000
+    i, j = np.rint((lookup[:, 0] + 63) / .5).astype(int), np.rint((lookup[:, 1] + 25.5) / .5).astype(int)
+    tone = tone[i * n + j]
+    layer.data.foreach_set('color', np.column_stack([tone, tone, tone, np.ones(len(tone))]).astype(np.float32).ravel())
+    panel.data.color_attributes.active_color = layer
     save('08-food-oil-can')
 
 

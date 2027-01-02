@@ -23,7 +23,7 @@ const consilePipeModel = `${basePath}/case-study/model/06-concealed-pipe.glb?v=2
 const soapStandHref  = `${basePath}/case-study/product.html?p=soap-stand`;
 const soapStandModel = `${basePath}/case-study/model/07-soap-stand.glb?v=2`;
 const foodOilCanHref  = `${basePath}/case-study/product.html?p=food-oil-can`;
-const foodOilCanModel = `${basePath}/case-study/model/08-food-oil-can.glb?v=2`;
+const foodOilCanModel = `${basePath}/case-study/model/08-food-oil-can.glb?v=3`;
 const dairyContainerHref  = `${basePath}/case-study/product.html?p=dairy-products-container`;
 const dairyContainerModel = `${basePath}/case-study/model/09-dairy-products-container.glb`;
 const lunchBoxHref = `${basePath}/case-study/product.html?p=lunch-box`;
@@ -34,7 +34,7 @@ const dairyRoundContainerHref = `${basePath}/case-study/product.html?p=dairy-rou
 const dairyRoundContainerModel = `${basePath}/case-study/model/12-d500-bowl.glb`;
 const rectangleContainerHref = `${basePath}/case-study/product.html?p=rectangle-container`;
 const rectangleContainerModel = `${basePath}/case-study/model/13-rectangle-container.glb?v=2`;
-const roundPipeModel = `${basePath}/case-study/model/15-round-pipe.glb?v=2`;
+const roundPipeModel = `${basePath}/case-study/model/15-round-pipe.glb?v=3`;
 const hook20mmHref = `${basePath}/case-study/product.html?p=20mm-hook`;
 const hook20mmModel = `${basePath}/case-study/model/14-hook-20mm.glb?v=2`;
 const applianceTrayModel = `${basePath}/case-study/model/16-fridge-washing-machine-tray.glb`;
@@ -42,15 +42,15 @@ const motorFanBladeModel = `${basePath}/case-study/model/17-motor-fan-blade.glb`
 const cupContainerModel = `${basePath}/case-study/model/18-cup-container.glb`;
 const toothBrushModel = `${basePath}/case-study/model/19-toothbrush.glb`;
 const petrolPipeModel = `${basePath}/case-study/model/20-petrol-pipe.glb`;
-const proteinContainerModel = `${basePath}/case-study/model/21-protein-container.glb?v=2`;
-const rectangleBoxModel = `${basePath}/case-study/model/22-rectangle-box.glb?v=2`;
+const proteinContainerModel = `${basePath}/case-study/model/21-protein-container.glb?v=3`;
+const rectangleBoxModel = `${basePath}/case-study/model/22-rectangle-box.glb?v=3`;
 const smallRoundBottleModel = `${basePath}/case-study/model/23-small-round-bottle.glb?v=2`;
 const saltBottleModel = `${basePath}/case-study/model/24-salt-bottle.glb`;
 const lightWeightContainerModel = `${basePath}/case-study/model/25-light-weight-container.glb`;
 const foodTrayDishModel = `${basePath}/case-study/model/26-food-tray-dish.glb`;
 const lightWeightDishModel = `${basePath}/case-study/model/27-thermoforming-dish.glb`;
 const dermicoolPowderBottleHref = `${basePath}/case-study/product.html?p=dermicool-powder-bottle`;
-const dermicoolPowderBottleModel = `${basePath}/case-study/model/28-powder-bottle.glb?v=2`;
+const dermicoolPowderBottleModel = `${basePath}/case-study/model/28-powder-bottle.glb?v=3`;
 const wovenThreadHref = `${basePath}/case-study/product.html?p=woven-thread`;
 const wovenThreadModel = `${basePath}/case-study/model/29-woven-thread.glb`;
 const toiletSeatHref = `${basePath}/case-study/product.html?p=toilet-seat`;
@@ -1197,7 +1197,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">15</span>
           {(activeModels.has('roundPipe')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={roundPipeModel} alt="Round Pipe molded plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="80deg 76deg 92%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={roundPipeModel} alt="Round Pipe molded plastic 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="80deg 76deg 106%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
