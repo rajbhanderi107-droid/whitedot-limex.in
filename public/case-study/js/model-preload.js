@@ -6,7 +6,7 @@ const LIVE_CASE_STUDY_MODELS = [
   '../model/05-hard-dish.glb',
   '../model/06-concealed-pipe.glb?v=2',
   '../model/07-soap-stand.glb?v=2',
-  '../model/08-food-oil-can.glb?v=2',
+  '../model/08-food-oil-can.glb?v=3',
   '../model/09-dairy-products-container.glb',
 ].map((path) => new URL(path, import.meta.url).href);
 

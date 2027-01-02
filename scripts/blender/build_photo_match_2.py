@@ -123,7 +123,7 @@ def protein():
     lathe('Tub', [(0, 3), (46, 3), (47, .6), (48.4, 0), (51.6, 0), (53, .8), (53.4, 2.4), (53.4, 8.6), (52.8, 9.4), (52.3, 9.6), (52.3, 156), (51, 156), (51, 4), (0, 4)], mat, 256)
     o = lathe('Wrap label', [(52.6, 9.8), (52.6, 156)], lab, 256, 60)
     cylinder_uvs(o, 1, 9.8, 146.2)
-    lathe('Lid', [(53, 154.9), (55, 154.9), (55.5, 155.3), (55.6, 162.4), (55.2, 163.9), (54.3, 164.6), (53, 164.8), (50.6, 164.8), (49.9, 164.4), (49.5, 163), (49, 162.3), (48, 162), (2.4, 162), (1.8, 162.6), (1, 162.4), (0, 162.4)], mat, 256)
+    lathe('Lid', [(53, 154.9), (55, 154.9), (55.5, 155.3), (55.6, 162.4), (55.2, 163.9), (54.3, 164.6), (53, 164.8), (41.6, 164.8), (40.9, 164.4), (40.5, 163), (40, 162.3), (39, 162), (2.4, 162), (1.8, 162.6), (1, 162.4), (0, 162.4)], mat, 256)
     export('21-protein-container.glb', .6, True)
 
 
@@ -137,19 +137,32 @@ def rectangle():
     loft('Stacking skirt', [level(rrect(w, h, r), z) for w, h, r, z in skirt], mat, angle=45, thick=.8)
     collar = [(160.6, 106.6, 17, 55.6), (164.6, 110.6, 18, 55.6), (165, 111, 18, 55.2), (165, 111, 18, 54)]
     loft('Stepped collar', [level(rrect(w, h, r), z) for w, h, r, z in collar], mat, angle=45, thick=.8)
-    k = Marks(Matrix.Translation((0, 0, 2.2)), mat, .6)
-    y = -12
-    for x in (-30, -10, 10):
-        k.rrect(15, 11, 1.4, .5, (x, y), 0)
-    icon(k, 'food', -30, y, 7.6, .45)
-    k.text('FREEZER', -10, y - 2.6, 2.7, 'arialbd.ttf')
-    for i in range(3):
-        star = [((1.7 if q % 2 == 0 else .7) * math.cos(math.pi / 2 + q * math.pi / 5) - 14 + 4 * i, (1.7 if q % 2 == 0 else .7) * math.sin(math.pi / 2 + q * math.pi / 5) + y + 2) for q in range(10)]
-        k.stroke(star, .36, True)
-    icon(k, 'wash', 10, y, 8, .45)
-    icon(k, 'recycle', 29, y + 1.2, 10, .5)
-    k.text('PP', 29, y - 5.4, 3, 'arialbd.ttf')
-    k.ring(0, 4, 3.4, .4); k.ring(0, 4, 1, .5)
+    # The marks are moulded to be read from below, so they look mirrored from inside the tub.
+    k = Marks(Matrix.Translation((0, 0, 2.2)) @ Matrix.Diagonal((-1, 1, 1, 1)), mat, .6)
+    y = -16
+    k.text('RT-750', 0, 16.2, 4.6, 'timesbd.ttf')
+    k.text('Reusable', 0, 12, 3, 'arialbd.ttf')
+    k.ring(0, -1, 6.7, .35); k.ring(0, -1, 2.2, .45)
+    k.rrect(5.6, 6, .8, .4, (32.8, y), 0)
+    icon(k, 'food', 32.8, y, 4.4, .32)
+    k.rrect(10.8, 6, .8, .4, (16.6, y), 0)
+    k.rrect(6.6, 2.3, .4, .28, (15.4, y + 1.2), 0)
+    k.text('FREEZER', 16.6, y - 1.6, 1.9, 'arialbd.ttf')
+    for x in (13.4, 15.4, 17.4, 20.4):
+        rad = lambda q: .85 if q % 2 == 0 else .38
+        k.stroke([(x + rad(q) * math.cos(math.pi / 2 + q * math.pi / 5), y + 1.2 + rad(q) * math.sin(math.pi / 2 + q * math.pi / 5)) for q in range(10)], .24, True)
+    k.rrect(6.6, 9, .5, .4, (-.3, y), 0)
+    k.stroke([(-3.4, y + 2.7), (2.8, y + 2.7)], .3); k.stroke([(-3.4, y - 3.5), (2.8, y - 3.5)], .3)
+    k.stroke([(-1.6, y + 1.8), (-2, y + .3)], .28); k.stroke([(0, y + 1.8), (-.4, y + .3)], .28); k.stroke([(1.6, y + 1.8), (1.2, y + .3)], .28)
+    k.ring(-1.8, y - 1.6, 1.3, .3); k.rrect(2, 1.9, .5, .3, (1.3, y - 1.7), 0)
+    icon(k, 'recycle', -14.4, y + 1.1, 5, .32)
+    k.text('PP', -14.4, y - 2.3, 2.1, 'arialbd.ttf')
+    k.rrect(10, 6, .8, .4, (-30.1, y), 0)
+    k.stroke([(-34 + i * .98, y + (2 if i % 2 else .2)) for i in range(9)], .32)
+    k.text('MICRO', -30.1, y - 1.5, 2.1, 'arialbd.ttf')
+    for o in bpy.data.objects:
+        if o.get('relief'):
+            o.data.flip_normals()
     export('22-rectangle-box.glb', .75, True)
 
 

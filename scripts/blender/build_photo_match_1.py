@@ -139,7 +139,7 @@ def motor_cover():
 # 15 ─────────────────────────────────────────────────────────
 def round_pipe():
     reset()
-    outer = surface(material('Grey extruded wall', (100, 100, 106), .24), .24, stretch=6)
+    outer = surface(material('Grey extruded wall', (112, 112, 116), .24), .24, stretch=6)
     inner = surface(material('Grey ribbed bore', (143, 147, 146), .5), .5, n=512, tile=40, stretch=5)
     R, L, wall, pitch, n = 70, 109, 7, 13.6, 256
     th = np.linspace(0, TAU, n, endpoint=False)
@@ -151,8 +151,8 @@ def round_pipe():
         rr = r - (.05 * np.exp(-(d / .9) ** 2) if seam else 0)
         return np.column_stack([rr * np.cos(th), rr * np.sin(th), zz])
     loft('Spiral-wound wall', [ring(R - .5, 0, 0)] + [ring(R, z, 1) for z in np.linspace(.6, L - .6, 90)] + [ring(R - .5, L, 0)], outer, angle=60)
-    weld = surface(material('Pale spiral weld', (150, 150, 156), .3), .3, n=512)
-    thread('Weld hairline', 1.6, L - 2.6, R - .06, .13, pitch, .55, .24, weld, 1, 160)['relief'] = True
+    weld = surface(material('Pale spiral weld', (172, 172, 176), .3), .3, n=512)
+    thread('Weld hairline', 1.6, L - 2.6, R - .06, .24, pitch, .95, .5, weld, 1, 224)['relief'] = True
     def bore(z):
         zz = z + edge(th) * (z / L)
         ph = (zz / (pitch / 2) - 2 * th / TAU) % 1
@@ -268,9 +268,20 @@ def powder_bottle():
     neck = 19.6
     for l, r, h, y, t, b in ((262, 690, 21.8, 171, .134, .06), (300, 655, 21.3, 168, .12, .28), (330, 625, 20.8, 163, .09, .6), (350, 604, 20.2, 154, .05, .88), (360, 592, 20, 143, .015, 1), (362, 590, 20, 134, 0, 1)):
         rings.append(section(l, r, h, Z(y), t, 3 - .9 * b, b, neck + 2.6 * (1 - b) + (.9 if y == 154 else 0)))
-    for r, y in ((neck, 131), (20.1, 127), (21, 122), (21.6, 118.8), (21.8, 116.5), (21.4, 114), (19.7, 104), (19.6, 100), (19.6, 90), (19.3, 88), (18.4, 88), (18.1, 89.5), (18.1, 150)):
+    for r, y in ((neck, 133), (19.8, 130), (20.3, 125), (20.9, 120), (21.4, 115.5), (21.55, 113.5), (21.3, 111.5), (20.5, 104), (20.2, 98), (20.1, 90), (19.3, 88), (18.4, 88), (18.1, 89.5), (18.1, 150)):
         rings.append(np.column_stack([r * np.cos(th), r * np.sin(th), np.full(n, Z(y))]))
-    loft('Blow-moulded bottle', rings, mat, cap0=mat, angle=60)
+    o = loft('Blow-moulded bottle', rings, mat, cap0=mat, angle=60)
+    # Daylight passes through the thin collar, so its underside is never a dark ring.
+    for name, glow, low, high in (('Collar lit through the wall', .36, 121, 113), ('Collar fade', .17, 131, 121)):
+        lit = surface(material(name, (214, 208, 197), .33), .33, n=512)
+        bsdf = lit.node_tree.nodes['Principled BSDF']
+        bsdf.inputs['Emission Color'].default_value = bsdf.inputs['Base Color'].default_value if not bsdf.inputs['Base Color'].is_linked else (*srgb(214, 208, 197)[:3], 1)
+        bsdf.inputs['Emission Strength'].default_value = glow
+        o.data.materials.append(lit)
+        for p in o.data.polygons:
+            c = p.center / MM
+            if Z(low) < c.z < Z(high) and p.normal.z < -.1 and math.hypot(c.x, c.y) < 23:
+                p.material_index = len(o.data.materials) - 1
     lathe('Neck floor shade', [(18.3, Z(150)), (0, Z(150))], mat, 96)
     export('28-powder-bottle.glb', .45, True)
 
