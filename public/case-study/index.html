@@ -839,7 +839,7 @@
     filterHousingBB10: './model/44-bb10-filter-housing.glb',
     imlCup: './model/45-iml-cup.glb',
     imlContainer: './model/46-iml-container.glb',
-    ibmBottle: './model/47-ibm-bottle.glb',
+    ibmBottle: './model/47-ibm-bottle.glb?v=2',
     carryHandleCap: './model/39-carry-handle-cap.glb?v=2',
     thinWallContainer: './model/38-thin-wall-container.glb',
     ballValve: './model/37-ball-valve.glb',
@@ -1015,9 +1015,9 @@
             interaction-prompt="none"
             shadow-intensity="${['foodOilCan', 'smallRoundBottle'].includes(entry.id) ? '0.9' : '0'}"
             shadow-softness="${['foodOilCan', 'smallRoundBottle'].includes(entry.id) ? '0.8' : '1'}"
-            exposure="${['hardDish', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : '1.0'}"
+            exposure="${['hardDish', 'stripTape', 'darkTalpatri', 'circleContainer'].includes(entry.id) ? '1.15' : entry.id === 'ibmBottle' ? '0.88' : '1.0'}"
             tone-mapping="neutral"
-            environment-image="neutral"
+            environment-image="${entry.id === 'ibmBottle' ? './env/gloss-studio.hdr' : 'neutral'}"
             camera-orbit="${CAMERA_ORBIT[entry.id] || '30deg 75deg 105%'}">
             ${entry.id === 'soapStand' ? '<div class="mv-loader" slot="progress-bar"></div>' : ''}
           </model-viewer>

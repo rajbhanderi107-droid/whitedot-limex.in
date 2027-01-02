@@ -13,9 +13,15 @@ from build_photo_match_2 import turn_over
 RIBS = 104
 
 
+def glossy(m):
+    """Shiny moulded skin: double the usual reflection. A clear coat would do it too, but it draws dark specks along the rim."""
+    m.node_tree.nodes['Principled BSDF'].inputs['Specular IOR Level'].default_value = 1
+    return m
+
+
 def bottle():
     reset()
-    white = surface(material('White moulded bottle', (232, 233, 232), .2), .2)
+    white = glossy(surface(material('White moulded bottle', (224, 225, 224), .06), .06, grain=.0002, wave=.0015, vary=.01))
     warm = surface(material('Off-white moulded cap', (226, 224, 214), .36), .36)
     lathe('Bottle', [(0, 1.9), (14.6, 1.9), (15.6, 1.75), (16.6, 1.3)] + [(19.6, .2), (20.6, 0), (21.2, 0)]
           + arc(20.3, 3.2, 3.2, -74, 0, 10)[1:] + [(23.5, 4.3), (23.55, 5), (23.5, 40), (23.5, 61.5)]
