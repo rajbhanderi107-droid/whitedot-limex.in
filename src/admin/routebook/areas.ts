@@ -61,7 +61,7 @@ const AREAS: [string, RegExp, AreaGroup][] = [
   ['Bhavnagar', /bhavnagar|chitra|sihor/i, 'Rest of Gujarat'],
   ['Surat / South Gujarat', /surat|vapi|valsad|ankleshwar|panoli|bharuch|umbergaon|umargam|pardi|bhilad|sarigam|bardoli|kosamba|navsari|daman|silvassa/i, 'Rest of Gujarat'],
   ['Mumbai / Maharashtra', /mumbai|thane|vasai|virar|palghar|bhiwandi|maharashtra|pune\b|nashik/i, 'Outside Gujarat'],
-  ['Rest of India', /delhi|noida|gurgaon|gurugram|haryana|uttar pradesh|rajasthan|jaipur|madhya pradesh|indore|karnataka|bengaluru|bangalore|tamil nadu|chennai|telangana|hyderabad|west bengal|kolkata|punjab|jharkhand|odisha|kerala|uttarakhand|himachal/i, 'Outside Gujarat'],
+  ['Rest of India', /delhi|noida|gurgaon|gurugram|haryana|uttar pradesh|rajasthan|jaipur|madhya pradesh|indore|karnataka|bengaluru|bangalore|tamil nadu|\bgoa\b|chennai|telangana|hyderabad|west bengal|kolkata|punjab|jharkhand|odisha|kerala|uttarakhand|himachal/i, 'Outside Gujarat'],
 ];
 
 // When an address says only "Ahmedabad 3824xx", the PIN still says where it is.

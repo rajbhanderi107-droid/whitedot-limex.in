@@ -98,12 +98,14 @@ export function RouteBookPage() {
   const setReadiness = (k: string) => { setFocusId(null); setFilters((f) => ({ ...f, extra: new Set([...[...f.extra].filter((x) => x.includes(":")), ...(k ? [k] : [])]) })); };
   // Companies added in the last month, by the day they came in, newest first,
   // so one batch can be picked out and read area by area.
-  const newCount = useMemo(() => sellable.filter((r) => isNewStop(r.s)).length, [sellable]);
+  // "Not interested" companies are left out, as the list these buttons open does.
+  const newPool = useMemo(() => sellable.filter((r) => !r.m?.dnc), [sellable]);
+  const newCount = useMemo(() => newPool.filter((r) => isNewStop(r.s)).length, [newPool]);
   const newDays = useMemo(() => {
     const n = new Map<string, number>();
-    for (const r of sellable) { const d = addedDayOf(r.s); if (d) n.set(d, (n.get(d) ?? 0) + 1); }
+    for (const r of newPool) { const d = addedDayOf(r.s); if (d) n.set(d, (n.get(d) ?? 0) + 1); }
     return [...n].sort((a, b) => b[0].localeCompare(a[0]));
-  }, [sellable]);
+  }, [newPool]);
   // One count everywhere — header, "of N" and the Today desk: removed
   // companies and merged duplicates are not companies to call on.
   const companyCount = sellable.length;
