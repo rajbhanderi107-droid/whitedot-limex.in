@@ -1,0 +1,69 @@
+{
+  "id": "imlCup",
+  "index": "45",
+  "slug": "iml-cup",
+  "name": "IML Cup",
+  "category": "Dairy Drink Packaging",
+  "status": "live",
+  "modelFile": "model/45-iml-cup.glb",
+  "photos": [],
+  "showPhotoGallery": false,
+  "lastUpdated": "2027-01-02",
+  "dataKind": "photo-reference",
+  "designTag": "Packaging Design",
+  "tdsAvailable": false,
+  "tagline": "A thin wall printed drink cup, moulded from a 30% LIMEX + 70% PP blend.",
+  "description": "A thin wall drink cup with an in-mould label, moulded from a 30% LIMEX + 70% PP blend. The round rim runs down to a rounded-square base.",
+  "referenceGrade": "",
+  "mixRatio": "30% LIMEX + 70% PP",
+  "moulding": "",
+  "application": "Drink Cup",
+  "composition": [
+    {
+      "name": "LIMEX",
+      "pct": 30,
+      "color": "#4f9a35",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    },
+    {
+      "name": "PP",
+      "pct": 70,
+      "color": "#c4c7c0",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Mixing Ratio",
+      "value": "30% LIMEX + 70% PP",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    },
+    {
+      "label": "Process",
+      "value": "Thin wall moulding with in-mould label (IML)",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    }
+  ],
+  "highlights": [
+    {
+      "num": "Round",
+      "unit": "",
+      "label": "Rim"
+    },
+    {
+      "num": "Square",
+      "unit": "",
+      "label": "Base"
+    },
+    {
+      "num": "30%",
+      "unit": "",
+      "label": "LIMEX"
+    }
+  ],
+  "htmlPage": "product.html?p=iml-cup"
+}

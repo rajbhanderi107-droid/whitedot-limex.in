@@ -1,0 +1,75 @@
+{
+  "id": "imlContainer",
+  "index": "46",
+  "slug": "iml-thin-wall-container",
+  "name": "IML Thin Wall Container",
+  "category": "Food Packaging",
+  "status": "live",
+  "modelFile": "model/46-iml-container.glb",
+  "photos": [],
+  "showPhotoGallery": false,
+  "lastUpdated": "2027-01-02",
+  "dataKind": "photo-reference",
+  "designTag": "Packaging Design",
+  "tdsAvailable": false,
+  "tagline": "A thin wall printed food tub, moulded from a 30% LIMEX + 70% PP blend.",
+  "description": "A thin wall food tub with an in-mould label, moulded from a 30% LIMEX + 70% PP blend. It has a collar around the rim with a pull tab.",
+  "referenceGrade": "",
+  "mixRatio": "30% LIMEX + 70% PP",
+  "moulding": "",
+  "application": "Food Container",
+  "composition": [
+    {
+      "name": "LIMEX",
+      "pct": 30,
+      "color": "#4f9a35",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    },
+    {
+      "name": "PP",
+      "pct": 70,
+      "color": "#c4c7c0",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    }
+  ],
+  "specs": [
+    {
+      "label": "Mixing Ratio",
+      "value": "30% LIMEX + 70% PP",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    },
+    {
+      "label": "Process",
+      "value": "Thin wall moulding with in-mould label (IML)",
+      "verified": true,
+      "source": "client-confirmed-2027-01-02"
+    },
+    {
+      "label": "Marked Capacity",
+      "value": "550 ml",
+      "verified": true,
+      "source": "moulded mark on the base"
+    }
+  ],
+  "highlights": [
+    {
+      "num": "550 ml",
+      "unit": "",
+      "label": "Marked Capacity"
+    },
+    {
+      "num": "Collar",
+      "unit": "",
+      "label": "Pull Tab Rim"
+    },
+    {
+      "num": "30%",
+      "unit": "",
+      "label": "LIMEX"
+    }
+  ],
+  "htmlPage": "product.html?p=iml-thin-wall-container"
+}

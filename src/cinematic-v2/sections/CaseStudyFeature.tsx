@@ -83,8 +83,12 @@ const filterHousingWhiteHref = `${basePath}/case-study/product.html?p=water-filt
 const filterHousingWhiteModel = `${basePath}/case-study/model/43-white-filter-housing.glb?v=2`;
 const filterHousingBB10Href = `${basePath}/case-study/product.html?p=water-filter-housing-bb-10`;
 const filterHousingBB10Model = `${basePath}/case-study/model/44-bb10-filter-housing.glb`;
-type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyProductsContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10';
-const liveProductKeys = new Set<ProductKey>(['bobbin', 'container', 'motorCover', 'handWashBottle', 'hardDish', 'consilePipe', 'soapStand', 'foodOilCan', 'dairyProductsContainer', 'lunchBox', 'dairySweetContainer', 'dairyRoundContainer', 'rectangleContainer', 'hook20mm', 'roundPipe', 'applianceTray', 'motorFanBlade', 'cupContainer', 'toothBrush', 'petrolPipe', 'proteinContainer', 'rectangleBox', 'smallRoundBottle', 'saltBottle', 'lightWeightContainer', 'foodTrayDish', 'lightWeightDish', 'dermicoolPowderBottle', 'wovenThread', 'toiletSeat', 'nonWovenBag', 'courierBag', 'stripTape', 'darkTalpatri', 'circleContainer', 'bottleCap', 'ballValve', 'thinWallContainer', 'carryHandleCap', 'toiletBrushHandle', 'roundFoodContainer', 'filterHousingBlue', 'filterHousingWhite', 'filterHousingBB10']);
+const imlCupHref = `${basePath}/case-study/product.html?p=iml-cup`;
+const imlCupModel = `${basePath}/case-study/model/45-iml-cup.glb`;
+const imlContainerHref = `${basePath}/case-study/product.html?p=iml-thin-wall-container`;
+const imlContainerModel = `${basePath}/case-study/model/46-iml-container.glb`;
+type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyProductsContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10' | 'imlCup' | 'imlContainer';
+const liveProductKeys = new Set<ProductKey>(['bobbin', 'container', 'motorCover', 'handWashBottle', 'hardDish', 'consilePipe', 'soapStand', 'foodOilCan', 'dairyProductsContainer', 'lunchBox', 'dairySweetContainer', 'dairyRoundContainer', 'rectangleContainer', 'hook20mm', 'roundPipe', 'applianceTray', 'motorFanBlade', 'cupContainer', 'toothBrush', 'petrolPipe', 'proteinContainer', 'rectangleBox', 'smallRoundBottle', 'saltBottle', 'lightWeightContainer', 'foodTrayDish', 'lightWeightDish', 'dermicoolPowderBottle', 'wovenThread', 'toiletSeat', 'nonWovenBag', 'courierBag', 'stripTape', 'darkTalpatri', 'circleContainer', 'bottleCap', 'ballValve', 'thinWallContainer', 'carryHandleCap', 'toiletBrushHandle', 'roundFoodContainer', 'filterHousingBlue', 'filterHousingWhite', 'filterHousingBB10', 'imlCup', 'imlContainer']);
 
 // Pending products — same card as live ones; 3D model + spec details land later.
 const pendingProducts: { idx: string; slug: string; name: string; tag: string }[] = [];
@@ -98,7 +102,7 @@ function monogram(name: string): string {
 
 const productStats: Record<ProductKey, { value: ReactNode; label: string; green?: boolean }[]> = {
   overview: [
-    { value: '44', label: 'Products Mapped' },
+    { value: '46', label: 'Products Mapped' },
     { value: '3D', label: 'Interactive' },
     { value: <>100<small>%</small></>, label: 'LIMEX + Color' },
     { value: <>~38<small>%</small></>, label: 'CO2e Cut (LCA)', green: true },
@@ -312,6 +316,18 @@ const productStats: Record<ProductKey, { value: ReactNode; label: string; green?
     { value: 'White', label: 'Finish' },
     { value: '6', label: 'Grip Ribs' },
     { value: 'External', label: 'Thread' },
+  ],
+  imlCup: [
+    { value: '45', label: 'IML Cup' },
+    { value: 'Round', label: 'Rim' },
+    { value: 'Square', label: 'Base' },
+    { value: '30%', label: 'LIMEX' },
+  ],
+  imlContainer: [
+    { value: '46', label: 'IML Thin Wall Container' },
+    { value: '550 ml', label: 'Marked Capacity' },
+    { value: 'Collar', label: 'Pull Tab Rim' },
+    { value: '30%', label: 'LIMEX' },
   ],
   filterHousingBlue: [
     { value: '42', label: 'Water Filter Housing Blue' },
@@ -1591,6 +1607,34 @@ export default function CaseStudyFeature() {
           )}
         </div>
         <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">Water Filter Housing BB 10</div><div className="csp-ptag">Water Filtration</div><div className="csp-ptag">White finish · Grip ribs · External thread</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 45 IML Cup */}
+      <a className="csp-pcard featured live" href={imlCupHref} data-product="imlCup">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">45</span>
+          {(activeModels.has('imlCup')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={imlCupModel} alt="Printed IML lassi cup with round rim and rounded-square base 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="14deg 78deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">IML Cup</div><div className="csp-ptag">Dairy Drink Packaging</div><div className="csp-ptag">In-mould label · Round rim · Square base</div></div><span className="csp-pgo">-&gt;</span></div>
+      </a>
+
+      {/* 46 IML Thin Wall Container */}
+      <a className="csp-pcard featured live" href={imlContainerHref} data-product="imlContainer">
+        <div className="csp-border-beam" /><div className="csp-pglass" /><div className="csp-pglow" />
+        <div className="csp-pmedia"><span className="csp-pidx">46</span>
+          {(activeModels.has('imlContainer')) ? (
+            // @ts-ignore custom element
+            <model-viewer data-model-src={imlContainerModel} alt="Printed IML thin wall dessert tub with rim collar and pull tab 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="-8deg 76deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+          ) : (
+            <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
+          )}
+        </div>
+        <div className="csp-pinfo"><div><div style={{display:'flex',alignItems:'center',gap:6,marginBottom:4}}><span className="csp-pfeatured">New Model</span></div><div className="csp-pname">IML Thin Wall Container</div><div className="csp-ptag">Food Packaging</div><div className="csp-ptag">In-mould label · Rim collar · Pull tab</div></div><span className="csp-pgo">-&gt;</span></div>
       </a>
 
       {pendingProducts.map(p => (
