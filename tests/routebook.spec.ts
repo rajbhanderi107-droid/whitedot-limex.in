@@ -121,9 +121,11 @@ test.describe("LIMEX Route Book", () => {
       stop("NW-one", "N1", "Fresh One", "good", { addr: "Plot 4, GIDC Odhav, Ahmedabad 382415", createdAt: at(1) }),
       stop("NW-two", "N1", "Fresh Two", "good", { addr: "Plot 5, GIDC Odhav, Ahmedabad 382415", createdAt: at(1) }),
       stop("NW-old", "N1", "Batch Three", "good", { addr: "Plot 6, GIDC Naroda, Ahmedabad 382330", createdAt: at(12) }),
+      stop("NW-no", "N1", "Not Interested Co", "good", { addr: "Plot 7, GIDC Odhav, Ahmedabad 382415", createdAt: at(1) }),
     ];
     try {
       await mockPortal(page);
+      await page.route("**/api/portal/route-book/bootstrap", (r) => r.fulfill(ok({ ...bootstrap, marks: [{ stopId: "NW-no", dnc: true, samples: [] }] })));
       await page.goto("/#/admin/route-book");
       await showWholeBook(page);
       await expect(page.locator('[data-area="Odhav"]').getByTestId("rb-area-new")).toHaveText("2 new");
@@ -132,6 +134,8 @@ test.describe("LIMEX Route Book", () => {
       await expect(page.locator('[data-area="Vatva"]').getByTestId("rb-area-new")).toHaveCount(0);
       const bar = page.getByTestId("rb-newbar");
       await expect(bar.getByRole("button")).toHaveCount(3);
+      // The one marked "Not interested" is not counted, as the list hides it.
+      await expect(bar.getByRole("button", { name: /Last 7 days/ })).toHaveText("Last 7 days 2");
       await bar.getByRole("button", { name: /Last 7 days/ }).click();
       // Only areas with a new company are listed, folded so they read as a list.
       await expect(page.getByTestId("rb-area")).toHaveCount(1);
