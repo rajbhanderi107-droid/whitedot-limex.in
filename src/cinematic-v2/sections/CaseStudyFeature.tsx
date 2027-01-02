@@ -88,7 +88,7 @@ const imlCupModel = `${basePath}/case-study/model/45-iml-cup.glb`;
 const imlContainerHref = `${basePath}/case-study/product.html?p=iml-thin-wall-container`;
 const imlContainerModel = `${basePath}/case-study/model/46-iml-container.glb`;
 const ibmBottleHref = `${basePath}/case-study/product.html?p=ibm-bottle`;
-const ibmBottleModel = `${basePath}/case-study/model/47-ibm-bottle.glb`;
+const ibmBottleModel = `${basePath}/case-study/model/47-ibm-bottle.glb?v=2`;
 type ProductKey = 'overview' | 'bobbin' | 'container' | 'motorCover' | 'handWashBottle' | 'hardDish' | 'consilePipe' | 'soapStand' | 'foodOilCan' | 'dairyProductsContainer' | 'lunchBox' | 'dairySweetContainer' | 'dairyRoundContainer' | 'rectangleContainer' | 'hook20mm' | 'roundPipe' | 'applianceTray' | 'motorFanBlade' | 'cupContainer' | 'toothBrush' | 'petrolPipe' | 'proteinContainer' | 'rectangleBox' | 'smallRoundBottle' | 'saltBottle' | 'lightWeightContainer' | 'foodTrayDish' | 'lightWeightDish' | 'dermicoolPowderBottle' | 'wovenThread' | 'toiletSeat' | 'nonWovenBag' | 'courierBag' | 'stripTape' | 'darkTalpatri' | 'circleContainer' | 'bottleCap' | 'ballValve' | 'thinWallContainer' | 'carryHandleCap' | 'toiletBrushHandle' | 'roundFoodContainer' | 'filterHousingBlue' | 'filterHousingWhite' | 'filterHousingBB10' | 'imlCup' | 'imlContainer' | 'ibmBottle';
 const liveProductKeys = new Set<ProductKey>(['bobbin', 'container', 'motorCover', 'handWashBottle', 'hardDish', 'consilePipe', 'soapStand', 'foodOilCan', 'dairyProductsContainer', 'lunchBox', 'dairySweetContainer', 'dairyRoundContainer', 'rectangleContainer', 'hook20mm', 'roundPipe', 'applianceTray', 'motorFanBlade', 'cupContainer', 'toothBrush', 'petrolPipe', 'proteinContainer', 'rectangleBox', 'smallRoundBottle', 'saltBottle', 'lightWeightContainer', 'foodTrayDish', 'lightWeightDish', 'dermicoolPowderBottle', 'wovenThread', 'toiletSeat', 'nonWovenBag', 'courierBag', 'stripTape', 'darkTalpatri', 'circleContainer', 'bottleCap', 'ballValve', 'thinWallContainer', 'carryHandleCap', 'toiletBrushHandle', 'roundFoodContainer', 'filterHousingBlue', 'filterHousingWhite', 'filterHousingBB10', 'imlCup', 'imlContainer', 'ibmBottle']);
 
@@ -1651,7 +1651,7 @@ export default function CaseStudyFeature() {
         <div className="csp-pmedia"><span className="csp-pidx">47</span>
           {(activeModels.has('ibmBottle')) ? (
             // @ts-ignore custom element
-            <model-viewer data-model-src={ibmBottleModel} alt="White IBM bottle with fine-ribbed screw cap 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="1.0" tone-mapping="neutral" environment-image="neutral" camera-orbit="18deg 78deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
+            <model-viewer data-model-src={ibmBottleModel} alt="White IBM bottle with fine-ribbed screw cap 3D model" loading="lazy" interaction-prompt="none" shadow-intensity="0.85" shadow-softness="0.8" exposure="0.88" tone-mapping="neutral" environment-image={`${basePath}/case-study/env/gloss-studio.hdr`} camera-orbit="18deg 78deg 108%" style={{ width:'100%', height:'100%', background:'transparent', outline:'none', pointerEvents:'none' }} />
           ) : (
             <div className="csp-soon-placeholder" aria-hidden="true">3D</div>
           )}
